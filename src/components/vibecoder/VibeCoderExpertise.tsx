@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { BrainCircuit, Globe, Server, Smartphone, Layers } from 'lucide-react';
+import Reveal from '../Reveal';
 import type { Skill } from '../../types';
 
 interface VibeCoderExpertiseProps {
@@ -112,114 +113,115 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
   const filteredSkills = skills.filter((s) => matchCategory(s, activeFilter));
 
   return (
-    <section id="expertise" className="py-16 sm:py-24 bg-[#FAF8F4] border-t border-[#EAE4D8]">
+    <section id="expertise" className="py-12 sm:py-16 lg:py-20 bg-[#FAF8F4] border-t border-[#EAE4D8]">
       <div className="shell">
         {/* 1. Obsidian Prestige Engineering Benchmarks Band */}
-        <div className="relative overflow-hidden rounded-[24px] sm:rounded-[28px] bg-[#141517] text-[#FAF8F4] p-6 sm:p-10 mb-12 sm:mb-16 shadow-[0_30px_64px_-28px_rgba(20,21,23,0.45)] border border-[#26282E]">
-          <div
-            className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(197,155,80,0.18)_0%,transparent_70%)] blur-2xl"
-            aria-hidden="true"
-          />
-          <div
-            className="pointer-events-none absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(6,95,70,0.22)_0%,transparent_70%)] blur-2xl"
-            aria-hidden="true"
-          />
+        <Reveal variant="fade-scale">
+          <div className="relative overflow-hidden rounded-[22px] sm:rounded-[26px] bg-[#141517] text-[#FAF8F4] p-5 sm:p-8 lg:p-9 mb-10 sm:mb-14 shadow-[0_28px_60px_-28px_rgba(20,21,23,0.45)] border border-[#26282E]">
+            <div
+              className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(197,155,80,0.18)_0%,transparent_70%)] blur-2xl"
+              aria-hidden="true"
+            />
+            <div
+              className="pointer-events-none absolute -bottom-28 -left-24 w-80 h-80 rounded-full bg-[radial-gradient(circle,rgba(6,95,70,0.22)_0%,transparent_70%)] blur-2xl"
+              aria-hidden="true"
+            />
 
-          <div className="relative z-10">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-6 sm:pb-7 border-b border-white/10">
-              <div>
-                <span className="font-mono text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#D4AF6A] block mb-1.5">
-                  04 / Production Benchmarks
-                </span>
-                <h2 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-white">
-                  Architecture &amp; Performance{' '}
-                  <span className="font-editorial italic font-normal text-[#E5C98B] text-[1.12em]">
-                    Standards
+            <div className="relative z-10">
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 pb-5 sm:pb-6 border-b border-white/10">
+                <div>
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF6A] block mb-1">
+                    04 / Production Benchmarks
                   </span>
-                </h2>
-              </div>
-              <p className="text-xs sm:text-sm text-white/60 max-w-md leading-relaxed">
-                Verified engineering SLAs delivered across mission-critical enterprise platforms, real-time mobile apps, and multi-agent AI pipelines.
-              </p>
-            </div>
-
-            <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 pt-6 sm:pt-7 gap-y-5 sm:gap-y-0">
-              {BENCHMARKS.map((item) => (
-                <div key={item.label} className="px-2 sm:px-6 first:pl-0 last:pr-0">
-                  <span className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#E5C98B] tabular block">
-                    {item.value}
-                  </span>
-                  <span className="mt-1.5 block font-mono text-[10px] sm:text-[10.5px] font-semibold uppercase tracking-[0.14em] text-white/90">
-                    {item.label}
-                  </span>
-                  <span className="mt-0.5 block text-[11.5px] sm:text-xs text-white/50 leading-relaxed">
-                    {item.detail}
-                  </span>
+                  <h2 className="font-sans text-2xl sm:text-3xl lg:text-[34px] font-bold tracking-[-0.03em] text-white">
+                    Architecture &amp; Performance{' '}
+                    <span className="font-editorial italic font-normal text-[#E5C98B] text-[1.12em]">
+                      Standards
+                    </span>
+                  </h2>
                 </div>
-              ))}
+                <p className="text-xs sm:text-[13px] text-white/60 max-w-md leading-relaxed">
+                  Verified engineering SLAs delivered across mission-critical enterprise platforms, real-time mobile apps, and multi-agent AI pipelines.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-white/10 pt-5 sm:pt-6 gap-y-4 sm:gap-y-0">
+                {BENCHMARKS.map((item) => (
+                  <div key={item.label} className="px-2 sm:px-5 first:pl-0 last:pr-0">
+                    <span className="font-sans text-2xl sm:text-3xl font-bold tracking-[-0.03em] text-[#E5C98B] tabular block">
+                      {item.value}
+                    </span>
+                    <span className="mt-1 block font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-white/90">
+                      {item.label}
+                    </span>
+                    <span className="mt-0.5 block text-[11px] text-white/50 leading-snug">
+                      {item.detail}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
+        </Reveal>
 
         {/* 2. Compact Architectural Technology Matrix */}
-        <div className="space-y-6">
+        <div className="space-y-5">
           {/* Header + Responsive Filter Bar */}
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 sm:gap-5">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37]">
-                  05 / Technical Mastery
-                </span>
-                <span className="text-[#D4CCB9]" aria-hidden="true">·</span>
-                <span className="font-mono text-[10.5px] text-[#7D786E] tabular">
-                  {skills.length} Verified Technologies
-                </span>
+          <Reveal>
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+              <div className="space-y-1">
+                <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A67C37]">
+                    05 / Technical Mastery
+                  </span>
+                  <span className="text-[#D4CCB9]" aria-hidden="true">·</span>
+                  <span className="font-mono text-[10px] text-[#7D786E] tabular">
+                    {skills.length} Verified Technologies
+                  </span>
+                </div>
+                <h3 className="font-sans text-2xl sm:text-3xl lg:text-[36px] font-bold tracking-[-0.03em] text-[#141413]">
+                  Technology Architecture{' '}
+                  <span className="font-editorial italic font-normal text-[#065F46] text-[1.12em]">
+                    Matrix
+                  </span>
+                </h3>
               </div>
-              <h3 className="font-sans text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#141413]">
-                Technology Architecture{' '}
-                <span className="font-editorial italic font-normal text-[#065F46] text-[1.12em]">
-                  Matrix
-                </span>
-              </h3>
-              <p className="text-xs sm:text-sm text-[#5B5850] max-w-xl">
-                Production-proven stack organized by engineering domain — tap any discipline to inspect granular depth.
-              </p>
-            </div>
 
-            {/* Segmented Filter Control (Horizontally scrollable on narrow mobile) */}
-            <div className="w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0 -mx-1 px-1">
-              <div className="inline-flex items-center gap-1 rounded-full border border-[#E4DDD0] bg-[#F2EDE3] p-1 whitespace-nowrap">
-                {FILTER_TABS.map((tab) => {
-                  const count =
-                    tab.id === 'all'
-                      ? skills.length
-                      : skills.filter((s) => matchCategory(s, tab.id)).length;
-                  const isActive = activeFilter === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setActiveFilter(tab.id)}
-                      className={`inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 text-[11px] sm:text-[11.5px] font-semibold tracking-[0.02em] transition-all cursor-pointer ${
-                        isActive
-                          ? 'bg-[#141517] text-[#FAF8F4] shadow-[0_4px_12px_-4px_rgba(20,21,23,0.4)]'
-                          : 'text-[#57544D] hover:text-[#141413]'
-                      }`}
-                    >
-                      <span>{tab.label}</span>
-                      <span
-                        className={`font-mono text-[10px] tabular ${
-                          isActive ? 'text-[#D4AF6A]' : 'text-[#8C877D]'
+              {/* Segmented Filter Control (Horizontally scrollable on narrow mobile) */}
+              <div className="w-full lg:w-auto overflow-x-auto no-scrollbar pb-0.5 lg:pb-0 -mx-1 px-1">
+                <div className="inline-flex items-center gap-1 rounded-full border border-[#E4DDD0] bg-[#F2EDE3] p-1 whitespace-nowrap">
+                  {FILTER_TABS.map((tab) => {
+                    const count =
+                      tab.id === 'all'
+                        ? skills.length
+                        : skills.filter((s) => matchCategory(s, tab.id)).length;
+                    const isActive = activeFilter === tab.id;
+                    return (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => setActiveFilter(tab.id)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 sm:px-3.5 py-1.5 text-[11px] font-semibold tracking-[0.02em] transition-all cursor-pointer ${
+                          isActive
+                            ? 'bg-[#141517] text-[#FAF8F4] shadow-[0_4px_12px_-4px_rgba(20,21,23,0.4)]'
+                            : 'text-[#57544D] hover:text-[#141413]'
                         }`}
                       >
-                        {count}
-                      </span>
-                    </button>
-                  );
-                })}
+                        <span>{tab.label}</span>
+                        <span
+                          className={`font-mono text-[10px] tabular ${
+                            isActive ? 'text-[#D4AF6A]' : 'text-[#8C877D]'
+                          }`}
+                        >
+                          {count}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
           {/* Subtle Tier Legend Bar */}
           <div className="flex flex-wrap items-center justify-between gap-2 pb-1 border-b border-[#EAE4D8]/80 text-[11px] font-mono text-[#78746A]">
@@ -240,16 +242,19 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
 
           {/* VIEW A: Compact Grouped Architectural Bento (All Stack) */}
           {activeFilter === 'all' ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4">
-              {DOMAIN_GROUPS.map((group) => {
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-3.5 sm:gap-4">
+              {DOMAIN_GROUPS.map((group, idx) => {
                 const items = skills.filter(group.match);
                 if (items.length === 0) return null;
 
                 return (
-                  <div
+                  <Reveal
                     key={group.id}
-                    className={`${group.spanClass} group/card relative rounded-[22px] border border-[#E5DEC9] bg-white p-5 sm:p-6 shadow-[0_2px_6px_rgba(20,20,19,0.03)] hover:border-[#C59B50]/70 hover:shadow-[0_18px_40px_-24px_rgba(20,20,19,0.14)] transition-all flex flex-col justify-between`}
+                    delay={idx * 65}
+                    variant="fade-scale"
+                    className={group.spanClass}
                   >
+                    <div className="h-full group/card relative rounded-[20px] border border-[#E5DEC9] bg-white p-4 sm:p-5 shadow-[0_2px_6px_rgba(20,20,19,0.03)] hover:border-[#C59B50]/70 hover:shadow-[0_18px_40px_-24px_rgba(20,20,19,0.14)] transition-all flex flex-col justify-between">
                     <div>
                       {/* Domain Header */}
                       <div className="flex items-start justify-between gap-3 pb-4 mb-4 border-b border-[#F0EBE1]">
@@ -311,6 +316,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                       </div>
                     </div>
                   </div>
+                  </Reveal>
                 );
               })}
             </div>

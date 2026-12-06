@@ -265,13 +265,32 @@
 
   .reveal {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translate3d(0, 18px, 0);
+    will-change: opacity, transform;
+  }
+  .reveal-scale {
+    transform: translate3d(0, 14px, 0) scale(0.985);
+  }
+  .reveal-left {
+    transform: translate3d(20px, 0, 0);
+  }
+  .reveal-right {
+    transform: translate3d(-20px, 0, 0);
   }
   .reveal.is-visible {
     opacity: 1;
-    transform: none;
-    transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1),
-                transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 
   /* ─── TECH VECTOR & TERMINAL BACKGROUND KEYFRAMES ─────────── */
