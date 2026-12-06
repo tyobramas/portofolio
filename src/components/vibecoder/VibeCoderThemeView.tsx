@@ -4,20 +4,10 @@ import {
   Users,
   Award,
   ShieldCheck,
-  ArrowRight,
-  ArrowUpRight,
-  CheckCircle2,
   Code2,
   Smartphone,
   BrainCircuit,
   Cloud,
-  MapPin,
-  Mail,
-  Copy,
-  Check,
-  Globe,
-  Linkedin,
-  Github,
 } from 'lucide-react';
 import VibeCoderTopBar from './VibeCoderTopBar';
 import VibeCoderHero from './VibeCoderHero';
@@ -25,6 +15,7 @@ import VibeCoderPortfolioSection from './VibeCoderPortfolioSection';
 import VibeCoderExpertise from './VibeCoderExpertise';
 import VibeCoderCareerTimeline from './VibeCoderCareerTimeline';
 import VibeCoderCertificatesVault from './VibeCoderCertificatesVault';
+import VibeCoderDirectEngagement from './VibeCoderDirectEngagement';
 import ProjectModal from '../ProjectModal';
 import ScrollToTopFloating from '../ScrollToTopFloating';
 import TechOrbitAvatar from './TechOrbitAvatar';
@@ -120,16 +111,8 @@ export default function VibeCoderThemeView({
   onNavigate,
 }: VibeCoderThemeViewProps) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
-  const [copiedEmail, setCopiedEmail] = useState(false);
 
   const { config, projects = [], skills = [], certificates = [], milestones = [] } = store;
-  const email = config.ownerEmail || 'bramastyodevops@gmail.com';
-
-  const handleCopyEmail = () => {
-    navigator.clipboard.writeText(email);
-    setCopiedEmail(true);
-    setTimeout(() => setCopiedEmail(false), 2000);
-  };
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#141413] selection:bg-[#065F46]/15 selection:text-[#064E3B]">
@@ -295,280 +278,8 @@ export default function VibeCoderThemeView({
         {/* 9. Museum-Grade Certificates Vault with Lightbox Inspector */}
         <VibeCoderCertificatesVault certificates={certificates} />
 
-        {/* 10. Compact Obsidian Executive Collaboration Banner */}
-        <section className="py-6 sm:py-10 bg-[#FAF8F4]">
-          <div className="shell">
-            <Reveal variant="fade-scale">
-              <div className="relative overflow-hidden rounded-[24px] bg-[#141517] border border-[#26282E] p-6 sm:p-9 lg:p-10 shadow-[0_28px_60px_-28px_rgba(20,21,23,0.45)]">
-                <div
-                  className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(197,155,80,0.22)_0%,transparent_70%)] blur-2xl"
-                  aria-hidden="true"
-                />
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 relative z-10">
-                  <div className="space-y-2 max-w-2xl">
-                    <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#D4AF6A] block">
-                      Private Advisory &amp; Delivery
-                    </span>
-                    <h3 className="font-sans text-2xl sm:text-3xl font-bold text-white tracking-[-0.03em] leading-tight">
-                      Ready to Build Something{' '}
-                      <span className="font-editorial italic font-normal text-[#E5C98B] text-[1.14em]">
-                        Exceptional?
-                      </span>
-                    </h3>
-                    <p className="text-xs sm:text-[13.5px] text-white/65 leading-relaxed">
-                      Have a mission-critical AI, LLM, mobile, or distributed platform initiative? Let&apos;s align on architecture, milestones, and execution velocity.
-                    </p>
-                  </div>
-
-                  <div className="shrink-0">
-                    <a
-                      href="#contact"
-                      className="inline-flex items-center gap-2 rounded-full bg-[#FAF8F4] px-6 py-3 text-xs font-bold uppercase tracking-[0.1em] text-[#141517] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] hover:bg-[#E5C98B] hover:-translate-y-0.5 transition-all cursor-pointer"
-                    >
-                      <span>Start a Conversation</span>
-                      <ArrowRight size={14} />
-                    </a>
-                  </div>
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
-        {/* 11. Compact Direct Inquiry & Global Remote Collaboration Dossier */}
-        <section id="contact" className="py-12 sm:py-16 lg:py-20 bg-[#F4F0E8]/70 border-t border-[#E7E1D5]">
-          <div className="shell">
-            <Reveal>
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7 sm:mb-9">
-                <div className="space-y-1">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
-                    08 / Direct Engagement
-                  </span>
-                  <h2 className="font-sans text-2xl sm:text-4xl font-bold text-[#141413] tracking-[-0.03em]">
-                    Let&apos;s Build Something{' '}
-                    <span className="font-editorial italic font-normal text-[#065F46] text-[1.12em]">
-                      Bold
-                    </span>
-                  </h2>
-                </div>
-                <p className="text-xs sm:text-[13px] text-[#5B5850] max-w-md leading-relaxed">
-                  <strong className="text-[#141413] font-semibold">Open for international mandates:</strong> Senior remote retainers, turnkey delivery, and fractional AI / Mobile architecture.
-                </p>
-              </div>
-            </Reveal>
-
-            <div className="grid gap-4 sm:gap-5 lg:grid-cols-12 items-stretch">
-              {/* Left Column: Direct Inquiry Channels */}
-              <Reveal className="lg:col-span-5 flex flex-col" variant="fade-right">
-                <div className="rounded-[24px] border border-[#E5DEC9] bg-white p-5 sm:p-6 shadow-[0_14px_40px_-28px_rgba(20,20,19,0.14)] h-full flex flex-col justify-between space-y-5">
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between border-b border-[#EFEAE0] pb-4">
-                      <div>
-                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A67C37] block">
-                          Direct Channel
-                        </span>
-                        <h3 className="font-sans text-lg font-bold text-[#141413] mt-0.5">
-                          Get In Touch
-                        </h3>
-                      </div>
-                      <div className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold text-[#065F46] bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-1 rounded-full">
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
-                        <span>Available</span>
-                      </div>
-                    </div>
-
-                    {/* Email Card */}
-                    <div className="rounded-2xl border border-[#EAE4D8] bg-[#FAF8F4] p-4 space-y-3">
-                      <span className="font-mono text-[9.5px] font-semibold uppercase tracking-[0.16em] text-[#7D786E] block">
-                        Primary Email
-                      </span>
-                      <p className="font-mono text-sm font-semibold text-[#141413] select-all break-all">
-                        {email}
-                      </p>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <a
-                          href={`mailto:${email}`}
-                          className="inline-flex items-center gap-1.5 rounded-full bg-[#141517] px-4 py-2 text-[11.5px] font-semibold text-[#FAF8F4] hover:bg-[#064E3B] transition-colors cursor-pointer"
-                        >
-                          <Mail size={13} className="text-[#D4AF6A]" />
-                          <span>Send Email</span>
-                        </a>
-                        <button
-                          type="button"
-                          onClick={handleCopyEmail}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD7C8] bg-white px-3.5 py-2 text-[11.5px] font-mono font-medium text-[#2E2D29] hover:border-[#A67C37] transition-colors cursor-pointer"
-                        >
-                          {copiedEmail ? (
-                            <Check size={12} className="text-emerald-600" />
-                          ) : (
-                            <Copy size={12} className="text-[#78746A]" />
-                          )}
-                          <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Compact Metadata */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
-                      <div className="flex items-start gap-3 rounded-xl border border-[#EFEAE0] bg-white p-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E6DFD1] bg-[#FAF8F4] text-[#A67C37]">
-                          <MapPin size={14} />
-                        </span>
-                        <div>
-                          <p className="text-xs font-bold text-[#141413]">Location &amp; Timezone</p>
-                          <p className="text-[11.5px] text-[#5B5850] mt-0.5">
-                            {config.ownerLocation || 'Jakarta, Indonesia'} (UTC+7) · Remote
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-start gap-3 rounded-xl border border-[#EFEAE0] bg-white p-3">
-                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-[#E6DFD1] bg-[#FAF8F4] text-[#065F46]">
-                          <ShieldCheck size={14} />
-                        </span>
-                        <div>
-                          <p className="text-xs font-bold text-[#141413]">Confidentiality &amp; NDA</p>
-                          <p className="text-[11.5px] text-[#5B5850] mt-0.5">
-                            Strict mutual NDA for proprietary codebases &amp; client IP.
-                          </p>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Professional Networks */}
-                  <div className="pt-3.5 border-t border-[#EFEAE0] flex items-center justify-between">
-                    <span className="font-mono text-[10.5px] text-[#78746A]">Profiles</span>
-                    <div className="flex items-center gap-2">
-                      {config.ownerLinkedIn && (
-                        <a
-                          href={config.ownerLinkedIn}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2DACB] bg-[#FAF8F4] text-[#141413] hover:bg-[#141517] hover:text-white hover:border-[#141517] transition-all"
-                          title="LinkedIn Profile"
-                        >
-                          <Linkedin size={14} />
-                        </a>
-                      )}
-                      {config.ownerGithub && (
-                        <a
-                          href={config.ownerGithub}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="flex h-8 w-8 items-center justify-center rounded-full border border-[#E2DACB] bg-[#FAF8F4] text-[#141413] hover:bg-[#141517] hover:text-white hover:border-[#141517] transition-all"
-                          title="GitHub Profile"
-                        >
-                          <Github size={14} />
-                        </a>
-                      )}
-                    </div>
-                  </div>
-                </div>
-              </Reveal>
-
-              {/* Right Column: Remote & Project-Based Engagement Dossier */}
-              <Reveal className="lg:col-span-7" variant="fade-left" delay={80}>
-                <div className="rounded-[24px] border border-[#E5DEC9] bg-white p-5 sm:p-6 shadow-[0_14px_40px_-28px_rgba(20,20,19,0.14)] h-full flex flex-col justify-between space-y-5">
-                  <div className="space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#EFEAE0] pb-4">
-                      <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] text-[#065F46]">
-                          <Globe size={16} />
-                        </span>
-                        <div>
-                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A67C37] block">
-                            Global Readiness
-                          </span>
-                          <h3 className="font-sans text-lg font-bold text-[#141413] mt-0.5">
-                            Remote &amp; Project-Based Engagements
-                          </h3>
-                        </div>
-                      </div>
-
-                      <span className="inline-flex items-center font-mono text-[10px] font-semibold text-[#57544D] bg-[#FAF8F4] border border-[#E5DEC9] px-2.5 py-1 rounded-full">
-                        100% Distributed · WFA
-                      </span>
-                    </div>
-
-                    {/* 4 Engagement Pillars */}
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                      {[
-                        { title: 'Remote & WFA', sub: '100% Distributed' },
-                        { title: 'Turnkey MVPs', sub: 'End-to-End Scope' },
-                        { title: 'Global Overlap', sub: 'US / EU / APAC' },
-                        { title: 'Lead & Advisory', sub: 'Sprint / Retainer' },
-                      ].map((pillar) => (
-                        <div
-                          key={pillar.title}
-                          className="rounded-xl border border-[#EAE4D8] bg-[#FAF8F4] p-3 text-center"
-                        >
-                          <span className="text-[11.5px] font-bold text-[#141413] block">
-                            {pillar.title}
-                          </span>
-                          <span className="font-mono text-[9.5px] text-[#78746A] mt-0.5 block">
-                            {pillar.sub}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-
-                    <p className="text-[13px] text-[#5B5850] leading-relaxed">
-                      <strong className="text-[#141413] font-semibold">
-                        Proven autonomy for international engineering teams.
-                      </strong>{' '}
-                      Delivering enterprise web platforms, production multi-agent AI systems, and flagship mobile apps with clear RFCs, documented PRs, proactive video demos, and reliable daily overlap for any global timezone.
-                    </p>
-
-                    <div className="pt-3 border-t border-[#EFEAE0] grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[12px] text-[#4A4944]">
-                      {[
-                        {
-                          title: 'Remote Principal Roles',
-                          desc: 'Direct integration into distributed product squads',
-                        },
-                        {
-                          title: 'Project-Based Delivery',
-                          desc: 'Turnkey platforms, AI pipelines & mobile apps',
-                        },
-                        {
-                          title: 'Timezone Agnostic',
-                          desc: 'Flexible overlap aligned with your sprint rhythm',
-                        },
-                        {
-                          title: 'Enterprise IP Security',
-                          desc: 'Full commercial confidentiality under mutual NDA',
-                        },
-                      ].map((g) => (
-                        <div key={g.title} className="flex items-start gap-2">
-                          <CheckCircle2 size={14} className="text-[#065F46] shrink-0 mt-0.5" />
-                          <span>
-                            <strong className="text-[#141413] font-semibold">{g.title}:</strong> {g.desc}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Action Footer */}
-                  <div className="pt-4 border-t border-[#EFEAE0] flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="font-mono text-[10.5px] text-[#6E6A61] text-center sm:text-left">
-                      <span className="text-[#065F46] font-semibold">Response window:</span> Within 12–24h
-                    </div>
-
-                    <a
-                      href={`mailto:${email}?subject=Remote%20Opportunity%20/%20Project%20Inquiry`}
-                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#141517] px-5 py-2.5 text-xs font-semibold tracking-[0.04em] text-[#FAF8F4] shadow-[0_12px_28px_-10px_rgba(20,21,23,0.45)] hover:bg-[#064E3B] hover:-translate-y-0.5 transition-all w-full sm:w-auto shrink-0 cursor-pointer"
-                    >
-                      <Mail size={13} className="text-[#D4AF6A]" />
-                      <span>Discuss Opportunity</span>
-                      <ArrowUpRight size={13} className="text-[#D4AF6A]" />
-                    </a>
-                  </div>
-                </div>
-              </Reveal>
-            </div>
-          </div>
-        </section>
+        {/* 10. Private Advisory & Interactive Direct Engagement Dossier */}
+        <VibeCoderDirectEngagement config={config} />
       </main>
 
       {/* 12. Quiet Architectural Footer */}
