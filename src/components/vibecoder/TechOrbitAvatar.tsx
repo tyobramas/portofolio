@@ -170,19 +170,8 @@ export default function TechOrbitAvatar({
   return (
     <div
       ref={containerRef}
-      className="relative w-full max-w-[360px] sm:max-w-[390px] rounded-[28px] border border-[#E5DEC9] bg-white/95 backdrop-blur-md p-6 sm:p-8 shadow-[0_24px_60px_-28px_rgba(20,20,19,0.16),0_1px_2px_rgba(20,20,19,0.04)] flex flex-col items-center text-center overflow-visible select-none mx-auto"
+      className="relative w-full max-w-[350px] sm:max-w-[380px] rounded-3xl border border-[#E5DEC9] bg-white p-6 sm:p-7 shadow-[0_18px_48px_-28px_rgba(20,20,19,0.14)] flex flex-col items-center text-center overflow-visible select-none mx-auto"
     >
-      {/* Subtle Top Champagne Hairline Accent */}
-      <div
-        className="pointer-events-none absolute top-0 left-10 right-10 h-[2px] bg-gradient-to-r from-transparent via-[#C59B50]/60 to-transparent"
-        aria-hidden="true"
-      />
-
-      {/* Dossier Header Micro-Label */}
-      <div className="mb-2 flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#8A857A]">
-        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-        <span>Principal Profile · Active</span>
-      </div>
 
       {/* 3D Tech Orbit Arena */}
       <div
@@ -275,13 +264,13 @@ export default function TechOrbitAvatar({
           {ownerName}
         </h3>
 
-        <p className="text-xs sm:text-[13px] font-semibold text-[#065F46]">
-          {ownerSubtitle || 'Senior Full-Stack · Mobile · AI Systems Engineer'}
+        <p className="text-xs sm:text-[13px] font-medium text-[#065F46]">
+          {ownerSubtitle || 'Full-Stack, Mobile & AI Developer'}
         </p>
 
-        <div className="pt-1 flex items-center justify-center gap-1.5 text-xs text-[#6E6A61] font-medium">
-          <MapPin size={13} className="text-[#A67C37] shrink-0" />
-          <span>{ownerLocation || 'Jakarta, Indonesia'} · Worldwide Remote</span>
+        <div className="pt-1 flex items-center justify-center gap-1.5 text-xs text-[#6E6A61]">
+          <MapPin size={13} className="text-[#8A857A] shrink-0" />
+          <span>{ownerLocation || 'Jakarta, Indonesia'} · Remote worldwide</span>
         </div>
       </div>
     </div>

@@ -1,14 +1,5 @@
 import { useState } from 'react';
-import {
-  Briefcase,
-  Users,
-  Award,
-  ShieldCheck,
-  Code2,
-  Smartphone,
-  BrainCircuit,
-  Cloud,
-} from 'lucide-react';
+import { Check } from 'lucide-react';
 import VibeCoderTopBar from './VibeCoderTopBar';
 import VibeCoderHero from './VibeCoderHero';
 import VibeCoderPortfolioSection from './VibeCoderPortfolioSection';
@@ -30,78 +21,60 @@ interface VibeCoderThemeViewProps {
   onNavigate: (path: string) => void;
 }
 
-// ── Compact Architectural Metric Cell ──────────────────────────
-function PrestigeStatCell({
+function QuietStatItem({
   value,
   label,
-  sublabel,
-  icon,
+  detail,
 }: {
   value: string;
   label: string;
-  sublabel: string;
-  icon: React.ReactNode;
+  detail: string;
 }) {
-  const { displayValue, elementRef } = useCountUp(value, { duration: 1500 });
+  const { displayValue, elementRef } = useCountUp(value, { duration: 1400 });
 
   return (
-    <div className="flex flex-col items-center sm:items-start justify-between px-4 py-4 sm:px-6 sm:py-5 text-center sm:text-left transition-colors hover:bg-[#FAF7F0]/80">
-      <div className="mb-2.5 flex items-center justify-center sm:justify-between w-full">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] text-[#065F46]">
-          {icon}
-        </span>
-      </div>
+    <div className="py-5 sm:py-6 px-3 sm:px-6 text-center sm:text-left">
       <span
         ref={elementRef}
-        className="font-sans text-2xl sm:text-3xl font-extrabold text-[#141413] tracking-[-0.03em] leading-none tabular"
+        className="font-brand text-3xl sm:text-[34px] font-semibold text-[#161614] tracking-[-0.03em] leading-none tabular block"
       >
         {displayValue}
       </span>
-      <span className="mt-1.5 font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#353430]">
-        {label}
-      </span>
-      <span className="mt-0.5 text-[11px] text-[#78746A]">{sublabel}</span>
+      <span className="mt-1.5 block text-[13px] font-semibold text-[#2E2D29]">{label}</span>
+      <span className="mt-0.5 block text-[11.5px] text-[#78746A]">{detail}</span>
     </div>
   );
 }
 
-const CAPABILITY_PILLARS = [
-  { num: '01', text: 'Frontend Web Architecture (React, Next.js, TypeScript)' },
-  { num: '02', text: 'Enterprise Backend Systems (Laravel, Node.js, APIs)' },
-  { num: '03', text: 'Cross-Platform Mobile Engineering (Flutter & Native)' },
-  { num: '04', text: 'Enterprise AI & Autonomous Multi-Agent LLMs' },
-  { num: '05', text: 'High-Concurrency Data (PostgreSQL, MySQL, Redis)' },
-  { num: '06', text: 'Interactive 3D Web & Three.js WebGL Graphics' },
+const CORE_STRENGTHS = [
+  'Web platforms & dashboards (React, Next.js, TypeScript)',
+  'Backend APIs & business systems (Laravel, Node.js, FastAPI)',
+  'Mobile apps for iOS & Android (Flutter & native bridges)',
+  'Practical AI tools, RAG search, and workflow automation',
+  'Database architecture & performance (PostgreSQL, MySQL, Redis)',
+  'Interactive 3D & WebGL interfaces (Three.js)',
 ];
 
-const PRACTICE_AREAS = [
+const SERVICES = [
   {
-    num: '01',
-    icon: <Code2 className="h-4 w-4 text-[#065F46]" />,
-    title: 'Full-Stack Web Systems',
-    desc: 'Scalable React, TypeScript & Next.js interfaces paired with resilient Laravel & Node.js microservices.',
-    tag: 'Web Architecture',
+    title: 'Web Applications & Internal Tools',
+    desc: 'From customer-facing SaaS products to internal ERP, HR, and finance dashboards. Built cleanly with React, Next.js, Laravel, and Node.js so your team can maintain and grow them easily.',
+    stack: 'React · Next.js · TypeScript · Laravel · Node.js',
   },
   {
-    num: '02',
-    icon: <Smartphone className="h-4 w-4 text-[#065F46]" />,
-    title: 'Flutter Mobile Flagships',
-    desc: 'Cross-platform iOS & Android apps with deterministic BLoC/Riverpod state and encrypted offline sync.',
-    tag: 'iOS & Android',
+    title: 'Mobile Apps (iOS & Android)',
+    desc: 'Single-codebase Flutter apps that feel fast and reliable in the field — including offline data sync, biometric login, camera liveness checks, and GPS tracking.',
+    stack: 'Flutter · Dart · BLoC · SQLite · Native Bridges',
   },
   {
-    num: '03',
-    icon: <BrainCircuit className="h-4 w-4 text-[#065F46]" />,
-    title: 'Enterprise AI & LLMs',
-    desc: 'RAG pipelines, autonomous ReAct multi-agent orchestration, vector search, and production guardrails.',
-    tag: 'Autonomous AI',
+    title: 'AI Tools & Workflow Automation',
+    desc: 'Useful AI features tied directly to your business data: document search (RAG), automated lead or resume screening, chat assistants, and background pipelines that save manual hours.',
+    stack: 'OpenAI · Gemini · Claude · LangGraph · n8n',
   },
   {
-    num: '04',
-    icon: <Cloud className="h-4 w-4 text-[#065F46]" />,
-    title: 'Cloud & Distributed Ops',
-    desc: 'Containerized Docker services, automated CI/CD release pipelines, and high-throughput data schemas.',
-    tag: 'Infrastructure',
+    title: 'Backend, Databases & Deployment',
+    desc: 'Keeping production fast, secure, and predictable. Clean relational database design, Redis caching, Docker setups, and straightforward CI/CD pipelines.',
+    stack: 'PostgreSQL · MySQL · Redis · Docker · AWS',
   },
 ];
 
@@ -115,92 +88,80 @@ export default function VibeCoderThemeView({
   const { config, projects = [], skills = [], certificates = [], milestones = [] } = store;
 
   return (
-    <div className="min-h-screen bg-[#FAF8F4] text-[#141413] selection:bg-[#065F46]/15 selection:text-[#064E3B]">
-      {/* 1. Architectural Floating TopBar with Scroll Progress Hairline */}
+    <div className="min-h-screen bg-[#FAF8F4] text-[#161614] selection:bg-[#065F46]/15 selection:text-[#064E3B]">
+      {/* 1. Clean Editorial Navbar */}
       <VibeCoderTopBar onAdminClick={onAdminClick} onNavigate={onNavigate} />
 
       <main className="relative">
-        {/* 2. Hero Section with Preserved 3D Mechanical Keyboard + Clouds + Parallax */}
+        {/* 2. Hero with Preserved 3D Mechanical Keyboard + Clouds + Parallax */}
         <VibeCoderHero config={config} />
 
-        {/* 3. Unified Compact Authority Metrics Ribbon */}
+        {/* 3. Quiet Open Typographic Metrics Strip */}
         <section className="py-2 sm:py-4">
-          <div className="shell max-w-6xl">
-            <Reveal variant="fade-scale">
-              <div className="rounded-[22px] border border-[#E5DEC9] bg-white/95 backdrop-blur-md shadow-[0_14px_40px_-24px_rgba(20,20,19,0.14),0_1px_2px_rgba(20,20,19,0.03)] overflow-hidden">
-                <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ECE6DA]">
-                  <PrestigeStatCell
-                    icon={<Briefcase className="h-4 w-4" />}
-                    value="50+"
-                    label="Projects Shipped"
-                    sublabel="Enterprise & Production Systems"
-                  />
-                  <PrestigeStatCell
-                    icon={<Users className="h-4 w-4" />}
-                    value="30+"
-                    label="Client Engagements"
-                    sublabel="High-Impact Technical Delivery"
-                  />
-                  <PrestigeStatCell
-                    icon={<Award className="h-4 w-4" />}
-                    value={getYearsOfExperienceString()}
-                    label="Years Craftsmanship"
-                    sublabel="Continuous Production Mastery"
-                  />
-                  <PrestigeStatCell
-                    icon={<ShieldCheck className="h-4 w-4" />}
-                    value="100%"
-                    label="Delivery Integrity"
-                    sublabel="SLA Discipline & Code Quality"
-                  />
-                </div>
+          <div className="shell max-w-5xl">
+            <Reveal>
+              <div className="border-y border-[#E5DEC9] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#EAE4D8]">
+                <QuietStatItem
+                  value="50+"
+                  label="Projects shipped"
+                  detail="Web, mobile & internal systems"
+                />
+                <QuietStatItem
+                  value="30+"
+                  label="Clients & teams"
+                  detail="Startups to enterprise groups"
+                />
+                <QuietStatItem
+                  value={getYearsOfExperienceString()}
+                  label="Years building"
+                  detail="Hands-on coding since 2013"
+                />
+                <QuietStatItem
+                  value="100%"
+                  label="Direct ownership"
+                  detail="From architecture to launch"
+                />
               </div>
             </Reveal>
           </div>
         </section>
 
-        {/* 4. Engineering Philosophy & Executive Profile */}
+        {/* 4. About Section — Human & Direct */}
         <section id="about" className="py-12 sm:py-16 lg:py-20">
-          <div className="shell">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+          <div className="shell max-w-6xl">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <Reveal className="lg:col-span-7 space-y-5" variant="fade-right">
-                <div className="space-y-2">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
-                    01 / Engineering Philosophy
-                  </span>
-
-                  <h2 className="font-sans text-2xl sm:text-4xl font-bold text-[#141413] tracking-[-0.03em] leading-[1.12]">
-                    Precision Systems{' '}
-                    <span className="font-editorial italic font-normal text-[#065F46] text-[1.12em]">
-                      Built for Longevity
-                    </span>
+                <div className="space-y-3">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#065F46]">
+                    About me
+                  </p>
+                  <h2 className="font-brand text-2xl sm:text-[36px] font-semibold text-[#161614] tracking-[-0.025em] leading-[1.16]">
+                    One experienced builder who can handle the full stack.
                   </h2>
-
-                  <p className="text-[13px] sm:text-sm text-[#5B5850] leading-relaxed max-w-2xl">
-                    Bridging executive product strategy with deep systems engineering — turning complex business requirements into clean, fault-tolerant architectures across web, mobile, and applied AI.
+                  <p className="text-[14px] sm:text-[15px] text-[#4A4944] leading-relaxed">
+                    I&apos;ve been building web applications since 2013, adopted Flutter early for mobile, and over the past few years I&apos;ve been helping companies build practical AI workflows and internal software.
+                  </p>
+                  <p className="text-[14px] sm:text-[15px] text-[#5B5850] leading-relaxed">
+                    Most founders and managers reach out when they need someone dependable who can think through the product, design the database, write clean frontend and mobile code, and get it live — without the overhead of coordinating a large agency.
                   </p>
                 </div>
 
-                {/* Compact Core Competency Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-                  {CAPABILITY_PILLARS.map((item) => (
-                    <div
-                      key={item.num}
-                      className="flex items-center gap-3 rounded-xl border border-[#E6E0D4] bg-white px-3.5 py-3 shadow-[0_1px_2px_rgba(20,20,19,0.03)] hover:border-[#C9B99B] hover:shadow-[0_10px_24px_-16px_rgba(20,20,19,0.14)] transition-all"
+                {/* Clean 2-column checklist (no heavy boxed cards) */}
+                <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-3 border-t border-[#EAE4D8]">
+                  {CORE_STRENGTHS.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-[13px] text-[#2E2D29] leading-snug"
                     >
-                      <span className="font-mono text-[10px] font-semibold text-[#A67C37] bg-[#FAF6EC] border border-[#EAE0CA] rounded-md px-1.5 py-0.5 shrink-0">
-                        {item.num}
-                      </span>
-                      <span className="text-[12.5px] font-semibold text-[#242320] leading-snug">
-                        {item.text}
-                      </span>
-                    </div>
+                      <Check size={14} className="text-[#065F46] shrink-0 mt-0.5" strokeWidth={2.5} />
+                      <span>{item}</span>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </Reveal>
 
-              {/* Executive Profile Card with 3D Tech Orbit Satellites */}
-              <Reveal className="lg:col-span-5 flex justify-center items-center w-full" variant="fade-left" delay={90}>
+              {/* Profile Card with 3D Orbiting Tech Icons */}
+              <Reveal className="lg:col-span-5 flex justify-center w-full" variant="fade-left" delay={80}>
                 <TechOrbitAvatar
                   avatarUrl={config.ownerAvatar || '/images/profile-hud.png'}
                   ownerName={config.ownerName}
@@ -212,50 +173,42 @@ export default function VibeCoderThemeView({
           </div>
         </section>
 
-        {/* 5. Practice Areas / Services */}
-        <section id="services" className="py-12 sm:py-16 lg:py-20 bg-[#F4F0E8]/75 border-y border-[#E7E1D5]">
-          <div className="shell">
+        {/* 5. What I Build — Open Swiss Hairline 2x2 Grid (No Repetitive Floating Cards) */}
+        <section id="services" className="py-12 sm:py-16 lg:py-20 bg-[#F4F0E8]/70 border-y border-[#E6DFD2]">
+          <div className="shell max-w-6xl">
             <Reveal>
-              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-7 sm:mb-9">
-                <div className="space-y-1 max-w-2xl">
-                  <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
-                    02 / Practice Areas
-                  </span>
-                  <h2 className="font-sans text-2xl sm:text-4xl font-bold text-[#141413] tracking-[-0.03em]">
-                    What I Architect &amp; Deliver
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-3 mb-8 sm:mb-10">
+                <div className="space-y-1.5">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#065F46]">
+                    What I build
+                  </p>
+                  <h2 className="font-brand text-2xl sm:text-[36px] font-semibold text-[#161614] tracking-[-0.025em]">
+                    How I can help your business
                   </h2>
                 </div>
-                <p className="text-xs sm:text-[13px] text-[#5B5850] max-w-md leading-relaxed">
-                  End-to-end technical ownership from domain modeling and RFCs through production observability.
+                <p className="text-[13.5px] text-[#5B5850] max-w-md leading-relaxed">
+                  Straightforward engineering focused on real operations, clean user experience, and software that lasts.
                 </p>
               </div>
             </Reveal>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {PRACTICE_AREAS.map((svc, idx) => (
-                <Reveal key={svc.num} delay={idx * 65} variant="fade-scale">
-                  <div className="h-full group relative rounded-[20px] border border-[#E5DEC9] bg-white p-5 sm:p-6 shadow-[0_2px_4px_rgba(20,20,19,0.03)] hover:border-[#C59B50]/75 hover:shadow-[0_20px_40px_-24px_rgba(20,20,19,0.16)] hover:-translate-y-0.5 transition-all flex flex-col justify-between">
-                    <div>
-                      <div className="mb-4 flex items-center justify-between">
-                        <div className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] group-hover:bg-[#065F46]/5 group-hover:border-[#065F46]/25 transition-colors">
-                          {svc.icon}
-                        </div>
-                        <span className="font-mono text-[11px] font-semibold text-[#B3AA99] group-hover:text-[#A67C37] transition-colors">
-                          {svc.num}
-                        </span>
-                      </div>
-                      <h3 className="font-sans text-[16px] font-bold text-[#141413] tracking-[-0.015em] mb-1.5">
+            <div className="grid grid-cols-1 md:grid-cols-2 border-t border-[#DFD8CA]">
+              {SERVICES.map((svc, idx) => (
+                <Reveal
+                  key={svc.title}
+                  delay={idx * 60}
+                  className={`py-6 sm:py-8 border-b border-[#DFD8CA] ${
+                    idx % 2 === 0 ? 'md:pr-10 md:border-r md:border-[#DFD8CA]' : 'md:pl-10'
+                  }`}
+                >
+                  <div className="flex flex-col justify-between h-full gap-4">
+                    <div className="space-y-2">
+                      <h3 className="font-sans text-[17px] sm:text-[18px] font-bold text-[#161614] tracking-[-0.015em]">
                         {svc.title}
                       </h3>
-                      <p className="text-[12.5px] text-[#5B5850] leading-relaxed">{svc.desc}</p>
+                      <p className="text-[13.5px] text-[#524F48] leading-relaxed">{svc.desc}</p>
                     </div>
-
-                    <div className="mt-5 pt-3 border-t border-[#F0EBE1] flex items-center justify-between">
-                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.14em] text-[#7D786E]">
-                        {svc.tag}
-                      </span>
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#C59B50]/60 group-hover:bg-[#065F46] transition-colors" />
-                    </div>
+                    <p className="font-mono text-[11px] text-[#7D786E]">{svc.stack}</p>
                   </div>
                 </Reveal>
               ))}
@@ -263,56 +216,56 @@ export default function VibeCoderThemeView({
           </div>
         </section>
 
-        {/* 6. Compact Prestige Portfolio (Curated Gallery + Archive Expand + Swiss Index Directory) */}
+        {/* 6. Recent Work / Portfolio */}
         <VibeCoderPortfolioSection
           projects={projects}
           onSelectProject={setSelectedProject}
         />
 
-        {/* 7. Benchmarks & Compact Architectural Technology Matrix */}
+        {/* 7. Tools & Stack */}
         <VibeCoderExpertise skills={skills} />
 
-        {/* 8. Interactive Executive Career Trajectory Timeline */}
+        {/* 8. Work Experience */}
         <VibeCoderCareerTimeline milestones={milestones} />
 
-        {/* 9. Museum-Grade Certificates Vault with Lightbox Inspector */}
+        {/* 9. Certifications */}
         <VibeCoderCertificatesVault certificates={certificates} />
 
-        {/* 10. Private Advisory & Interactive Direct Engagement Dossier */}
+        {/* 10. Direct Contact & Project Starter */}
         <VibeCoderDirectEngagement config={config} />
       </main>
 
-      {/* 12. Quiet Architectural Footer */}
+      {/* 11. Quiet Editorial Footer */}
       <footer className="border-t border-[#E5DEC9] bg-[#F2EDE3] py-7">
-        <div className="shell flex flex-col sm:flex-row items-center justify-between gap-3">
+        <div className="shell max-w-6xl flex flex-col sm:flex-row items-center justify-between gap-3">
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
-            <span className="font-['Zentronix','Plus_Jakarta_Sans',sans-serif] text-sm sm:text-base tracking-[0.12em] text-[#141413] uppercase">
-              bramastyo<span className="text-[#A67C37]">.</span>
+            <span className="font-brand text-lg font-semibold tracking-[-0.02em] text-[#161614]">
+              Bramastyo<span className="text-[#065F46]">.</span>
             </span>
             <span className="text-[#C7BFAE]" aria-hidden="true">·</span>
             <span className="text-xs text-[#6E6A61]">
-              © {new Date().getFullYear()} {config.ownerName}. All rights reserved.
+              © {new Date().getFullYear()} {config.ownerName}
             </span>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#DFD7C8] bg-white/80 px-3 py-1 font-mono text-[10px] font-medium text-[#353430]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
-              Available for Contracts &amp; Roles
+          <div className="flex items-center gap-4 text-xs text-[#6E6A61]">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
+              Jakarta, Indonesia · Remote worldwide
             </span>
             <button
               type="button"
               onClick={() => onNavigate('/stats')}
               title="Visitor Telemetry"
-              className="font-mono text-[10px] text-[#9A9488] hover:text-[#141413] transition-colors cursor-pointer"
+              className="font-mono text-[10.5px] text-[#9A9488] hover:text-[#161614] transition-colors cursor-pointer"
             >
-              telemetry
+              stats
             </button>
           </div>
         </div>
       </footer>
 
-      {/* Project Case Study Modal (Matching Light Prestige Variant) */}
+      {/* Case Study Modal */}
       {selectedProject && (
         <ProjectModal
           project={selectedProject}
@@ -321,7 +274,7 @@ export default function VibeCoderThemeView({
         />
       )}
 
-      {/* Floating Scroll to Top Button */}
+      {/* Scroll to Top */}
       <ScrollToTopFloating />
     </div>
   );
