@@ -3,25 +3,22 @@ import {
   Briefcase,
   Users,
   Award,
-  Smile,
+  ShieldCheck,
   ArrowRight,
+  ArrowUpRight,
   CheckCircle2,
   Code2,
   Smartphone,
   BrainCircuit,
   Cloud,
-  Send,
-  Sparkles,
   MapPin,
   Laptop,
   Mail,
   Copy,
   Check,
-  ShieldCheck,
   Globe,
-  ArrowUpRight,
   Linkedin,
-  Github
+  Github,
 } from 'lucide-react';
 import VibeCoderTopBar from './VibeCoderTopBar';
 import VibeCoderHero from './VibeCoderHero';
@@ -39,54 +36,94 @@ interface VibeCoderThemeViewProps {
   onNavigate: (path: string) => void;
 }
 
-// ── Playful Stat Card ──────────────────────────────────────────
-function PlayfulStatCard({
+// ── Architectural Metric Cell ──────────────────────────────────
+function PrestigeStatCell({
   value,
   label,
   sublabel,
-  bgColor,
   icon,
 }: {
   value: string;
   label: string;
   sublabel: string;
-  bgColor: string;
   icon: React.ReactNode;
 }) {
-  const { displayValue, elementRef } = useCountUp(value, { duration: 1800 });
+  const { displayValue, elementRef } = useCountUp(value, { duration: 1600 });
 
   return (
-    <div
-      className={`flex flex-col items-center justify-between rounded-2xl border-3 border-zinc-900 ${bgColor} p-3.5 sm:p-5 text-center shadow-[0_5px_0_0_#18181B] sm:shadow-[0_6px_0_0_#18181B] hover:translate-y-[-2px] hover:shadow-[0_8px_0_0_#18181B] transition-all`}
-    >
-      <div className="mb-2 sm:mb-3 flex h-9 w-9 sm:h-11 sm:w-11 items-center justify-center rounded-xl border-2 border-zinc-900 bg-white shadow-[0_2px_0_0_#18181B]">
-        {icon}
+    <div className="flex flex-col items-center sm:items-start justify-between px-5 py-6 sm:px-7 sm:py-7 text-center sm:text-left transition-colors hover:bg-[#FAF7F0]/70">
+      <div className="mb-3.5 flex items-center justify-between w-full">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] text-[#065F46] mx-auto sm:mx-0">
+          {icon}
+        </span>
       </div>
       <span
         ref={elementRef}
-        className="font-sans text-2xl sm:text-3xl lg:text-4xl font-black text-zinc-950 tracking-tight leading-none mb-1"
+        className="font-sans text-3xl sm:text-4xl font-extrabold text-[#141413] tracking-[-0.03em] leading-none tabular"
       >
         {displayValue}
       </span>
-      <span className="text-xs font-black uppercase tracking-wider text-zinc-900 mb-0.5">
+      <span className="mt-2 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#353430]">
         {label}
       </span>
-      <span className="text-[11px] font-semibold text-zinc-700">{sublabel}</span>
+      <span className="mt-0.5 text-xs text-[#78746A] font-normal">{sublabel}</span>
     </div>
   );
 }
+
+const CAPABILITY_PILLARS = [
+  { num: '01', text: 'Frontend Web Architecture (React, Next.js, TypeScript)' },
+  { num: '02', text: 'Enterprise Backend Systems (Laravel, Node.js, APIs)' },
+  { num: '03', text: 'Cross-Platform Mobile Engineering (Flutter & Native)' },
+  { num: '04', text: 'Enterprise AI & Autonomous Multi-Agent LLMs' },
+  { num: '05', text: 'High-Concurrency Data (PostgreSQL, MySQL, Redis)' },
+  { num: '06', text: 'Interactive 3D Web & Three.js WebGL Graphics' },
+];
+
+const PRACTICE_AREAS = [
+  {
+    num: '01',
+    icon: <Code2 className="h-5 w-5 text-[#065F46]" />,
+    title: 'Full-Stack Web Systems',
+    desc: 'Scalable React, TypeScript & Next.js interfaces paired with resilient Laravel & Node.js microservices built for long-term maintainability.',
+    tag: 'Web Architecture',
+  },
+  {
+    num: '02',
+    icon: <Smartphone className="h-5 w-5 text-[#065F46]" />,
+    title: 'Flutter Mobile Flagships',
+    desc: 'Cross-platform iOS & Android applications with deterministic BLoC/Riverpod state, encrypted offline sync, and native 60fps performance.',
+    tag: 'iOS & Android',
+  },
+  {
+    num: '03',
+    icon: <BrainCircuit className="h-5 w-5 text-[#065F46]" />,
+    title: 'Enterprise AI & LLMs',
+    desc: 'Retrieval-Augmented Generation (RAG), autonomous ReAct multi-agent workflows, vector search, and production LLM guardrails.',
+    tag: 'Autonomous AI',
+  },
+  {
+    num: '04',
+    icon: <Cloud className="h-5 w-5 text-[#065F46]" />,
+    title: 'Cloud & Distributed Ops',
+    desc: 'Containerized Docker services, automated CI/CD release pipelines, observability, and high-throughput relational & NoSQL schemas.',
+    tag: 'Infrastructure',
+  },
+];
 
 export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: VibeCoderThemeViewProps) {
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
-  const { config, projects = [], skills = [], certificates = [] } = store;
+  const { config, projects = [], skills = [], certificates = [], milestones = [] } = store;
   const email = config.ownerEmail || 'bramastyodevops@gmail.com';
+  const careerMilestones = milestones.filter((m) => m.type !== 'education').slice(0, 4);
 
-  const filteredProjects = activeCategory === 'all'
-    ? projects
-    : projects.filter((p) => p.category === activeCategory);
+  const filteredProjects =
+    activeCategory === 'all'
+      ? projects
+      : projects.filter((p) => p.category === activeCategory);
 
   const handleCopyEmail = () => {
     navigator.clipboard.writeText(email);
@@ -95,80 +132,83 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
   };
 
   return (
-    <div className="min-h-screen bg-[#FBF9F5] text-zinc-900 selection:bg-pink-300 selection:text-zinc-950">
-      {/* 1. Vibe Coder TopBar */}
+    <div className="min-h-screen bg-[#FAF8F4] text-[#141413] selection:bg-[#065F46]/15 selection:text-[#064E3B]">
+      {/* 1. Architectural Floating TopBar */}
       <VibeCoderTopBar onAdminClick={onAdminClick} onNavigate={onNavigate} />
 
       <main className="relative">
-        {/* 2. Hero Section with Interactive 3D Keyboard */}
+        {/* 2. Hero Section with Preserved 3D Mechanical Keyboard + Clouds + Parallax */}
         <VibeCoderHero config={config} />
 
-        {/* 3. Stats Section */}
-        <section className="pt-1 pb-8 sm:pt-2 sm:pb-12">
-          <div className="shell">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-5">
-              <PlayfulStatCard
-                icon={<Briefcase className="h-6 w-6 text-purple-600" />}
-                value="50+"
-                label="PROJECTS COMPLETED"
-                sublabel="Enterprise & Production Systems"
-                bgColor="bg-[#EDE9FE]"
-              />
-              <PlayfulStatCard
-                icon={<Users className="h-6 w-6 text-emerald-600" />}
-                value="30+"
-                label="CLIENT ENGAGEMENTS"
-                sublabel="High-Impact Technical Delivery"
-                bgColor="bg-[#D1FAE5]"
-              />
-              <PlayfulStatCard
-                icon={<Award className="h-6 w-6 text-amber-600" />}
-                value={getYearsOfExperienceString()}
-                label="YEARS CRAFTSMANSHIP"
-                sublabel="Deep Architectural Mastery"
-                bgColor="bg-[#FEF3C7]"
-              />
-              <PlayfulStatCard
-                icon={<Smile className="h-6 w-6 text-sky-600" />}
-                value="100%"
-                label="DELIVERY INTEGRITY"
-                sublabel="SLA Adherence & Code Quality"
-                bgColor="bg-[#E0F2FE]"
-              />
+        {/* 3. Unified Architectural Authority Metrics Ribbon */}
+        <section className="py-4 sm:py-6">
+          <div className="shell max-w-6xl">
+            <div className="rounded-[24px] border border-[#E5DEC9] bg-white/95 backdrop-blur-md shadow-[0_16px_44px_-24px_rgba(20,20,19,0.14),0_1px_2px_rgba(20,20,19,0.03)] overflow-hidden">
+              <div className="grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ECE6DA]">
+                <PrestigeStatCell
+                  icon={<Briefcase className="h-4 w-4" />}
+                  value="50+"
+                  label="Projects Shipped"
+                  sublabel="Enterprise & Production Systems"
+                />
+                <PrestigeStatCell
+                  icon={<Users className="h-4 w-4" />}
+                  value="30+"
+                  label="Client Engagements"
+                  sublabel="High-Impact Technical Delivery"
+                />
+                <PrestigeStatCell
+                  icon={<Award className="h-4 w-4" />}
+                  value={getYearsOfExperienceString()}
+                  label="Years Craftsmanship"
+                  sublabel="Continuous Production Mastery"
+                />
+                <PrestigeStatCell
+                  icon={<ShieldCheck className="h-4 w-4" />}
+                  value="100%"
+                  label="Delivery Integrity"
+                  sublabel="SLA Discipline & Code Quality"
+                />
+              </div>
             </div>
           </div>
         </section>
 
-        {/* 4. Professional Focus & Architectural Philosophy */}
-        <section id="about" className="py-14 sm:py-16">
+        {/* 4. Engineering Philosophy & Executive Profile */}
+        <section id="about" className="py-20 sm:py-28">
           <div className="shell">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              <div className="lg:col-span-7 space-y-4">
-                <div className="inline-flex items-center gap-1.5 rounded-full border-2 border-zinc-900 bg-[#E879F9]/20 px-3 py-0.5 text-xs font-black uppercase tracking-wider text-purple-900 shadow-[0_2px_0_0_#18181B]">
-                  <Sparkles size={13} />
-                  <span>Engineering Focus</span>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+              <div className="lg:col-span-7 space-y-6">
+                <div className="space-y-3">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
+                    01 / Engineering Philosophy
+                  </span>
+
+                  <h2 className="font-sans text-3xl sm:text-5xl font-bold text-[#141413] tracking-[-0.03em] leading-[1.1]">
+                    Precision Systems{' '}
+                    <span className="font-editorial italic font-normal text-[#065F46] text-[1.12em]">
+                      Built for Longevity
+                    </span>
+                  </h2>
+
+                  <p className="text-sm sm:text-[15px] text-[#5B5850] leading-relaxed max-w-2xl">
+                    Bridging executive product strategy with deep systems engineering — turning ambiguous business requirements into clean, fault-tolerant architectures across web, mobile, and applied AI.
+                  </p>
                 </div>
 
-                <h2 className="font-sans text-3xl sm:text-4xl font-black text-zinc-950 tracking-tight leading-tight">
-                  Core Technical Competencies
-                </h2>
-
-                {/* Core Competency Badges */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  {[
-                    'Frontend Web (React, Next.js, TypeScript)',
-                    'Backend Architecture (Laravel, Node.js, APIs)',
-                    'Cross-Platform Mobile (Flutter & Native)',
-                    'Enterprise AI & Autonomous Multi-Agent LLMs',
-                    'High-Concurrency Databases (Postgres, MySQL, Redis)',
-                    'Interactive 3D Web & Three.js WebGL Graphics',
-                  ].map((item, idx) => (
+                {/* Core Competency Matrix */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2">
+                  {CAPABILITY_PILLARS.map((item) => (
                     <div
-                      key={idx}
-                      className="flex items-center gap-2.5 rounded-xl border-2 border-zinc-900 bg-white p-3 shadow-[0_3px_0_0_#18181B]"
+                      key={item.num}
+                      className="group flex items-start gap-3.5 rounded-2xl border border-[#E6E0D4] bg-white p-4 shadow-[0_1px_2px_rgba(20,20,19,0.03)] hover:border-[#C9B99B] hover:shadow-[0_12px_26px_-18px_rgba(20,20,19,0.16)] transition-all"
                     >
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
-                      <span className="text-xs font-bold text-zinc-800 leading-tight">{item}</span>
+                      <span className="font-mono text-[11px] font-semibold text-[#A67C37] bg-[#FAF6EC] border border-[#EAE0CA] rounded-lg px-2 py-0.5 shrink-0 mt-0.5">
+                        {item.num}
+                      </span>
+                      <span className="text-[13px] font-semibold text-[#242320] leading-snug">
+                        {item.text}
+                      </span>
                     </div>
                   ))}
                 </div>
@@ -187,62 +227,49 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
           </div>
         </section>
 
-        {/* 5. Services Section */}
-        <section id="services" className="py-14 sm:py-16 bg-[#F4EFE6]/60 border-y-2 border-zinc-900/10">
+        {/* 5. Practice Areas / Services */}
+        <section id="services" className="py-20 sm:py-28 bg-[#F4F0E8]/75 border-y border-[#E7E1D5]">
           <div className="shell">
-            <div className="text-center max-w-xl mx-auto space-y-3 mb-10">
-              <span className="inline-block rounded-full border-2 border-zinc-900 bg-[#FED7AA] px-3.5 py-0.5 text-xs font-black uppercase tracking-wider text-amber-950 shadow-[0_2px_0_0_#18181B]">
-                Services
-              </span>
-              <h2 className="font-sans text-3xl sm:text-4xl font-black text-zinc-950 tracking-tight">
-                What I Build & Deliver
-              </h2>
-              <p className="text-sm text-zinc-600">
-                End-to-end engineering from system design to high-throughput deployment.
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+              <div className="space-y-2 max-w-2xl">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
+                  02 / Practice Areas
+                </span>
+                <h2 className="font-sans text-3xl sm:text-5xl font-bold text-[#141413] tracking-[-0.03em]">
+                  What I Architect &amp; Deliver
+                </h2>
+              </div>
+              <p className="text-sm text-[#5B5850] max-w-md leading-relaxed">
+                End-to-end technical ownership from domain modeling and architecture RFCs through production observability.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-              {[
-                {
-                  icon: <Code2 className="h-6 w-6 text-pink-600" />,
-                  title: 'Frontend & Backend Web',
-                  desc: 'Scalable React, TypeScript & Next.js frontend paired with robust Laravel & Node.js backend RESTful microservices.',
-                  color: 'bg-[#FFE4E6]',
-                },
-                {
-                  icon: <Smartphone className="h-6 w-6 text-sky-600" />,
-                  title: 'Flutter Mobile',
-                  desc: 'Cross-platform iOS & Android apps with clean state management, offline sync, and native performance.',
-                  color: 'bg-[#E0F2FE]',
-                },
-                {
-                  icon: <BrainCircuit className="h-6 w-6 text-purple-600" />,
-                  title: 'Enterprise AI & LLM',
-                  desc: 'Retrieval-Augmented Generation (RAG), autonomous agent pipelines, vector databases, and custom AI tools.',
-                  color: 'bg-[#F3E8FF]',
-                },
-                {
-                  icon: <Cloud className="h-6 w-6 text-emerald-600" />,
-                  title: 'Cloud & DevOps',
-                  desc: 'Dockerized microservices, CI/CD automated deployments, Firestore, PostgreSQL, and scalable architectures.',
-                  color: 'bg-[#DCFCE7]',
-                },
-              ].map((svc, i) => (
+              {PRACTICE_AREAS.map((svc) => (
                 <div
-                  key={i}
-                  className={`rounded-2xl border-3 border-zinc-900 ${svc.color} p-6 shadow-[0_6px_0_0_#18181B] hover:translate-y-[-3px] hover:shadow-[0_10px_0_0_#18181B] transition-all flex flex-col justify-between`}
+                  key={svc.num}
+                  className="group relative rounded-[24px] border border-[#E5DEC9] bg-white p-6 sm:p-7 shadow-[0_2px_4px_rgba(20,20,19,0.03)] hover:border-[#C59B50]/70 hover:shadow-[0_22px_44px_-24px_rgba(20,20,19,0.16)] hover:-translate-y-1 transition-all flex flex-col justify-between overflow-hidden"
                 >
                   <div>
-                    <div className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-xl border-2 border-zinc-900 bg-white shadow-[0_2px_0_0_#18181B]">
-                      {svc.icon}
+                    <div className="mb-6 flex items-center justify-between">
+                      <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[#E6DFD1] bg-[#FAF8F4] group-hover:bg-[#065F46]/5 group-hover:border-[#065F46]/25 transition-colors">
+                        {svc.icon}
+                      </div>
+                      <span className="font-mono text-xs font-semibold text-[#B3AA99] group-hover:text-[#A67C37] transition-colors">
+                        {svc.num}
+                      </span>
                     </div>
-                    <h3 className="font-sans text-lg font-black text-zinc-950 mb-2">{svc.title}</h3>
-                    <p className="text-xs font-medium text-zinc-700 leading-relaxed">{svc.desc}</p>
+                    <h3 className="font-sans text-lg font-bold text-[#141413] tracking-[-0.015em] mb-2.5">
+                      {svc.title}
+                    </h3>
+                    <p className="text-[13px] text-[#5B5850] leading-relaxed">{svc.desc}</p>
                   </div>
-                  <div className="mt-5 pt-3 border-t border-zinc-900/15 flex items-center text-xs font-black text-zinc-900">
-                    <span>Enterprise Ready</span>
-                    <Sparkles size={12} className="ml-1 text-zinc-800" />
+
+                  <div className="mt-6 pt-4 border-t border-[#F0EBE1] flex items-center justify-between">
+                    <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#7D786E]">
+                      {svc.tag}
+                    </span>
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#C59B50]/60 group-hover:bg-[#065F46] transition-colors" />
                   </div>
                 </div>
               ))}
@@ -250,39 +277,53 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
           </div>
         </section>
 
-        {/* 6. Featured Projects */}
-        <section id="projects" className="py-16 sm:py-20">
+        {/* 6. Featured Case Studies */}
+        <section id="projects" className="py-20 sm:py-28">
           <div className="shell">
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-              <div>
-                <span className="inline-block rounded-full border-2 border-zinc-900 bg-[#BBF7D0] px-3.5 py-0.5 text-xs font-black uppercase tracking-wider text-emerald-950 shadow-[0_2px_0_0_#18181B]">
-                  Portfolio
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-12">
+              <div className="space-y-2">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
+                  03 / Selected Portfolio
                 </span>
-                <h2 className="mt-2 font-sans text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight">
+                <h2 className="font-sans text-3xl sm:text-5xl font-bold text-[#141413] tracking-[-0.03em]">
                   Featured Case Studies
                 </h2>
               </div>
 
-              {/* Filter Pills */}
-              <div className="flex flex-wrap gap-2">
-                {['all', 'saas', 'web', 'mobile', 'api'].map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => setActiveCategory(cat)}
-                    className={`rounded-xl border-2 border-zinc-900 px-3.5 py-1.5 text-xs font-black uppercase tracking-wider transition-all cursor-pointer ${
-                      activeCategory === cat
-                        ? 'bg-zinc-900 text-white shadow-[0_2px_0_0_#E11D48]'
-                        : 'bg-white text-zinc-800 shadow-[0_2px_0_0_#18181B] hover:bg-zinc-100'
-                    }`}
-                  >
-                    {cat}
-                  </button>
-                ))}
+              {/* Segmented Filter Control */}
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl sm:rounded-full border border-[#E4DDD0] bg-[#F2EDE3] p-1 self-start lg:self-auto">
+                {['all', 'saas', 'web', 'mobile', 'api'].map((cat) => {
+                  const count =
+                    cat === 'all'
+                      ? projects.length
+                      : projects.filter((p) => p.category === cat).length;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setActiveCategory(cat)}
+                      className={`inline-flex items-center gap-1.5 rounded-xl sm:rounded-full px-3.5 py-1.5 text-[11.5px] font-semibold uppercase tracking-[0.06em] transition-all cursor-pointer ${
+                        activeCategory === cat
+                          ? 'bg-[#141517] text-[#FAF8F4] shadow-[0_4px_12px_-4px_rgba(20,21,23,0.4)]'
+                          : 'text-[#57544D] hover:text-[#141413]'
+                      }`}
+                    >
+                      <span>{cat}</span>
+                      <span
+                        className={`font-mono text-[10px] ${
+                          activeCategory === cat ? 'text-[#D4AF6A]' : 'text-[#8C877D]'
+                        }`}
+                      >
+                        {count}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
-            {/* Projects Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {/* Gallery-Grade Projects Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7">
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}
@@ -295,79 +336,82 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
                       setSelectedProject(project);
                     }
                   }}
-                  className="group flex flex-col justify-between rounded-2xl border-3 border-zinc-900 bg-white p-5 shadow-[0_8px_0_0_#18181B] hover:translate-y-[-4px] hover:shadow-[0_12px_0_0_#18181B] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
+                  className="group flex flex-col justify-between rounded-[24px] border border-[#E5DEC9] bg-white p-4 sm:p-5 shadow-[0_2px_6px_rgba(20,20,19,0.03)] hover:border-[#C59B50]/75 hover:shadow-[0_24px_48px_-24px_rgba(20,20,19,0.18)] hover:-translate-y-1 transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] focus-visible:ring-offset-2"
                 >
                   <div>
-                    {/* Project Image Frame */}
-                    <div className="relative aspect-video w-full rounded-xl border-2 border-zinc-900 bg-zinc-100 overflow-hidden mb-4 shadow-[0_2px_0_0_#18181B]">
+                    {/* Image Frame */}
+                    <div className="relative aspect-[16/10] w-full rounded-[16px] border border-[#ECE6DA] bg-[#F5F2EA] overflow-hidden mb-5">
                       {project.image ? (
                         <img
                           src={project.image}
                           alt={project.title}
                           loading="lazy"
                           decoding="async"
-                          className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
+                          className="h-full w-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500 ease-out"
                         />
                       ) : (
-                        <div className="flex h-full items-center justify-center bg-gradient-to-br from-pink-100 to-purple-100 text-zinc-400">
-                          <Laptop size={32} />
+                        <div className="flex h-full items-center justify-center bg-gradient-to-br from-[#F4EFE4] to-[#EAE3D5] text-[#9A9488]">
+                          <Laptop size={30} />
                         </div>
                       )}
-                      <span className="absolute top-2.5 right-2.5 rounded-lg border-2 border-zinc-900 bg-[#FFE57F] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-zinc-950 shadow-[0_2px_0_0_#18181B]">
+                      <span className="absolute top-3 right-3 rounded-full border border-white/60 bg-[#141517]/80 backdrop-blur-md px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#FAF8F4]">
                         {project.category}
                       </span>
                     </div>
 
-                    <h3 className="font-sans text-xl font-black text-zinc-950 mb-2 group-hover:text-pink-600 transition-colors">
-                      {project.title}
-                    </h3>
-                    <p className="text-xs font-medium text-zinc-600 line-clamp-2 leading-relaxed mb-4">
-                      {project.description}
-                    </p>
+                    <div className="px-1">
+                      <h3 className="font-sans text-[19px] font-bold text-[#141413] tracking-[-0.02em] mb-2 group-hover:text-[#065F46] transition-colors leading-snug">
+                        {project.title}
+                      </h3>
+                      <p className="text-[13px] text-[#5B5850] line-clamp-2 leading-relaxed mb-4">
+                        {project.description}
+                      </p>
 
-                    {/* Tech Stack Badges */}
-                    <div className="flex flex-wrap gap-1.5 mb-4">
-                      {project.techStack?.slice(0, 4).map((tech, i) => (
-                        <span
-                          key={i}
-                          className="rounded-md border border-zinc-900/30 bg-[#F4F4F5] px-2 py-0.5 text-[10px] font-bold text-zinc-700"
-                        >
-                          {tech}
-                        </span>
-                      ))}
+                      {/* Refined Tech Stack Pills */}
+                      <div className="flex flex-wrap gap-1.5 mb-5">
+                        {project.techStack?.slice(0, 4).map((tech, i) => (
+                          <span
+                            key={i}
+                            className="rounded-md border border-[#E8E2D6] bg-[#FAF8F4] px-2.5 py-0.5 font-mono text-[10px] font-medium text-[#524F48]"
+                          >
+                            {tech}
+                          </span>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
                   {/* Card Footer */}
-                  <div className="pt-3 border-t-2 border-zinc-100 flex items-center justify-between">
+                  <div className="mx-1 pt-3.5 border-t border-[#EFEAE0] flex items-center justify-between">
                     {project.status === 'live' ? (
-                      <span className="text-[11px] font-bold text-emerald-700 flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="font-mono text-[10.5px] font-semibold text-[#065F46] flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
                         In Production
                       </span>
                     ) : project.status === 'private' ? (
-                      <span className="text-[11px] font-bold text-purple-700 flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-purple-500" />
+                      <span className="font-mono text-[10.5px] font-medium text-[#6B665D] flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#A67C37]" />
                         Private Enterprise
                       </span>
                     ) : project.status === 'wip' ? (
-                      <span className="text-[11px] font-bold text-amber-700 flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-amber-500" />
+                      <span className="font-mono text-[10.5px] font-medium text-[#9A7432] flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
                         In Development
                       </span>
                     ) : project.status === 'completed' ? (
-                      <span className="text-[11px] font-bold text-blue-700 flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-blue-500" />
+                      <span className="font-mono text-[10.5px] font-medium text-[#57544D] flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#57544D]" />
                         Completed
                       </span>
                     ) : (
-                      <span className="text-[11px] font-bold text-zinc-600 flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-zinc-400" />
+                      <span className="font-mono text-[10.5px] font-medium text-[#6B665D] flex items-center gap-1.5">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#9A9488]" />
                         Case Study
                       </span>
                     )}
-                    <span className="flex items-center gap-1 text-xs font-black text-zinc-900 group-hover:text-pink-600 group-hover:translate-x-1 transition-all">
-                      Case Study <ArrowRight size={13} />
+
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#141413] group-hover:text-[#065F46] group-hover:translate-x-0.5 transition-all">
+                      View Dossier <ArrowUpRight size={14} className="text-[#A67C37]" />
                     </span>
                   </div>
                 </div>
@@ -376,27 +420,77 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
           </div>
         </section>
 
-        {/* 7. Core Competencies & Standout Skills Showcase */}
+        {/* 7. Benchmarks & Technical Mastery */}
         <VibeCoderExpertise skills={skills} />
 
-        {/* 8. Verified Accreditations / Certificates */}
-        {certificates && certificates.length > 0 && (
-          <section id="certificates" className="py-14 sm:py-16 bg-[#FAF7F2] border-t-2 border-zinc-900/10">
+        {/* 8. Career Trajectory (Executive Experience Summary) */}
+        {careerMilestones.length > 0 && (
+          <section className="py-16 sm:py-24 bg-[#F4F0E8]/60 border-t border-[#E7E1D5]">
             <div className="shell max-w-5xl">
-              <div className="text-center space-y-3 mb-10">
-                <span className="inline-block rounded-full border-2 border-zinc-900 bg-[#C7D2FE] px-3.5 py-0.5 text-xs font-black uppercase tracking-wider text-indigo-950 shadow-[0_2px_0_0_#18181B]">
-                  Certificates
+              <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+                <div className="space-y-2">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
+                    06 / Career Trajectory
+                  </span>
+                  <h2 className="font-sans text-3xl sm:text-4xl font-bold text-[#141413] tracking-[-0.03em]">
+                    Leadership &amp; Engineering Tenure
+                  </h2>
+                </div>
+                <span className="font-mono text-xs text-[#6E6A61]">
+                  2013 — Present ({getYearsOfExperienceString()} Years)
                 </span>
-                <h2 className="font-sans text-3xl sm:text-4xl font-black text-zinc-950 tracking-tight">
-                  Industry Accreditations
-                </h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="divide-y divide-[#E4DDD0] rounded-[24px] border border-[#E5DEC9] bg-white shadow-[0_2px_6px_rgba(20,20,19,0.03)] overflow-hidden">
+                {careerMilestones.map((ms) => (
+                  <div
+                    key={ms.id}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-6 p-6 sm:p-7 hover:bg-[#FAF8F4]/70 transition-colors"
+                  >
+                    <div className="md:col-span-3">
+                      <span className="inline-block font-mono text-[11px] font-semibold uppercase tracking-[0.1em] text-[#A67C37]">
+                        {ms.period}
+                      </span>
+                      <p className="mt-1 text-xs font-medium text-[#6E6A61]">
+                        {ms.organisation}
+                      </p>
+                    </div>
+                    <div className="md:col-span-9 space-y-1.5">
+                      <h3 className="font-sans text-base sm:text-lg font-bold text-[#141413] tracking-[-0.015em]">
+                        {ms.title}
+                      </h3>
+                      <p className="text-[13px] text-[#5B5850] leading-relaxed">
+                        {ms.description}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 9. Verified Accreditations / Certificates */}
+        {certificates && certificates.length > 0 && (
+          <section id="certificates" className="py-20 sm:py-28 bg-[#FAF8F4] border-t border-[#EAE4D8]">
+            <div className="shell max-w-6xl">
+              <div className="text-center max-w-2xl mx-auto space-y-2.5 mb-12">
+                <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
+                  07 / Verified Credentials
+                </span>
+                <h2 className="font-sans text-3xl sm:text-5xl font-bold text-[#141413] tracking-[-0.03em]">
+                  Industry Accreditations
+                </h2>
+                <p className="text-sm text-[#5B5850]">
+                  Formal certifications validating specialized depth in AI engineering, cloud systems, and software architecture.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
                 {certificates.map((cert) => (
                   <div
                     key={cert.id}
-                    className="flex flex-col justify-between rounded-2xl border-3 border-zinc-900 bg-white p-4 sm:p-5 shadow-[0_6px_0_0_#18181B] hover:translate-y-[-2px] hover:shadow-[0_8px_0_0_#18181B] transition-all"
+                    className="group flex flex-col justify-between rounded-[22px] border border-[#E5DEC9] bg-white p-5 shadow-[0_2px_6px_rgba(20,20,19,0.03)] hover:border-[#C59B50]/75 hover:shadow-[0_20px_40px_-24px_rgba(20,20,19,0.16)] hover:-translate-y-0.5 transition-all"
                   >
                     <div>
                       {cert.image && (
@@ -404,51 +498,52 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
                           href={cert.credentialUrl || cert.image}
                           target="_blank"
                           rel="noreferrer"
-                          className="block relative aspect-[16/11] w-full rounded-xl overflow-hidden border-2 border-zinc-900 bg-zinc-100 mb-3 group/thumb shadow-[0_2px_0_0_#18181B]"
+                          className="block relative aspect-[16/11] w-full rounded-[14px] overflow-hidden border border-[#ECE6DA] bg-[#F5F2EA] mb-4 group/thumb"
                           title={`View ${cert.title}`}
                         >
                           <img
                             src={cert.image}
                             alt={cert.title}
                             loading="lazy"
-                            className="h-full w-full object-cover object-center group-hover/thumb:scale-105 transition-transform duration-300"
+                            decoding="async"
+                            className="h-full w-full object-cover object-center group-hover/thumb:scale-[1.04] transition-transform duration-500"
                           />
                         </a>
                       )}
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 truncate">
+                      <div className="flex items-center justify-between gap-2 mb-1.5">
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.12em] text-[#065F46] truncate">
                           {cert.issuer}
                         </span>
                         {cert.hours && (
-                          <span className="text-[10px] font-mono font-bold text-zinc-600 bg-zinc-100 border border-zinc-900/20 px-2 py-0.5 rounded-full shrink-0">
+                          <span className="font-mono text-[10px] font-medium text-[#6E6A61] bg-[#FAF8F4] border border-[#E6DFD2] px-2 py-0.5 rounded-full shrink-0">
                             {cert.hours}
                           </span>
                         )}
                       </div>
-                      <h4 className="font-sans text-sm font-black text-zinc-950 mt-1 line-clamp-2">
+                      <h4 className="font-sans text-[15px] font-bold text-[#141413] tracking-[-0.01em] mt-1 line-clamp-2 leading-snug">
                         {cert.title}
                       </h4>
                       {cert.description && (
-                        <p className="text-[11px] text-zinc-600 mt-1.5 line-clamp-2 font-medium">
+                        <p className="text-xs text-[#5B5850] mt-2 line-clamp-2 leading-relaxed">
                           {cert.description}
                         </p>
                       )}
                     </div>
-                    <div className="mt-4 pt-3 border-t-2 border-zinc-900/10 flex items-center justify-between text-[11px] font-bold text-zinc-500">
+                    <div className="mt-5 pt-3.5 border-t border-[#F0EBE1] flex items-center justify-between font-mono text-[11px] text-[#78746A]">
                       <span>{cert.issueDate}</span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-3">
                         {cert.credentialUrl && (
                           <a
                             href={cert.credentialUrl}
                             target="_blank"
                             rel="noreferrer"
-                            className="text-purple-700 hover:text-purple-950 flex items-center gap-1 font-bold text-[11px]"
+                            className="text-[#141413] hover:text-[#065F46] inline-flex items-center gap-1 font-semibold transition-colors"
                           >
-                            <span>View</span>
-                            <ArrowUpRight size={12} />
+                            <span>Inspect</span>
+                            <ArrowUpRight size={12} className="text-[#A67C37]" />
                           </a>
                         )}
-                        <span className="text-emerald-700 flex items-center gap-1 font-black">
+                        <span className="text-[#065F46] inline-flex items-center gap-1 font-semibold">
                           <CheckCircle2 size={12} /> Verified
                         </span>
                       </div>
@@ -460,34 +555,36 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
           </section>
         )}
 
-        {/* 9. Let's Work Together! Banner */}
-        <section className="relative py-10 sm:py-14 bg-[#FAF7F2] border-t-2 border-zinc-900/10">
+        {/* 10. Obsidian Executive Collaboration Banner */}
+        <section className="py-10 sm:py-14 bg-[#FAF8F4]">
           <div className="shell">
-            <div className="relative overflow-hidden rounded-3xl border-3 border-zinc-900 bg-gradient-to-r from-[#EDE9FE] via-[#FEF3C7] to-[#DCFCE7] p-6 sm:p-10 shadow-[0_8px_0_0_#18181B]">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 relative z-10">
-                <div className="flex items-start sm:items-center gap-4 sm:gap-5">
-                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border-2 border-zinc-900 bg-white text-zinc-900 shadow-[0_3px_0_0_#18181B]">
-                    <Send className="h-6 w-6 -rotate-12 translate-x-0.5 text-pink-500" />
-                  </div>
-                  <div>
-                    <span className="inline-block rounded-full border-2 border-zinc-900 bg-[#FEE028] px-3 py-0.5 text-[11px] font-black uppercase tracking-wider text-zinc-950 shadow-[0_2px_0_0_#18181B] mb-1">
-                      Let's Collaborate
+            <div className="relative overflow-hidden rounded-[28px] bg-[#141517] border border-[#26282E] p-8 sm:p-12 shadow-[0_32px_70px_-28px_rgba(20,21,23,0.45)]">
+              <div
+                className="pointer-events-none absolute -top-24 right-0 w-96 h-96 rounded-full bg-[radial-gradient(circle,rgba(197,155,80,0.22)_0%,transparent_70%)] blur-2xl"
+                aria-hidden="true"
+              />
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 relative z-10">
+                <div className="space-y-2.5 max-w-2xl">
+                  <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#D4AF6A] block">
+                    Private Advisory &amp; Delivery
+                  </span>
+                  <h3 className="font-sans text-2xl sm:text-4xl font-bold text-white tracking-[-0.03em] leading-tight">
+                    Ready to Build Something{' '}
+                    <span className="font-editorial italic font-normal text-[#E5C98B] text-[1.14em]">
+                      Exceptional?
                     </span>
-                    <h3 className="font-sans text-2xl sm:text-3xl font-black text-zinc-950 tracking-tight">
-                      Let's Build Something Exceptional
-                    </h3>
-                    <p className="mt-1 text-xs sm:text-sm font-medium text-zinc-700 max-w-xl">
-                      Have a mission-critical AI, LLM, mobile, or intelligent automation project? Let's discuss system architecture and bring your vision to life with precision.
-                    </p>
-                  </div>
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/65 leading-relaxed">
+                    Have a mission-critical AI, LLM, mobile, or distributed platform initiative? Let&apos;s align on architecture, milestones, and execution velocity.
+                  </p>
                 </div>
 
                 <div className="shrink-0">
                   <a
                     href="#contact"
-                    className="inline-flex items-center gap-2 rounded-xl border-3 border-zinc-900 bg-[#FEE028] px-6 py-3.5 text-xs font-black uppercase tracking-wider text-zinc-950 shadow-[0_4px_0_0_#18181B] hover:translate-y-[-2px] hover:shadow-[0_6px_0_0_#18181B] active:translate-y-[2px] active:shadow-[0_2px_0_0_#18181B] transition-all cursor-pointer"
+                    className="inline-flex items-center gap-2.5 rounded-full bg-[#FAF8F4] px-7 py-3.5 text-xs font-bold uppercase tracking-[0.1em] text-[#141517] shadow-[0_12px_28px_-10px_rgba(0,0,0,0.45)] hover:bg-[#E5C98B] hover:-translate-y-0.5 transition-all cursor-pointer"
                   >
-                    <span>START A CONVERSATION</span>
+                    <span>Start a Conversation</span>
                     <ArrowRight size={15} />
                   </a>
                 </div>
@@ -496,109 +593,111 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
           </div>
         </section>
 
-        {/* 10. Direct Inquiry & Collaboration Dossier (Non-Form) */}
-        <section id="contact" className="py-14 sm:py-20 bg-[#F4EFE6]/70 border-t-2 border-zinc-900/10">
+        {/* 11. Direct Inquiry & Global Remote Collaboration Dossier */}
+        <section id="contact" className="py-20 sm:py-28 bg-[#F4F0E8]/70 border-t border-[#E7E1D5]">
           <div className="shell">
             {/* Section Header */}
-            <div className="text-center max-w-2xl mx-auto mb-10 sm:mb-12 space-y-3">
-              <span className="inline-flex items-center gap-1.5 rounded-full border-2 border-zinc-900 bg-[#FEE028] px-4 py-1 text-xs font-black uppercase tracking-wider text-zinc-950 shadow-[0_2px_0_0_#18181B]">
-                <Sparkles size={13} className="text-pink-600" />
-                <span>OPEN OPPORTUNITY · REMOTE & PROJECT-BASED</span>
+            <div className="text-center max-w-2xl mx-auto mb-12 sm:mb-14 space-y-3">
+              <span className="font-mono text-[10.5px] font-semibold uppercase tracking-[0.2em] text-[#A67C37] block">
+                08 / Direct Engagement
               </span>
-              <h2 className="font-sans text-3xl sm:text-5xl font-black text-zinc-950 tracking-tight">
-                Let's Build Something Bold
+              <h2 className="font-sans text-3xl sm:text-5xl font-bold text-[#141413] tracking-[-0.03em]">
+                Let&apos;s Build Something Bold
               </h2>
-              <p className="text-xs sm:text-sm font-medium text-zinc-700 max-w-xl mx-auto">
-                <strong className="text-zinc-950 font-bold">Actively Open for Opportunities:</strong> High-impact Remote Engineering Contracts, Turnkey Project-Based Delivery, and Fractional AI / Mobile Architecture worldwide.
+              <p className="text-sm text-[#5B5850] max-w-xl mx-auto leading-relaxed">
+                <strong className="text-[#141413] font-semibold">Actively open for international opportunities:</strong> Senior remote engineering retainers, turnkey project delivery, and fractional AI / Mobile architecture.
               </p>
             </div>
 
             <div className="grid gap-6 lg:grid-cols-12 items-stretch">
-              {/* Left Column: Direct Inquiry Channels (5 cols) */}
-              <div className="lg:col-span-5 flex flex-col justify-between">
-                <div className="rounded-3xl border-3 border-zinc-900 bg-white p-6 sm:p-7 shadow-[0_8px_0_0_#18181B] h-full flex flex-col justify-between space-y-6">
-                  <div className="space-y-5">
-                    {/* Header */}
-                    <div className="flex items-center justify-between border-b-2 border-zinc-900/10 pb-4">
+              {/* Left Column: Direct Inquiry Channels */}
+              <div className="lg:col-span-5 flex flex-col">
+                <div className="rounded-[28px] border border-[#E5DEC9] bg-white p-6 sm:p-8 shadow-[0_16px_44px_-28px_rgba(20,20,19,0.14)] h-full flex flex-col justify-between space-y-6">
+                  <div className="space-y-6">
+                    <div className="flex items-center justify-between border-b border-[#EFEAE0] pb-5">
                       <div>
-                        <span className="text-[11px] font-mono font-black uppercase tracking-wider text-purple-700 block">
-                          DIRECT INQUIRY CHANNEL
+                        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A67C37] block">
+                          Direct Channel
                         </span>
-                        <h3 className="font-sans text-xl font-black text-zinc-950 mt-0.5">
+                        <h3 className="font-sans text-xl font-bold text-[#141413] mt-0.5">
                           Get In Touch
                         </h3>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-800 bg-[#DCFCE7] border-2 border-zinc-900 px-3 py-1 rounded-full shadow-[0_2px_0_0_#18181B]">
-                        <span className="flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>Available for Hire</span>
+                      <div className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-[#065F46] bg-[#ECFDF5] border border-[#A7F3D0] px-3 py-1 rounded-full">
+                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+                        <span>Available</span>
                       </div>
                     </div>
 
-                    {/* Email Box & 1-Click Copy */}
-                    <div className="rounded-2xl border-2 border-zinc-900 bg-[#FAF7F2] p-4 sm:p-5 space-y-3 shadow-[0_2px_0_0_#18181B]">
-                      <span className="text-[10px] font-mono font-black uppercase tracking-wider text-zinc-500 block">
-                        PRIMARY EMAIL ADDRESS
+                    {/* Email Card */}
+                    <div className="rounded-2xl border border-[#EAE4D8] bg-[#FAF8F4] p-5 space-y-3.5">
+                      <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#7D786E] block">
+                        Primary Email
                       </span>
-                      <p className="font-mono text-sm sm:text-base font-black text-zinc-950 select-all break-all">
+                      <p className="font-mono text-sm sm:text-[15px] font-semibold text-[#141413] select-all break-all">
                         {email}
                       </p>
-                      <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <div className="flex flex-wrap items-center gap-2.5 pt-1">
                         <a
                           href={`mailto:${email}`}
-                          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-zinc-900 bg-[#FEE028] px-4 py-2 text-xs font-black uppercase tracking-wider text-zinc-950 shadow-[0_2px_0_0_#18181B] hover:translate-y-[-1px] hover:shadow-[0_4px_0_0_#18181B] active:translate-y-[1px] active:shadow-[0_1px_0_0_#18181B] transition-all cursor-pointer"
+                          className="inline-flex items-center gap-2 rounded-full bg-[#141517] px-4 py-2 text-xs font-semibold text-[#FAF8F4] hover:bg-[#064E3B] transition-colors cursor-pointer"
                         >
-                          <Mail size={13} />
+                          <Mail size={13} className="text-[#D4AF6A]" />
                           <span>Send Email</span>
                         </a>
                         <button
                           type="button"
                           onClick={handleCopyEmail}
-                          className="inline-flex items-center gap-1.5 rounded-xl border-2 border-zinc-900 bg-white px-3.5 py-2 text-xs font-mono font-bold text-zinc-900 shadow-[0_2px_0_0_#18181B] hover:bg-zinc-100 hover:translate-y-[-1px] hover:shadow-[0_4px_0_0_#18181B] active:translate-y-[1px] active:shadow-[0_1px_0_0_#18181B] transition-all cursor-pointer"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#DFD7C8] bg-white px-4 py-2 text-xs font-mono font-medium text-[#2E2D29] hover:border-[#A67C37] transition-colors cursor-pointer"
                         >
-                          {copiedEmail ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />}
-                          <span>{copiedEmail ? 'Copied!' : 'Copy Email'}</span>
+                          {copiedEmail ? (
+                            <Check size={13} className="text-emerald-600" />
+                          ) : (
+                            <Copy size={13} className="text-[#78746A]" />
+                          )}
+                          <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
                     </div>
 
-                    {/* Metadata: Location & NDA */}
-                    <div className="space-y-3 pt-1 text-xs">
-                      <div className="flex items-start gap-3 rounded-2xl border-2 border-zinc-900 bg-[#FEF3C7] p-3.5 shadow-[0_2px_0_0_#18181B]">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-zinc-900 bg-white text-amber-700 shadow-[0_1px_0_0_#18181B]">
+                    {/* Location & NDA */}
+                    <div className="space-y-3">
+                      <div className="flex items-start gap-3.5 rounded-2xl border border-[#EFEAE0] bg-white p-4">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] text-[#A67C37]">
                           <MapPin size={16} />
                         </div>
                         <div>
-                          <p className="font-black text-zinc-950">Location & Timezone</p>
-                          <p className="text-zinc-700 text-[11.5px] mt-0.5 font-medium">
-                            {config.ownerLocation || 'Jakarta, Indonesia'} (UTC+7) · Remote / Distributed Worldwide
+                          <p className="text-xs font-bold text-[#141413]">Location &amp; Timezone</p>
+                          <p className="text-xs text-[#5B5850] mt-0.5">
+                            {config.ownerLocation || 'Jakarta, Indonesia'} (UTC+7) · Worldwide Remote
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-start gap-3 rounded-2xl border-2 border-zinc-900 bg-[#E0F2FE] p-3.5 shadow-[0_2px_0_0_#18181B]">
-                        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border-2 border-zinc-900 bg-white text-blue-700 shadow-[0_1px_0_0_#18181B]">
+                      <div className="flex items-start gap-3.5 rounded-2xl border border-[#EFEAE0] bg-white p-4">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] text-[#065F46]">
                           <ShieldCheck size={16} />
                         </div>
                         <div>
-                          <p className="font-black text-zinc-950">Non-Disclosure & Security</p>
-                          <p className="text-zinc-700 text-[11.5px] mt-0.5 font-medium">
-                            Proprietary systems, technical roadmaps, and client IP protected under strict mutual NDA.
+                          <p className="text-xs font-bold text-[#141413]">Confidentiality &amp; NDA</p>
+                          <p className="text-xs text-[#5B5850] mt-0.5">
+                            Proprietary codebases, roadmaps, and client IP protected under strict mutual NDA.
                           </p>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  {/* Social Profiles Row */}
-                  <div className="pt-4 border-t-2 border-zinc-900/10 flex items-center justify-between">
-                    <span className="text-xs font-mono font-bold text-zinc-600">Professional Networks:</span>
+                  {/* Professional Networks */}
+                  <div className="pt-4 border-t border-[#EFEAE0] flex items-center justify-between">
+                    <span className="font-mono text-[11px] text-[#78746A]">Professional Profiles</span>
                     <div className="flex items-center gap-2">
                       {config.ownerLinkedIn && (
                         <a
                           href={config.ownerLinkedIn}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-zinc-900 bg-white text-zinc-900 shadow-[0_2px_0_0_#18181B] hover:bg-[#0077B5] hover:text-white hover:translate-y-[-1px] transition-all"
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2DACB] bg-[#FAF8F4] text-[#141413] hover:bg-[#141517] hover:text-white hover:border-[#141517] transition-all"
                           title="LinkedIn Profile"
                         >
                           <Linkedin size={15} />
@@ -609,7 +708,7 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
                           href={config.ownerGithub}
                           target="_blank"
                           rel="noreferrer"
-                          className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-zinc-900 bg-white text-zinc-900 shadow-[0_2px_0_0_#18181B] hover:bg-zinc-900 hover:text-white hover:translate-y-[-1px] transition-all"
+                          className="flex h-9 w-9 items-center justify-center rounded-full border border-[#E2DACB] bg-[#FAF8F4] text-[#141413] hover:bg-[#141517] hover:text-white hover:border-[#141517] transition-all"
                           title="GitHub Profile"
                         >
                           <Github size={15} />
@@ -620,129 +719,101 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
                 </div>
               </div>
 
-              {/* Right Column: Global Remote & Project-Based Collaboration (7 cols) */}
+              {/* Right Column: Remote & Project-Based Engagement Dossier */}
               <div className="lg:col-span-7">
-                <div className="rounded-3xl border-3 border-zinc-900 bg-white p-6 sm:p-7 shadow-[0_8px_0_0_#18181B] h-full flex flex-col justify-between space-y-5">
-                  <div className="space-y-5">
-                    {/* Engagement Header Badge */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-zinc-900/10 pb-4">
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-10 w-10 items-center justify-center rounded-xl border-2 border-zinc-900 bg-[#C7D2FE] text-indigo-950 shadow-[0_2px_0_0_#18181B]">
+                <div className="rounded-[28px] border border-[#E5DEC9] bg-white p-6 sm:p-8 shadow-[0_16px_44px_-28px_rgba(20,20,19,0.14)] h-full flex flex-col justify-between space-y-6">
+                  <div className="space-y-6">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#EFEAE0] pb-5">
+                      <div className="flex items-center gap-3">
+                        <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#E6DFD1] bg-[#FAF8F4] text-[#065F46]">
                           <Globe size={18} />
                         </span>
                         <div>
-                          <span className="text-[11px] font-mono font-black uppercase tracking-wider text-purple-700 block">
-                            OPEN OPPORTUNITY
+                          <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#A67C37] block">
+                            Global Readiness
                           </span>
-                          <h3 className="font-sans text-lg sm:text-xl font-black text-zinc-950 mt-0.5">
-                            Remote & Project-Based Engagements
+                          <h3 className="font-sans text-lg sm:text-xl font-bold text-[#141413] mt-0.5">
+                            Remote &amp; Project-Based Engagements
                           </h3>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-emerald-800 bg-[#DCFCE7] border-2 border-zinc-900 px-3 py-1 rounded-full shadow-[0_2px_0_0_#18181B]">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-                        <span>Actively Open for Work · 100% WFA</span>
-                      </div>
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10.5px] font-semibold text-[#57544D] bg-[#FAF8F4] border border-[#E5DEC9] px-3 py-1 rounded-full">
+                        100% Distributed · WFA
+                      </span>
                     </div>
 
-                    {/* Remote Readiness Dossier Inner Container */}
-                    <div className="rounded-2xl border-2 border-zinc-900 bg-[#FAF7F2] p-4 sm:p-5 space-y-4 shadow-[0_2px_0_0_#18181B]">
-                      {/* Active Opportunity Callout */}
-                      <div className="rounded-xl border-2 border-zinc-900 bg-[#DCFCE7] p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-[0_2px_0_0_#18181B]">
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-6 w-6 items-center justify-center rounded-lg border border-zinc-900 bg-[#FEE028] text-zinc-950 shrink-0 font-black text-xs">
-                            ★
+                    {/* 4 Engagement Pillars */}
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                      {[
+                        { title: 'Remote & WFA', sub: '100% Distributed' },
+                        { title: 'Turnkey MVPs', sub: 'End-to-End Scope' },
+                        { title: 'Global Overlap', sub: 'US / EU / APAC' },
+                        { title: 'Lead & Advisory', sub: 'Sprint / Retainer' },
+                      ].map((pillar) => (
+                        <div
+                          key={pillar.title}
+                          className="rounded-2xl border border-[#EAE4D8] bg-[#FAF8F4] p-3.5 text-center"
+                        >
+                          <span className="text-xs font-bold text-[#141413] block">{pillar.title}</span>
+                          <span className="font-mono text-[10px] text-[#78746A] mt-0.5 block">
+                            {pillar.sub}
                           </span>
-                          <div>
-                            <span className="text-xs font-black text-zinc-950 block">
-                              Open for Remote & Project Engagements
-                            </span>
-                            <span className="text-[11px] font-medium text-zinc-700">
-                              Available for overseas contracts, turnkey projects, and sprint consulting
-                            </span>
-                          </div>
                         </div>
-                        <span className="text-[10px] font-mono font-black text-zinc-950 bg-white border border-zinc-900 px-2 py-0.5 rounded-full shrink-0 self-start sm:self-center shadow-[0_1px_0_0_#18181B]">
-                          Worldwide Overlap
-                        </span>
-                      </div>
+                      ))}
+                    </div>
 
-                      {/* Role Heading */}
-                      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b-2 border-zinc-900/10 pb-2.5">
-                        <div>
-                          <h4 className="font-sans text-base sm:text-lg font-black text-zinc-950">
-                            Senior Engineering & AI Systems Architect
-                          </h4>
-                          <p className="text-[11px] sm:text-xs font-mono font-bold text-purple-700">
-                            Cross-Border Delivery · Async-First · Autonomous Execution
-                          </p>
-                        </div>
-                        <span className="text-[10px] font-mono font-bold text-zinc-900 bg-[#FEE028] border border-zinc-900 px-2 py-0.5 rounded-full shrink-0 shadow-[0_1px_0_0_#18181B]">
-                          Zero Timezone Friction
-                        </span>
-                      </div>
+                    {/* Executive Narrative */}
+                    <p className="text-[13.5px] text-[#5B5850] leading-relaxed">
+                      <strong className="text-[#141413] font-semibold">
+                        Proven autonomy for international engineering teams.
+                      </strong>{' '}
+                      Delivering enterprise web platforms, production multi-agent AI systems, and flagship mobile apps with zero micromanagement. High-cadence asynchronous execution — clear architecture RFCs, documented PRs, proactive video demos — paired with reliable daily synchronous overlap for any global timezone.
+                    </p>
 
-                      {/* Capability Pillars */}
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-mono">
-                        <div className="rounded-xl border-2 border-zinc-900 bg-white p-2 text-center shadow-[0_2px_0_0_#18181B]">
-                          <span className="text-zinc-950 font-black block">Remote & WFA</span>
-                          <span className="text-zinc-600 text-[10px] font-bold">100% Distributed</span>
+                    {/* Engagement Guarantees */}
+                    <div className="pt-4 border-t border-[#EFEAE0] grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#4A4944]">
+                      {[
+                        {
+                          title: 'Remote Principal Roles',
+                          desc: 'Direct integration into distributed product engineering squads',
+                        },
+                        {
+                          title: 'Project-Based Delivery',
+                          desc: 'Turnkey platforms, AI agent pipelines & mobile applications',
+                        },
+                        {
+                          title: 'Timezone Agnostic',
+                          desc: 'Flexible overlap windows aligned with your sprint ceremonies',
+                        },
+                        {
+                          title: 'Enterprise IP Protection',
+                          desc: 'Full commercial confidentiality under mutual NDA',
+                        },
+                      ].map((g) => (
+                        <div key={g.title} className="flex items-start gap-2.5">
+                          <CheckCircle2 size={15} className="text-[#065F46] shrink-0 mt-0.5" />
+                          <span>
+                            <strong className="text-[#141413] font-semibold">{g.title}:</strong> {g.desc}
+                          </span>
                         </div>
-                        <div className="rounded-xl border-2 border-zinc-900 bg-white p-2 text-center shadow-[0_2px_0_0_#18181B]">
-                          <span className="text-zinc-950 font-black block">Project-Based</span>
-                          <span className="text-zinc-600 text-[10px] font-bold">Turnkey & MVPs</span>
-                        </div>
-                        <div className="rounded-xl border-2 border-zinc-900 bg-white p-2 text-center shadow-[0_2px_0_0_#18181B]">
-                          <span className="text-zinc-950 font-black block">Flexible Shift</span>
-                          <span className="text-zinc-600 text-[10px] font-bold">US / EU / APAC</span>
-                        </div>
-                        <div className="rounded-xl border-2 border-zinc-900 bg-white p-2 text-center shadow-[0_2px_0_0_#18181B]">
-                          <span className="text-zinc-950 font-black block">Contract & Lead</span>
-                          <span className="text-zinc-600 text-[10px] font-bold">Sprint / Retainer</span>
-                        </div>
-                      </div>
-
-                      {/* Narrative */}
-                      <p className="text-xs text-zinc-700 leading-relaxed font-medium">
-                        <strong className="text-zinc-950 font-bold">Actively seeking and open to remote and project-based opportunities.</strong> Proven tenure delivering enterprise web platforms, production multi-agent AI systems, and flagship mobile applications with zero micromanagement. Timezone differences are never a bottleneck: operating with high-cadence asynchronous execution (clean RFCs, documented PRs, proactive video demos) paired with guaranteed daily synchronous overlap for any global working hours.
-                      </p>
-
-                      {/* Engagement Guarantees */}
-                      <div className="pt-2 border-t-2 border-zinc-900/10 grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-zinc-700">
-                        <div className="flex items-start gap-1.5">
-                          <CheckCircle2 size={14} className="text-emerald-700 shrink-0 mt-0.5" />
-                          <span><strong className="text-zinc-950 font-bold">Open for Remote Roles:</strong> Senior engineering lead integrated directly into your team</span>
-                        </div>
-                        <div className="flex items-start gap-1.5">
-                          <CheckCircle2 size={14} className="text-emerald-700 shrink-0 mt-0.5" />
-                          <span><strong className="text-zinc-950 font-bold">Project-Based Delivery:</strong> Turnkey MVPs, AI multi-agent workflows & cross-platform apps</span>
-                        </div>
-                        <div className="flex items-start gap-1.5">
-                          <CheckCircle2 size={14} className="text-emerald-700 shrink-0 mt-0.5" />
-                          <span><strong className="text-zinc-950 font-bold">Timezone Agnostic:</strong> Flexible core hours scheduled to match your sprint standups</span>
-                        </div>
-                        <div className="flex items-start gap-1.5">
-                          <CheckCircle2 size={14} className="text-emerald-700 shrink-0 mt-0.5" />
-                          <span><strong className="text-zinc-950 font-bold">Enterprise IP Security:</strong> Commercial confidentiality protected under mutual NDA</span>
-                        </div>
-                      </div>
+                      ))}
                     </div>
                   </div>
 
-                  {/* Engagement Action Bar */}
-                  <div className="pt-4 border-t-2 border-zinc-900/10 flex flex-col sm:flex-row items-center justify-between gap-3">
-                    <div className="text-[11px] font-mono font-bold text-zinc-600 text-center sm:text-left">
-                      <span className="text-purple-700 font-black">Response window:</span> Within 12–24h · Worldwide opportunities welcome
+                  {/* Action Footer */}
+                  <div className="pt-5 border-t border-[#EFEAE0] flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div className="font-mono text-[11px] text-[#6E6A61] text-center sm:text-left">
+                      <span className="text-[#065F46] font-semibold">Response window:</span> Within 12–24h
                     </div>
 
                     <a
                       href={`mailto:${email}?subject=Remote%20Opportunity%20/%20Project%20Inquiry`}
-                      className="inline-flex items-center justify-center gap-2 rounded-xl border-3 border-zinc-900 bg-[#FEE028] px-5 py-3 text-xs font-black uppercase tracking-wider text-zinc-950 shadow-[0_3px_0_0_#18181B] hover:translate-y-[-2px] hover:shadow-[0_5px_0_0_#18181B] active:translate-y-[1px] active:shadow-[0_1px_0_0_#18181B] transition-all w-full sm:w-auto shrink-0 cursor-pointer"
+                      className="inline-flex items-center justify-center gap-2 rounded-full bg-[#141517] px-6 py-3 text-xs font-semibold tracking-[0.04em] text-[#FAF8F4] shadow-[0_12px_28px_-10px_rgba(20,21,23,0.45)] hover:bg-[#064E3B] hover:-translate-y-0.5 transition-all w-full sm:w-auto shrink-0 cursor-pointer"
                     >
-                      <Mail size={14} />
-                      <span>Discuss Remote / Project Opportunity</span>
-                      <ArrowUpRight size={14} />
+                      <Mail size={14} className="text-[#D4AF6A]" />
+                      <span>Discuss Opportunity</span>
+                      <ArrowUpRight size={14} className="text-[#D4AF6A]" />
                     </a>
                   </div>
                 </div>
@@ -752,33 +823,46 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
         </section>
       </main>
 
-      {/* 10. Footer */}
-      <footer className="border-t-3 border-zinc-900 bg-[#E8E4DC] py-8">
+      {/* 12. Quiet Architectural Footer */}
+      <footer className="border-t border-[#E5DEC9] bg-[#F2EDE3] py-9">
         <div className="shell flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2">
-            <span className="font-sans text-lg font-black tracking-tight text-zinc-950">
-              bramastyo<span className="text-pink-500">.</span>
+          <div className="flex flex-wrap items-center justify-center sm:justify-start gap-x-3 gap-y-1">
+            <span className="font-['Zentronix','Plus_Jakarta_Sans',sans-serif] text-base tracking-[0.12em] text-[#141413] uppercase">
+              bramastyo<span className="text-[#A67C37]">.</span>
             </span>
-            <span className="text-xs font-semibold text-zinc-600">
+            <span className="text-[#C7BFAE]" aria-hidden="true">·</span>
+            <span className="text-xs text-[#6E6A61]">
               © {new Date().getFullYear()} {config.ownerName}. All rights reserved.
             </span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-900/30 bg-white/80 px-3 py-1 text-[11px] font-black uppercase tracking-wider text-zinc-800 shadow-[0_2px_0_0_#18181B]">
-              <span className="h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-              Available for Contracts & Roles
+          <div className="flex items-center gap-3">
+            <span className="inline-flex items-center gap-2 rounded-full border border-[#DFD7C8] bg-white/80 px-3.5 py-1 font-mono text-[10.5px] font-medium text-[#353430]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 animate-pulse" />
+              Available for Contracts &amp; Roles
             </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('/stats')}
+              title="Visitor Telemetry"
+              className="font-mono text-[10.5px] text-[#9A9488] hover:text-[#141413] transition-colors cursor-pointer"
+            >
+              telemetry
+            </button>
           </div>
         </div>
       </footer>
 
-      {/* Project Case Study Modal */}
+      {/* Project Case Study Modal (Matching Light Prestige Variant) */}
       {selectedProject && (
-        <ProjectModal project={selectedProject} onClose={() => setSelectedProject(null)} />
+        <ProjectModal
+          project={selectedProject}
+          onClose={() => setSelectedProject(null)}
+          variant="light"
+        />
       )}
 
-      {/* Floating Scroll to Top Keycap Button */}
+      {/* Floating Scroll to Top Button */}
       <ScrollToTopFloating />
     </div>
   );

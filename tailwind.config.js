@@ -53,6 +53,7 @@ export default {
       fontFamily: {
         sans:        ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
         display:     ['"Plus Jakarta Sans"', 'Inter', 'sans-serif'],
+        editorial:   ['"Instrument Serif"', 'Georgia', 'serif'],
         latin:       ['"Alex Brush"', '"Playfair Display"', 'cursive', 'serif'],
         script:      ['"Pinyon Script"', '"Alex Brush"', 'cursive'],
         serifLuxury: ['"Playfair Display"', 'Georgia', 'serif'],

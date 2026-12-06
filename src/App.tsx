@@ -226,7 +226,7 @@ function PortfolioApp() {
   // If Vibe Coder theme is active and not on a special tool route, render Vibe Coder experience
   if (theme === 'vibecoder' && !isScraperRoute && !isStatsRoute && !isArticlesRoute) {
     return (
-      <div className="min-h-screen bg-[#FBF9F5] text-zinc-900 relative">
+      <div className="min-h-screen bg-[#FAF8F4] text-[#141413] relative">
         <VibeCoderThemeView
           store={store}
           onAdminClick={handleAdminTrigger}

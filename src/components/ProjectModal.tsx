@@ -1,20 +1,34 @@
 import { useEffect, useState, useRef, useCallback } from 'react';
-import { X, CheckCircle2, Cpu, TrendingUp, Layers, ShieldCheck, ChevronLeft, ChevronRight, Image as ImageIcon } from 'lucide-react';
+import {
+  X,
+  CheckCircle2,
+  Cpu,
+  TrendingUp,
+  Layers,
+  ShieldCheck,
+  ChevronLeft,
+  ChevronRight,
+  Image as ImageIcon,
+} from 'lucide-react';
 import type { Project } from '../types';
 
 interface ProjectModalProps {
   project: Project | null;
   onClose: () => void;
+  variant?: 'dark' | 'light';
 }
 
-export default function ProjectModal({ project, onClose }: ProjectModalProps) {
+export default function ProjectModal({ project, onClose, variant = 'dark' }: ProjectModalProps) {
   const [currentSlide, setCurrentSlide] = useState(0);
   const touchStartX = useRef<number | null>(null);
+  const isLight = variant === 'light';
 
-  // Collect all valid images: prefer project.images, fallback to project.image
-  const images = (project?.images && project.images.length > 0)
-    ? project.images
-    : (project?.image ? [project.image] : []);
+  const images =
+    project?.images && project.images.length > 0
+      ? project.images
+      : project?.image
+      ? [project.image]
+      : [];
 
   useEffect(() => {
     setCurrentSlide(0);
@@ -71,24 +85,50 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
       aria-modal="true"
       aria-labelledby="modal-title"
     >
-      {/* Deep Obsidian Backdrop */}
+      {/* Backdrop */}
       <div
         onClick={onClose}
-        className="fixed inset-0 bg-black/85 backdrop-blur-md transition-opacity duration-300 animate-fadeIn"
+        className={`fixed inset-0 backdrop-blur-md transition-opacity duration-300 animate-fadeIn ${
+          isLight ? 'bg-[#141517]/60' : 'bg-black/85'
+        }`}
       />
 
       {/* Modal Card Window */}
-      <div className="relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl border border-gold-500/40 bg-[#0E1017] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(229,169,60,0.15)] transition-all z-10 custom-scrollbar">
-        {/* Top Gold Hairline Light */}
-        <div className="sticky top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-[#F5C869] to-transparent z-30" />
+      <div
+        className={`relative w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-[26px] transition-all z-10 ${
+          isLight
+            ? 'border border-[#E5DEC9] bg-[#FAF8F4] text-[#141413] shadow-[0_36px_90px_-24px_rgba(20,21,23,0.45)]'
+            : 'border border-gold-500/40 bg-[#0E1017] shadow-[0_25px_60px_-15px_rgba(0,0,0,0.9),0_0_40px_rgba(229,169,60,0.15)] custom-scrollbar'
+        }`}
+      >
+        {/* Top Accent Hairline */}
+        <div
+          className={`sticky top-0 left-0 right-0 h-[2px] z-30 ${
+            isLight
+              ? 'bg-gradient-to-r from-transparent via-[#C59B50] to-transparent'
+              : 'bg-gradient-to-r from-transparent via-[#F5C869] to-transparent'
+          }`}
+        />
 
         {/* Header Bar */}
-        <div className="sticky top-0 z-20 flex items-center justify-between border-b border-[#232736] bg-[#0E1017]/95 px-6 py-4 backdrop-blur-md">
+        <div
+          className={`sticky top-0 z-20 flex items-center justify-between px-6 py-4 backdrop-blur-md border-b ${
+            isLight
+              ? 'border-[#E6DFD2] bg-[#FAF8F4]/95'
+              : 'border-[#232736] bg-[#0E1017]/95'
+          }`}
+        >
           <div className="flex items-center gap-3">
-            <span className="rounded-md border border-gold-500/30 bg-gold-500/10 px-2.5 py-1 text-[0.6875rem] font-bold uppercase tracking-widest text-gold-accent">
+            <span
+              className={`rounded-full px-3 py-0.5 font-mono text-[10.5px] font-semibold uppercase tracking-[0.14em] ${
+                isLight
+                  ? 'border border-[#DFD5C0] bg-white text-[#065F46]'
+                  : 'border border-gold-500/30 bg-gold-500/10 text-gold-accent'
+              }`}
+            >
               {project.category}
             </span>
-            <span className="text-xs font-medium text-ink-400">
+            <span className={`text-xs font-medium ${isLight ? 'text-[#5B5850]' : 'text-ink-400'}`}>
               {project.status === 'live'
                 ? '● In Production'
                 : project.status === 'private'
@@ -100,7 +140,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                 : 'Case Study'}
             </span>
             {project.year && (
-              <span className="text-xs font-mono text-ink-500 border-l border-[#262A38] pl-2.5">
+              <span
+                className={`text-xs font-mono border-l pl-2.5 ${
+                  isLight ? 'text-[#7D786E] border-[#DFD7C8]' : 'text-ink-500 border-[#262A38]'
+                }`}
+              >
                 {project.year}
               </span>
             )}
@@ -109,29 +153,46 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#232736] bg-[#141722] text-ink-300 hover:border-gold-500 hover:text-white hover:scale-105 transition-all"
+            className={`flex h-9 w-9 items-center justify-center rounded-full border transition-all cursor-pointer ${
+              isLight
+                ? 'border-[#DFD7C8] bg-white text-[#353430] hover:border-[#141413] hover:bg-[#141517] hover:text-white'
+                : 'border-[#232736] bg-[#141722] text-ink-300 hover:border-gold-500 hover:text-white hover:scale-105'
+            }`}
           >
-            <X size={18} />
+            <X size={17} />
           </button>
         </div>
 
         {/* Modal Body */}
         <div className="p-6 sm:p-8 space-y-6">
-          {/* Project Title & Short Summary */}
+          {/* Project Title & Summary */}
           <div>
-            <h2 id="modal-title" className="font-sans text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+            <h2
+              id="modal-title"
+              className={`font-sans text-2xl sm:text-3xl font-bold tracking-[-0.025em] ${
+                isLight ? 'text-[#141413]' : 'text-white'
+              }`}
+            >
               {project.title}
             </h2>
-            <p className="mt-2 text-sm sm:text-base text-ink-300 leading-relaxed">
+            <p
+              className={`mt-2.5 text-sm sm:text-[15px] leading-relaxed ${
+                isLight ? 'text-[#4A4944]' : 'text-ink-300'
+              }`}
+            >
               {project.longDescription || project.description}
             </p>
           </div>
 
-          {/* Project Preview Image / Interactive Carousel */}
+          {/* Project Preview Image / Carousel */}
           {images.length > 0 && (
             <div className="space-y-3">
               <div
-                className="relative overflow-hidden rounded-xl border border-[#232736] bg-[#08090D] group select-none aspect-video max-h-[380px] flex items-center justify-center"
+                className={`relative overflow-hidden rounded-2xl border group select-none aspect-video max-h-[380px] flex items-center justify-center ${
+                  isLight
+                    ? 'border-[#E2DACB] bg-[#EFEAE0]'
+                    : 'border-[#232736] bg-[#08090D]'
+                }`}
                 onTouchStart={handleTouchStart}
                 onTouchEnd={handleTouchEnd}
               >
@@ -143,9 +204,12 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                   loading="eager"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0E1017]/80 via-transparent to-transparent pointer-events-none" />
+                <div
+                  className={`absolute inset-0 bg-gradient-to-t via-transparent to-transparent pointer-events-none ${
+                    isLight ? 'from-[#141517]/40' : 'from-[#0E1017]/80'
+                  }`}
+                />
 
-                {/* Left Navigation Arrow */}
                 {images.length > 1 && (
                   <button
                     onClick={(e) => {
@@ -153,13 +217,12 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                       goToPrev();
                     }}
                     aria-label="Previous slide"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md shadow-lg transition-all hover:border-gold-400 hover:bg-black/90 hover:scale-110 active:scale-95 cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="absolute left-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#141517]/75 text-white backdrop-blur-md shadow-lg transition-all hover:bg-[#141517] hover:scale-105 active:scale-95 cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
                   >
                     <ChevronLeft size={20} />
                   </button>
                 )}
 
-                {/* Right Navigation Arrow */}
                 {images.length > 1 && (
                   <button
                     onClick={(e) => {
@@ -167,43 +230,45 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                       goToNext();
                     }}
                     aria-label="Next slide"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-md shadow-lg transition-all hover:border-gold-400 hover:bg-black/90 hover:scale-110 active:scale-95 cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex h-9 w-9 items-center justify-center rounded-full border border-white/25 bg-[#141517]/75 text-white backdrop-blur-md shadow-lg transition-all hover:bg-[#141517] hover:scale-105 active:scale-95 cursor-pointer opacity-90 sm:opacity-0 sm:group-hover:opacity-100"
                   >
                     <ChevronRight size={20} />
                   </button>
                 )}
 
-                {/* Slide Counter Badge */}
                 {images.length > 1 && (
-                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full border border-white/15 bg-black/75 px-2.5 py-1 text-[11px] font-mono font-semibold text-white backdrop-blur-md shadow-md">
-                    <ImageIcon size={12} className="text-gold-accent" />
+                  <div className="absolute top-3 right-3 z-10 flex items-center gap-1.5 rounded-full border border-white/15 bg-[#141517]/80 px-2.5 py-1 text-[11px] font-mono font-semibold text-white backdrop-blur-md shadow-md">
+                    <ImageIcon size={12} className="text-[#E5C98B]" />
                     <span>
                       {currentSlide + 1} / {images.length}
                     </span>
                   </div>
                 )}
 
-                {/* Slide Caption Banner */}
                 {project.imageCaptions && project.imageCaptions[currentSlide] && (
-                  <div className="absolute bottom-3 left-3 right-3 z-10 rounded-lg border border-white/10 bg-black/80 px-3.5 py-2 text-xs font-medium text-ink-200 backdrop-blur-md shadow-md line-clamp-1">
-                    <span className="text-gold-accent font-semibold mr-1.5">Slide {currentSlide + 1}:</span>
+                  <div className="absolute bottom-3 left-3 right-3 z-10 rounded-xl border border-white/15 bg-[#141517]/85 px-3.5 py-2 text-xs font-medium text-white/90 backdrop-blur-md shadow-md line-clamp-1">
+                    <span className="text-[#E5C98B] font-semibold mr-1.5">
+                      Slide {currentSlide + 1}:
+                    </span>
                     {project.imageCaptions[currentSlide]}
                   </div>
                 )}
               </div>
 
-              {/* Indicator Dots & Thumbnails for Multi-Image Projects */}
               {images.length > 1 && (
                 <div className="space-y-2">
-                  {/* Thumbnails Row */}
-                  <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5 custom-scrollbar">
+                  <div className="flex items-center gap-2 overflow-x-auto pb-1 pt-0.5">
                     {images.map((imgUrl, idx) => (
                       <button
                         key={idx}
                         onClick={() => setCurrentSlide(idx)}
-                        className={`relative h-14 sm:h-16 aspect-video shrink-0 overflow-hidden rounded-lg border-2 transition-all cursor-pointer ${
+                        className={`relative h-14 sm:h-16 aspect-video shrink-0 overflow-hidden rounded-xl border-2 transition-all cursor-pointer ${
                           idx === currentSlide
-                            ? 'border-gold-accent ring-2 ring-gold-500/30 scale-[1.02] shadow-[0_0_12px_rgba(229,169,60,0.35)]'
+                            ? isLight
+                              ? 'border-[#065F46] ring-2 ring-[#065F46]/20 scale-[1.02]'
+                              : 'border-gold-accent ring-2 ring-gold-500/30 scale-[1.02] shadow-[0_0_12px_rgba(229,169,60,0.35)]'
+                            : isLight
+                            ? 'border-[#E2DACB] opacity-60 hover:opacity-100'
                             : 'border-[#262A38] opacity-50 hover:opacity-100 hover:border-gold-500/50'
                         }`}
                       >
@@ -216,7 +281,6 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                     ))}
                   </div>
 
-                  {/* Indicator Dots */}
                   <div className="flex items-center justify-center gap-1.5 pt-1">
                     {images.map((_, idx) => (
                       <button
@@ -225,7 +289,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
                         aria-label={`Slide ${idx + 1}`}
                         className={`h-1.5 rounded-full transition-all cursor-pointer ${
                           idx === currentSlide
-                            ? 'w-6 bg-gold-accent shadow-[0_0_8px_rgba(229,169,60,0.6)]'
+                            ? isLight
+                              ? 'w-6 bg-[#141517]'
+                              : 'w-6 bg-gold-accent shadow-[0_0_8px_rgba(229,169,60,0.6)]'
+                            : isLight
+                            ? 'w-2 bg-[#CFC7B8] hover:bg-[#8A857A]'
                             : 'w-2 bg-white/20 hover:bg-white/50'
                         }`}
                       />
@@ -238,20 +306,37 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           {/* Measurable ROI & Impact Tiles */}
           {project.metrics && project.metrics.length > 0 && (
-            <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-light">
-                <TrendingUp size={15} className="text-gold-accent" /> Measurable Impact & Key Metrics
+            <div className="space-y-3">
+              <div
+                className={`flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                  isLight ? 'text-[#A67C37]' : 'text-gold-light'
+                }`}
+              >
+                <TrendingUp size={14} className={isLight ? 'text-[#065F46]' : 'text-gold-accent'} />
+                <span>Measurable Impact &amp; Key Metrics</span>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {project.metrics.map((m, idx) => (
                   <div
                     key={idx}
-                    className="rounded-xl border border-gold-500/25 bg-[#141722] p-4 text-center hover:border-gold-400/50 transition-colors"
+                    className={`rounded-2xl border p-4 text-center transition-colors ${
+                      isLight
+                        ? 'border-[#E5DEC9] bg-white'
+                        : 'border-gold-500/25 bg-[#141722] hover:border-gold-400/50'
+                    }`}
                   >
-                    <span className="block font-sans text-lg sm:text-xl font-extrabold text-white">
+                    <span
+                      className={`block font-sans text-lg sm:text-xl font-bold ${
+                        isLight ? 'text-[#141413]' : 'text-white'
+                      }`}
+                    >
                       {m.value}
                     </span>
-                    <span className="mt-1 block font-sans text-[0.6875rem] font-semibold uppercase tracking-wider text-gold-300">
+                    <span
+                      className={`mt-1 block font-mono text-[10px] font-semibold uppercase tracking-[0.12em] ${
+                        isLight ? 'text-[#6E6A61]' : 'text-gold-300'
+                      }`}
+                    >
                       {m.label}
                     </span>
                   </div>
@@ -262,10 +347,20 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
           {/* Impact Statement Highlight */}
           {project.impact && (
-            <div className="flex items-start gap-3.5 rounded-xl border border-[#2A2F40] bg-[#121520] p-4 text-sm text-ink-200">
-              <CheckCircle2 className="h-5 w-5 text-gold-accent shrink-0 mt-0.5" />
+            <div
+              className={`flex items-start gap-3.5 rounded-2xl border p-4 text-sm ${
+                isLight
+                  ? 'border-[#D5E6DF] bg-[#F2F8F5] text-[#242320]'
+                  : 'border-[#2A2F40] bg-[#121520] text-ink-200'
+              }`}
+            >
+              <CheckCircle2
+                className={`h-5 w-5 shrink-0 mt-0.5 ${
+                  isLight ? 'text-[#065F46]' : 'text-gold-accent'
+                }`}
+              />
               <div>
-                <span className="font-bold text-white">
+                <span className={`font-bold ${isLight ? 'text-[#141413]' : 'text-white'}`}>
                   {project.status === 'live' ? 'Production Result: ' : 'Project Impact: '}
                 </span>
                 <span>{project.impact}</span>
@@ -273,44 +368,87 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
           )}
 
-          {/* Engineering Architecture Breakdown */}
-          <div className="space-y-3 rounded-xl border border-[#232736] bg-[#12141C] p-5">
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gold-light">
-              <Cpu size={15} className="text-gold-accent" /> Architecture Highlights
+          {/* Architecture Highlights */}
+          <div
+            className={`space-y-3 rounded-2xl border p-5 ${
+              isLight ? 'border-[#E5DEC9] bg-white' : 'border-[#232736] bg-[#12141C]'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                isLight ? 'text-[#A67C37]' : 'text-gold-light'
+              }`}
+            >
+              <Cpu size={14} className={isLight ? 'text-[#065F46]' : 'text-gold-accent'} />
+              <span>Architecture Highlights</span>
             </div>
-            <ul className="space-y-2 text-xs sm:text-sm text-ink-300">
+            <ul
+              className={`space-y-2 text-xs sm:text-sm ${
+                isLight ? 'text-[#5B5850]' : 'text-ink-300'
+              }`}
+            >
               <li className="flex items-start gap-2.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold-400 shrink-0 mt-2" />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
+                    isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
+                  }`}
+                />
                 <span>
-                  <strong className="text-ink-100">Clean & Modular Architecture:</strong> High separation of concerns with domain layers, dependency injection, and deterministic state management.
+                  <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
+                    Clean &amp; Modular Architecture:
+                  </strong>{' '}
+                  High separation of concerns with domain layers, dependency injection, and deterministic state management.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold-400 shrink-0 mt-2" />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
+                    isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
+                  }`}
+                />
                 <span>
-                  <strong className="text-ink-100">Fault-Tolerant Reliability:</strong> Resilient offline caching, token refresh mechanics, and sub-100ms response targets.
+                  <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
+                    Fault-Tolerant Reliability:
+                  </strong>{' '}
+                  Resilient offline caching, token refresh mechanics, and sub-100ms response targets.
                 </span>
               </li>
               <li className="flex items-start gap-2.5">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold-400 shrink-0 mt-2" />
+                <span
+                  className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
+                    isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
+                  }`}
+                />
                 <span>
-                  <strong className="text-ink-100">Security & Scalability:</strong> Biometric authentication, encrypted storage, and automated deployment pipelines.
+                  <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
+                    Security &amp; Scalability:
+                  </strong>{' '}
+                  Biometric authentication, encrypted storage, and automated deployment pipelines.
                 </span>
               </li>
             </ul>
           </div>
 
-          {/* Full Tech Stack Badges */}
+          {/* Tech Stack Badges */}
           {project.techStack && (
             <div className="space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-ink-300">
-                <Layers size={14} className="text-gold-accent" /> Technologies & Frameworks
+              <div
+                className={`flex items-center gap-2 font-mono text-[11px] font-semibold uppercase tracking-[0.16em] ${
+                  isLight ? 'text-[#6E6A61]' : 'text-ink-300'
+                }`}
+              >
+                <Layers size={14} className={isLight ? 'text-[#A67C37]' : 'text-gold-accent'} />
+                <span>Technologies &amp; Frameworks</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {project.techStack.map((tech) => (
                   <span
                     key={tech}
-                    className="rounded-lg border border-[#2A2F42] bg-[#161926] px-3 py-1 text-xs font-medium text-ink-200"
+                    className={`rounded-lg border px-3 py-1 font-mono text-[11px] font-medium ${
+                      isLight
+                        ? 'border-[#E4DDD0] bg-white text-[#2E2D29]'
+                        : 'border-[#2A2F42] bg-[#161926] text-ink-200'
+                    }`}
                   >
                     {tech}
                   </span>
@@ -319,10 +457,18 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
             </div>
           )}
 
-          {/* Action CTAs */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#232736]">
-            <div className="flex items-center gap-2 text-xs text-ink-400">
-              <ShieldCheck size={14} className="text-gold-400" />
+          {/* Action Footer */}
+          <div
+            className={`flex flex-wrap items-center justify-between gap-3 pt-4 border-t ${
+              isLight ? 'border-[#E6DFD2]' : 'border-[#232736]'
+            }`}
+          >
+            <div
+              className={`flex items-center gap-2 text-xs ${
+                isLight ? 'text-[#6E6A61]' : 'text-ink-400'
+              }`}
+            >
+              <ShieldCheck size={14} className={isLight ? 'text-[#065F46]' : 'text-gold-400'} />
               <span>
                 {project.status === 'live'
                   ? 'Active Production Deployment'
@@ -338,7 +484,11 @@ export default function ProjectModal({ project, onClose }: ProjectModalProps) {
 
             <button
               onClick={onClose}
-              className="btn-gold rounded-lg px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-canvas shadow-gold-glow cursor-pointer"
+              className={`rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${
+                isLight
+                  ? 'bg-[#141517] text-[#FAF8F4] hover:bg-[#064E3B]'
+                  : 'btn-gold text-canvas shadow-gold-glow'
+              }`}
             >
               Close Dossier
             </button>

@@ -1,10 +1,17 @@
 import { useRef } from 'react';
-import { ArrowRight } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 
 interface VibeCoderTopBarProps {
   onAdminClick?: () => void;
   onNavigate?: (path: string) => void;
 }
+
+const NAV_LINKS = [
+  { label: 'About', href: '#about' },
+  { label: 'Work', href: '#projects' },
+  { label: 'Expertise', href: '#expertise' },
+  { label: 'Credentials', href: '#certificates' },
+];
 
 export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderTopBarProps) {
   const clickCountRef = useRef(0);
@@ -33,55 +40,69 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
   };
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-zinc-900 bg-[#FAF7F2]/95 backdrop-blur-md transition-colors">
-      <div className="shell flex h-14 sm:h-20 items-center justify-between gap-1.5 sm:gap-3">
-        {/* 1. Brand Logo (Click 3x for Admin Console) */}
+    <header className="sticky top-0 z-50 border-b border-[#E6E0D4]/90 bg-[#FAF8F4]/85 backdrop-blur-xl transition-colors">
+      <div className="shell flex h-16 sm:h-[74px] items-center justify-between gap-3">
+        {/* 1. Signature Brand Wordmark (Click 3x for Admin Console) */}
         <button
           onClick={handleLogoClick}
           title="Klik 3x untuk konsol admin"
           className="flex items-center gap-1 text-left focus:outline-none group cursor-pointer shrink-0"
         >
-          <span className="font-['Zentronix','Audiowide','Michroma',sans-serif] text-base sm:text-2xl tracking-wider text-zinc-950 group-hover:text-[#065F46] transition-colors uppercase">
-            bramastyo<span className="text-[#065F46]">.</span>
+          <span className="font-['Zentronix','Plus_Jakarta_Sans',sans-serif] text-base sm:text-xl tracking-[0.14em] text-[#141413] group-hover:text-[#065F46] transition-colors uppercase">
+            bramastyo<span className="text-[#A67C37]">.</span>
           </span>
         </button>
 
-        {/* 2. Executive Status Pill (Monospace Typewriter Font with Green Radar Pulse & Blinking Terminal Cursor) */}
-        <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full border-2 border-zinc-900 bg-white shadow-[0_2px_0_0_#18181B] whitespace-nowrap shrink-0 sm:shrink">
-          {/* Pulsing Green Radar Status Indicator */}
-          <span className="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5 shrink-0">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 sm:h-2.5 sm:w-2.5 bg-emerald-500" />
-          </span>
+        {/* 2. Center: Subtle Editorial Nav + Live Availability Pill */}
+        <div className="flex items-center gap-5 lg:gap-7">
+          <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6">
+            {NAV_LINKS.map((item) => (
+              <button
+                key={item.href}
+                type="button"
+                onClick={() => handleNavClick(item.href)}
+                className="text-[12.5px] font-medium tracking-[0.02em] text-[#57544D] hover:text-[#141413] transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ))}
+          </nav>
 
-          {/* Desktop & Large Tablet Display */}
-          <span className="hidden md:inline-flex items-center font-mono text-xs sm:text-[13px] font-bold text-zinc-900 tracking-tight select-none whitespace-nowrap">
-            available for project and remote overseas
-            <span className="terminal-cursor w-[7px] h-[13px] sm:h-[14px] ml-1.5 bg-zinc-900 align-middle" />
-          </span>
+          <div className="hidden lg:block h-4 w-px bg-[#DFD8CA]" aria-hidden="true" />
 
-          {/* Compact Tablet Display */}
-          <span className="hidden sm:inline-flex md:hidden items-center font-mono text-xs font-bold text-zinc-900 tracking-tight select-none whitespace-nowrap">
-            available for remote overseas
-            <span className="terminal-cursor w-[6px] h-[12px] ml-1 bg-zinc-900 align-middle" />
-          </span>
+          {/* Live Executive Availability Pill */}
+          <div className="flex items-center gap-2 px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full border border-[#E2DBD0] bg-white/85 shadow-[0_1px_2px_rgba(20,20,19,0.04)] whitespace-nowrap shrink-0">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
+            </span>
 
-          {/* Mobile Display: Single clean line, strictly no wrapping, sleek & proportional */}
-          <span className="inline-flex sm:hidden items-center font-mono text-[10px] font-bold text-zinc-900 tracking-tight select-none whitespace-nowrap">
-            available for remote
-            <span className="terminal-cursor w-[5px] h-[10px] ml-1 bg-zinc-900 align-middle" />
-          </span>
+            <span className="hidden md:inline-flex items-center font-mono text-[11px] font-medium text-[#2E2D29] tracking-tight select-none">
+              available for project &amp; remote overseas
+              <span className="terminal-cursor w-[5px] h-[11px] ml-1.5 bg-[#065F46]/80 align-middle" />
+            </span>
+
+            <span className="hidden sm:inline-flex md:hidden items-center font-mono text-[11px] font-medium text-[#2E2D29] tracking-tight select-none">
+              available for remote
+              <span className="terminal-cursor w-[5px] h-[11px] ml-1 bg-[#065F46]/80 align-middle" />
+            </span>
+
+            <span className="inline-flex sm:hidden items-center font-mono text-[10px] font-medium text-[#2E2D29] tracking-tight select-none">
+              available remote
+              <span className="terminal-cursor w-[4px] h-[9px] ml-1 bg-[#065F46]/80 align-middle" />
+            </span>
+          </div>
         </div>
 
-        {/* 3. Direct Contact Action Button */}
+        {/* 3. Prestige Obsidian CTA */}
         <div className="flex items-center shrink-0">
           <button
             onClick={() => handleNavClick('#contact')}
-            className="flex items-center gap-1 sm:gap-2 rounded-xl border-2 border-zinc-900 bg-[#FEE028] px-2.5 sm:px-5 py-1 sm:py-2 text-[11px] sm:text-xs font-black uppercase tracking-wider text-zinc-950 shadow-[0_2px_0_0_#18181B] sm:shadow-[0_3px_0_0_#18181B] hover:translate-y-[-1px] hover:shadow-[0_4.5px_0_0_#18181B] active:translate-y-[2px] active:shadow-[0_1px_0_0_#18181B] transition-all cursor-pointer group shrink-0"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#141517] px-3.5 sm:px-5 py-2 sm:py-2.5 text-[11px] sm:text-xs font-semibold tracking-[0.06em] uppercase text-[#FAF8F4] shadow-[0_6px_18px_-6px_rgba(20,21,23,0.45)] hover:bg-[#064E3B] hover:shadow-[0_10px_24px_-8px_rgba(6,78,59,0.45)] active:scale-[0.98] transition-all cursor-pointer group shrink-0"
           >
-            <span className="hidden xs:inline">LET'S TALK</span>
-            <span className="xs:hidden">TALK</span>
-            <ArrowRight size={13} className="group-hover:translate-x-1 transition-transform" />
+            <span className="hidden xs:inline">Inquire</span>
+            <span className="xs:hidden">Talk</span>
+            <ArrowUpRight size={14} className="text-[#D4AF6A] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </button>
         </div>
       </div>
