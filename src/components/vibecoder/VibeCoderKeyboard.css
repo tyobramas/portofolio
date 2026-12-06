@@ -313,7 +313,7 @@ a.vibe-btn {
   opacity: 0;
   pointer-events: none;
   touch-action: pan-y; /* tetap bisa scroll di HP */
-  transition: opacity 280ms ease;
+  transition: opacity 180ms ease;
 }
 
 .vibe-kb-stage.is-3d .vibe-kb-canvas {
@@ -321,14 +321,16 @@ a.vibe-btn {
   pointer-events: auto;
 }
 
-/* Saat 3D aktif: link HTML tetap ada (SEO, screen reader, Tab), hanya tak terlihat */
+/* Saat 3D sedang inisialisasi / aktif: sembunyikan versi CSS agar tidak terjadi flash bentuk berbeda,
+   namun pertahankan ukuran & link HTML (0 layout shift, SEO, screen reader, Tab) */
+.vibe-kb-stage.is-3d-pending .vibe-keyboard-layout,
 .vibe-kb-stage.is-3d .vibe-keyboard-layout {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 200ms ease;
 }
 
 /* Fokus ditampilkan oleh scene 3D (cincin ungu) */
+.vibe-kb-stage.is-3d-pending .vibe-btn:focus-visible,
 .vibe-kb-stage.is-3d .vibe-btn:focus-visible {
   outline: none;
 }

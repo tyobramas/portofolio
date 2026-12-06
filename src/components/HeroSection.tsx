@@ -4,7 +4,7 @@ import Reveal from './Reveal';
 import TechAvatarHud from './TechAvatarHud';
 import TechParallaxBackground from './TechParallaxBackground';
 import HeroConstellationCanvas from './HeroConstellationCanvas';
-import { downloadCvPdf } from '../utils/generateCvPdf';
+import { downloadCvPdf } from '../utils/downloadCv';
 import { getYearsOfExperienceString } from '../utils/experience';
 import type { SystemConfig } from '../types';
 

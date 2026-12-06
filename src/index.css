@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Audiowide&family=Michroma&family=Orbitron:wght@600;700;800;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap');
-
 @font-face {
   font-family: 'Zentronix';
   src: url('/fonts/zentronix.woff2') format('woff2'),
@@ -32,6 +30,14 @@
 
   body {
     margin: 0;
+    background-color: #FBF9F5;
+    color: #18181B;
+    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  html[data-theme="dark"] body {
     background-color: #0B0C10;
     background-image:
       radial-gradient(circle at 80% 20%, rgba(229, 169, 60, 0.08) 0%, transparent 45%),
@@ -39,16 +45,19 @@
       radial-gradient(circle at 50% 100%, rgba(229, 169, 60, 0.06) 0%, transparent 50%);
     background-attachment: fixed;
     color: #C2C6D2;
-    font-family: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
-    font-size: 0.9375rem;
-    line-height: 1.75;
   }
 
   h1, h2, h3, h4 {
     font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-    color: #F2F4F8;
     font-weight: 700;
     letter-spacing: -0.02em;
+  }
+
+  html[data-theme="dark"] h1,
+  html[data-theme="dark"] h2,
+  html[data-theme="dark"] h3,
+  html[data-theme="dark"] h4 {
+    color: #F2F4F8;
   }
 
   .tabular {
@@ -70,13 +79,23 @@
     width: 8px;
   }
   ::-webkit-scrollbar-track {
-    background: #0B0C10;
+    background: #F4EFE6;
   }
   ::-webkit-scrollbar-thumb {
-    background: #232736;
+    background: #D4CFC5;
     border-radius: 4px;
   }
   ::-webkit-scrollbar-thumb:hover {
+    background: #18181B;
+  }
+
+  html[data-theme="dark"] ::-webkit-scrollbar-track {
+    background: #0B0C10;
+  }
+  html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+    background: #232736;
+  }
+  html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
     background: #E5A93C;
   }
 
@@ -422,5 +441,14 @@
 .terminal-cursor {
   display: inline-block;
   animation: terminalCursorBlink 0.9s step-start infinite;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fadeIn {
+  animation: fadeIn 200ms ease-out forwards;
 }
 

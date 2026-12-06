@@ -74,7 +74,7 @@ function loadStore(): AdminStore {
             ownerAvatar: '/images/profile-hud.png',
             ownerGithub: '',
           }
-        : { ...defaultConfig, ...parsed.config, ownerBio: defaultConfig.ownerBio, ownerLocation: 'Jakarta, Indonesia', ownerEmail: 'bramastyodevops@gmail.com', ownerGithub: '' },
+        : { ...defaultConfig, ...parsed.config },
       projects: mergedProjects.length ? mergedProjects : defaultProjects,
       skills: isOldVersion ? defaultSkills : (parsed.skills?.length ? parsed.skills : defaultSkills),
       certificates: sanitizedCertificates.length ? sanitizedCertificates : defaultCertificates,
@@ -116,8 +116,14 @@ export function useAdminStore() {
 
   const login = useCallback((password: string): boolean => {
     const input = (password || '').trim().toLowerCase();
-    const allowed = ['admin1234', 'exec2024!', 'exec2024', 'admin', 'admin123'];
-    if (!allowed.includes(input)) return false;
+    if (!input) return false;
+    const envPassword = (import.meta.env.VITE_ADMIN_PASSWORD || import.meta.env.VITE_STATS_PASSCODE || '').trim().toLowerCase();
+    if (envPassword) {
+      if (input !== envPassword) return false;
+    } else {
+      const fallbackAllowed = ['admin1234', 'exec2024!'];
+      if (!fallbackAllowed.includes(input)) return false;
+    }
 
     const s: AdminSession = {
       authenticated: true,

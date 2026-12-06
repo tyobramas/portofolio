@@ -87,64 +87,98 @@ export default function TechOrbitAvatar({
   const isHoveredRef = useRef(false);
 
   useEffect(() => {
-    let animId: number;
+    let animId = 0;
+    let running = false;
+    let inView = true;
     let angle = 0;
 
-    // Check media query for prefers-reduced-motion
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let prefersReducedMotion = motionMq.matches;
+    const mobileMq = window.matchMedia('(max-width: 639px)');
+    let isMobile = mobileMq.matches;
 
-    const updateOrbit = () => {
-      // Responsive orbit radii (perfectly tuned so all 6 satellites stay visible & clear the avatar):
-      // Mobile (< 640px): rx = 110px, ry = 68px
-      // Desktop (>= 640px): rx = 140px, ry = 78px
-      const isMobile = window.innerWidth < 640;
+    const renderFrame = () => {
       const rx = isMobile ? 110 : 140;
       const ry = isMobile ? 68 : 78;
-
-      if (!isHoveredRef.current && !prefersReducedMotion) {
-        // Smooth meditative planetary rotation (~24s per full 360° turn)
-        angle = (angle + 0.25) % 360;
-      }
-
       const rad = (angle * Math.PI) / 180;
       const count = TECH_SATELLITES.length;
 
       satellitesRef.current.forEach((el, index) => {
         if (!el) return;
         const itemAngle = rad + (index * 2 * Math.PI) / count;
-
-        // Elliptical planar coordinates
         const x = Math.cos(itemAngle) * rx;
         const y = Math.sin(itemAngle) * ry;
-
-        // Depth perception along vertical/Z axis:
-        // sin(itemAngle) ranges from -1 (farthest behind) to +1 (closest in front)
         const depth = Math.sin(itemAngle);
-
-        // Scale: 0.88 at back, 1.12 at front
         const scale = 0.88 + (depth + 1) * 0.12;
-
-        // Opacity: 0.80 at back, 1.0 at front
         const opacity = 0.8 + (depth + 1) * 0.1;
-
-        // Depth sorting: Behind avatar when depth < 0, in front when depth >= 0
         const zIndex = depth > 0 ? 30 : 10;
 
-        // Mathematical centering: translate(-50%, -50%) guarantees exact center alignment
         el.style.transform = `translate(-50%, -50%) translate3d(${x}px, ${y}px, 0) scale(${scale})`;
         el.style.zIndex = String(zIndex);
         el.style.opacity = String(opacity);
       });
-
-      animId = requestAnimationFrame(updateOrbit);
     };
 
-    animId = requestAnimationFrame(updateOrbit);
+    const tick = () => {
+      if (!running) return;
+      if (!isHoveredRef.current && !prefersReducedMotion) {
+        angle = (angle + 0.25) % 360;
+      }
+      renderFrame();
+      animId = requestAnimationFrame(tick);
+    };
+
+    const start = () => {
+      if (running || prefersReducedMotion || !inView || document.hidden) return;
+      running = true;
+      animId = requestAnimationFrame(tick);
+    };
+
+    const stop = () => {
+      running = false;
+      cancelAnimationFrame(animId);
+    };
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      prefersReducedMotion = e.matches;
+      if (prefersReducedMotion) stop();
+      else start();
+    };
+
+    const onMobileChange = (e: MediaQueryListEvent) => {
+      isMobile = e.matches;
+      renderFrame();
+    };
+
+    const onVisibilityChange = () => {
+      if (document.hidden) stop();
+      else start();
+    };
+
+    motionMq.addEventListener('change', onMotionChange);
+    mobileMq.addEventListener('change', onMobileChange);
+    document.addEventListener('visibilitychange', onVisibilityChange);
+
+    let io: IntersectionObserver | null = null;
+    if (containerRef.current && typeof IntersectionObserver !== 'undefined') {
+      io = new IntersectionObserver(([entry]) => {
+        inView = !!entry?.isIntersecting;
+        if (inView) start();
+        else stop();
+      });
+      io.observe(containerRef.current);
+    }
+
+    // Paint initial positions immediately
+    renderFrame();
+    start();
 
     return () => {
-      cancelAnimationFrame(animId);
+      stop();
+      io?.disconnect();
+      motionMq.removeEventListener('change', onMotionChange);
+      mobileMq.removeEventListener('change', onMobileChange);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
     };
   }, []);
 
@@ -188,7 +222,7 @@ export default function TechOrbitAvatar({
             <img
               src={tech.iconUrl}
               alt={tech.name}
-              className="w-6 h-6 sm:w-6.5 sm:h-6.5 object-contain pointer-events-none select-none drop-shadow-sm"
+              className="w-6 h-6 sm:w-[26px] sm:h-[26px] object-contain pointer-events-none select-none drop-shadow-sm"
               loading="eager"
               draggable={false}
             />

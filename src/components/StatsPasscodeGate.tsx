@@ -31,14 +31,11 @@ export default function StatsPasscodeGate({ onUnlock, onBackToPortfolio }: Stats
 
     // Securely check against environment variable
     const envPasscode = (import.meta.env.VITE_STATS_PASSCODE || '').trim().toLowerCase();
-    if (envPasscode && trimmed === envPasscode) {
-      return true;
+    if (envPasscode) {
+      return trimmed === envPasscode;
     }
-    // Fallback to active admin password if env is not configured
-    if (trimmed === 'admin1234') {
-      return true;
-    }
-    return false;
+    // Fallback only if VITE_STATS_PASSCODE is not configured
+    return trimmed === 'admin1234';
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

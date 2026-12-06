@@ -1,26 +1,13 @@
 import React, { useState, useEffect, lazy, Suspense } from 'react';
-import TopBar from './components/TopBar';
-import HeroSection from './components/HeroSection';
-import StatsBar from './components/StatsBar';
-import AboutSection from './components/AboutSection';
-import ServicesSection from './components/ServicesSection';
-import ProjectsList from './components/ProjectsList';
-import ArticlesPage from './components/ArticlesPage';
-import SkillsCompact from './components/SkillsCompact';
-import ExperienceList from './components/ExperienceList';
-import CertificatesList from './components/CertificatesList';
-import WorkTogetherBanner from './components/WorkTogetherBanner';
-import ContactSection from './components/ContactSection';
-import Footer from './components/Footer';
 import Modal from './components/Modal';
 import GoldButton from './components/GoldButton';
-import ParallaxTechBackground from './components/ParallaxTechBackground';
 import { useAdminStore } from './hooks/useAdminStore';
-import { trackVisitor } from './services/visitorTracker';
 import { ThemeProvider, useTheme } from './context/ThemeContext';
 import VibeCoderThemeView from './components/vibecoder/VibeCoderThemeView';
-import ScrollToTopFloating from './components/ScrollToTopFloating';
 
+const DarkPortfolioView = lazy(() => import('./components/DarkPortfolioView'));
+const ParallaxTechBackground = lazy(() => import('./components/ParallaxTechBackground'));
+const ArticlesPage = lazy(() => import('./components/ArticlesPage'));
 const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const LinkedInScraperDashboard = lazy(() => import('./components/LinkedInScraperDashboard'));
 const StatsDashboard = lazy(() => import('./components/StatsDashboard'));
@@ -175,8 +162,22 @@ function PortfolioApp() {
   const isStatsAllowed = statsUnlocked || session.authenticated;
 
   useEffect(() => {
-    // Non-blocking visitor tracking to Firestore
-    trackVisitor(currentPath);
+    // Non-blocking, lazy-loaded visitor tracking so Firebase stays out of the initial critical bundle
+    const run = () => {
+      import('./services/visitorTracker')
+        .then(({ trackVisitor }) => trackVisitor(currentPath))
+        .catch(() => {});
+    };
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (typeof w.requestIdleCallback === 'function') {
+      const id = w.requestIdleCallback(run, { timeout: 2000 });
+      return () => w.cancelIdleCallback?.(id);
+    }
+    const timer = window.setTimeout(run, 300);
+    return () => window.clearTimeout(timer);
   }, [currentPath]);
 
   useEffect(() => {
@@ -276,7 +277,9 @@ function PortfolioApp() {
       <div className="noise-overlay" aria-hidden="true" />
 
       {/* Elegant Vector & Terminal Animated Parallax Background */}
-      <ParallaxTechBackground />
+      <Suspense fallback={null}>
+        <ParallaxTechBackground />
+      </Suspense>
 
       {/* Skip to main content for accessibility */}
       <a
@@ -320,67 +323,35 @@ function PortfolioApp() {
           )}
         </Suspense>
       ) : isArticlesRoute && session.authenticated ? (
-        <ArticlesPage
-          articles={store.articles || []}
-          onBackToPortfolio={() => navigateTo('/')}
-          onIncrementRead={incrementArticleRead}
-          currentPath={currentPath}
-          onNavigate={navigateTo}
-        />
-      ) : (
-        <>
-          {/* Header TopBar */}
-          <TopBar
-            onAdminClick={handleAdminTrigger}
-            onOpenScraper={() => navigateTo('/tools/linkedin')}
+        <Suspense
+          fallback={
+            <div className="flex h-screen items-center justify-center font-sans text-sm text-gold-400">
+              Loading articles...
+            </div>
+          }
+        >
+          <ArticlesPage
+            articles={store.articles || []}
+            onBackToPortfolio={() => navigateTo('/')}
+            onIncrementRead={incrementArticleRead}
+            currentPath={currentPath}
             onNavigate={navigateTo}
           />
-
-          {/* Unified Single-Page Flow Matching Reference Template */}
-          <main id="main-content" tabIndex={-1} className="min-w-0 relative z-10">
-            {/* 1. Hero Section with Glowing Golden Halo Portrait */}
-            <HeroSection config={store.config} />
-
-            {/* 2. Stats / KPI Counter Bar (4 Cards) */}
-            <StatsBar />
-
-            {/* 3. About Me Section with Impact Heading, Checkmarks, Cursive Signature & Workstation */}
-            <AboutSection config={store.config} />
-
-            {/* 4. My Services ("What I Do") Grid */}
-            <ServicesSection />
-
-            {/* 5. Featured Projects ("My Recent Work") */}
-            <ProjectsList projects={store.projects} />
-
-            {/* 6. Core Competencies & Technologies */}
-            <SkillsCompact skills={store.skills} />
-
-            {/* 7. Career Timeline & Experience */}
-            <ExperienceList milestones={store.milestones} />
-
-            {/* 8. Verified Certifications & Industry Accreditations */}
-            <CertificatesList items={store.certificates} />
-
-            {/* 9. Let's Work Together! Banner */}
-            <WorkTogetherBanner onContactClick={() => {
-              const el = document.querySelector('#contact');
-              if (el) el.scrollIntoView({ behavior: 'smooth' });
-            }} />
-
-            {/* 10. Contact / Get In Touch Form */}
-            <ContactSection config={store.config} />
-          </main>
-
-          {/* 11. Footer with Engineering Standard Badges & Discrete Telemetry */}
-          <Footer
-            ownerName={store.config.ownerName}
-            onOpenStats={() => navigateTo('/stats')}
+        </Suspense>
+      ) : (
+        <Suspense
+          fallback={
+            <div className="flex h-screen items-center justify-center font-sans text-sm text-gold-400">
+              Loading portfolio...
+            </div>
+          }
+        >
+          <DarkPortfolioView
+            store={store}
+            onAdminClick={handleAdminTrigger}
+            onNavigate={navigateTo}
           />
-
-          {/* Floating Scroll to Top Button */}
-          <ScrollToTopFloating />
-        </>
+        </Suspense>
       )}
 
 

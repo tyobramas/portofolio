@@ -21,8 +21,8 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         return urlTheme;
       }
       const stored = localStorage.getItem(THEME_STORAGE_KEY);
-      if (stored === 'vibecoder') {
-        return 'vibecoder';
+      if (stored === 'vibecoder' || stored === 'dark') {
+        return stored;
       }
     }
     // Default to 'vibecoder' as the permanent default theme

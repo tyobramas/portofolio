@@ -19,24 +19,50 @@ function usePrefersReducedMotion() {
   return reduced;
 }
 
+let cachedCanUse3D: boolean | null = null;
+
 function canUse3D() {
+  if (cachedCanUse3D !== null) return cachedCanUse3D;
   try {
-    if (new URLSearchParams(window.location.search).get('kb') === 'css') return false;
+    if (typeof window === 'undefined') return false;
+    if (new URLSearchParams(window.location.search).get('kb') === 'css') {
+      cachedCanUse3D = false;
+      return false;
+    }
     const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
-    if (conn?.saveData) return false;
+    if (conn?.saveData) {
+      cachedCanUse3D = false;
+      return false;
+    }
     const c = document.createElement('canvas');
-    return !!c.getContext('webgl2'); // three r163+ wajib WebGL2
+    cachedCanUse3D = !!c.getContext('webgl2'); // three r163+ wajib WebGL2
+    return cachedCanUse3D;
   } catch {
+    cachedCanUse3D = false;
     return false;
   }
 }
+
+// Mulai preload chunk 3D (Three.js) sedini mungkin saat modul diimpor agar tidak menunggu useEffect
+let sceneModulePromise: Promise<typeof import('./keyboard/createKeyboardScene')> | null = null;
+function loadKeyboardSceneModule() {
+  if (!sceneModulePromise) {
+    sceneModulePromise = import('./keyboard/createKeyboardScene');
+  }
+  return sceneModulePromise;
+}
+if (typeof window !== 'undefined' && canUse3D()) {
+  void loadKeyboardSceneModule();
+}
+
+type KeyboardRenderMode = 'pending' | '3d' | 'css';
 
 export default function VibeCoderKeyboard() {
   const reducedMotion = usePrefersReducedMotion();
   const soundOn = true;
   const motionOn = true;
   const shortcutsOn = true;
-  const [is3D, setIs3D] = useState(false);
+  const [renderMode, setRenderMode] = useState<KeyboardRenderMode>(() => (canUse3D() ? 'pending' : 'css'));
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
 
   const stageRef = useRef<HTMLDivElement>(null);
@@ -89,15 +115,18 @@ export default function VibeCoderKeyboard() {
     navigate(id);
   }, [flash, playSound, navigate]);
 
-  /* ── Muat scene 3D (lazy) ── */
+  /* ── Muat scene 3D (preloaded) ── */
   useEffect(() => {
-    if (!canUse3D()) return;
+    if (!canUse3D()) {
+      setRenderMode('css');
+      return;
+    }
     let cancelled = false;
     let handle: KeyboardSceneHandle | null = null;
 
     (async () => {
       try {
-        const { createKeyboardScene } = await import('./keyboard/createKeyboardScene');
+        const { createKeyboardScene } = await loadKeyboardSceneModule();
         if (cancelled || !canvasRef.current || !stageRef.current) return;
         handle = await createKeyboardScene({
           canvas: canvasRef.current,
@@ -110,14 +139,15 @@ export default function VibeCoderKeyboard() {
           onContextLost: () => {
             sceneRef.current?.dispose();
             sceneRef.current = null;
-            setIs3D(false);
+            setRenderMode('css');
           },
         });
         if (cancelled) { handle.dispose(); return; }
         sceneRef.current = handle;
-        setIs3D(true);
+        setRenderMode('3d');
       } catch (err) {
         console.warn('[VibeCoderKeyboard] 3D tidak tersedia, memakai versi CSS.', err);
+        if (!cancelled) setRenderMode('css');
       }
     })();
 
@@ -125,7 +155,6 @@ export default function VibeCoderKeyboard() {
       cancelled = true;
       handle?.dispose();
       sceneRef.current = null;
-      setIs3D(false);
     };
   }, [playSound, navigate]);
 
@@ -216,7 +245,10 @@ export default function VibeCoderKeyboard() {
 
   return (
     <div className="vibe-stage-wrapper">
-      <div ref={stageRef} className={`vibe-kb-stage ${is3D ? 'is-3d' : ''}`}>
+      <div
+        ref={stageRef}
+        className={`vibe-kb-stage ${renderMode === '3d' ? 'is-3d' : renderMode === 'pending' ? 'is-3d-pending' : ''}`}
+      >
         <nav aria-label="Portfolio sections">
           <div className="vibe-keyboard-layout">
             <div className="vibe-keys-area">

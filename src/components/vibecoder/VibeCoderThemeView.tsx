@@ -265,7 +265,7 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
 
               {/* Filter Pills */}
               <div className="flex flex-wrap gap-2">
-                {['all', 'web', 'mobile', 'api'].map((cat) => (
+                {['all', 'saas', 'web', 'mobile', 'api'].map((cat) => (
                   <button
                     key={cat}
                     onClick={() => setActiveCategory(cat)}
@@ -286,8 +286,16 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
               {filteredProjects.map((project) => (
                 <div
                   key={project.id}
+                  role="button"
+                  tabIndex={0}
                   onClick={() => setSelectedProject(project)}
-                  className="group flex flex-col justify-between rounded-2xl border-3 border-zinc-900 bg-white p-5 shadow-[0_8px_0_0_#18181B] hover:translate-y-[-4px] hover:shadow-[0_12px_0_0_#18181B] transition-all cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      setSelectedProject(project);
+                    }
+                  }}
+                  className="group flex flex-col justify-between rounded-2xl border-3 border-zinc-900 bg-white p-5 shadow-[0_8px_0_0_#18181B] hover:translate-y-[-4px] hover:shadow-[0_12px_0_0_#18181B] transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900 focus-visible:ring-offset-2"
                 >
                   <div>
                     {/* Project Image Frame */}
@@ -296,6 +304,8 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
                         <img
                           src={project.image}
                           alt={project.title}
+                          loading="lazy"
+                          decoding="async"
                           className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
                         />
                       ) : (
@@ -356,9 +366,9 @@ export default function VibeCoderThemeView({ store, onAdminClick, onNavigate }: 
                         Case Study
                       </span>
                     )}
-                    <button className="flex items-center gap-1 text-xs font-black text-zinc-900 group-hover:text-pink-600 group-hover:translate-x-1 transition-all">
+                    <span className="flex items-center gap-1 text-xs font-black text-zinc-900 group-hover:text-pink-600 group-hover:translate-x-1 transition-all">
                       Case Study <ArrowRight size={13} />
-                    </button>
+                    </span>
                   </div>
                 </div>
               ))}

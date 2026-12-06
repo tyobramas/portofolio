@@ -27,6 +27,17 @@ export function useCountUp(
     const suffix = match[3] || '';
     const isDecimal = match[2].includes('.');
 
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion) {
+      setDisplayValue(targetValue);
+      return;
+    }
+
+    let rafId = 0;
+
     const animate = () => {
       let startTime: number | null = null;
 
@@ -45,18 +56,20 @@ export function useCountUp(
         setDisplayValue(`${prefix}${formattedNum}${suffix}`);
 
         if (progress < 1) {
-          window.requestAnimationFrame(step);
+          rafId = window.requestAnimationFrame(step);
         } else {
           setDisplayValue(targetValue);
         }
       };
 
-      window.requestAnimationFrame(step);
+      rafId = window.requestAnimationFrame(step);
     };
 
     if (!startOnView) {
       animate();
-      return;
+      return () => {
+        window.cancelAnimationFrame(rafId);
+      };
     }
 
     const currentEl = elementRef.current;
@@ -77,6 +90,7 @@ export function useCountUp(
     observer.observe(currentEl);
 
     return () => {
+      window.cancelAnimationFrame(rafId);
       observer.disconnect();
     };
   }, [targetValue, duration, startOnView]);

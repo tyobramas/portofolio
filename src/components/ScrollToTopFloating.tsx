@@ -40,7 +40,7 @@ export default function ScrollToTopFloating() {
         onClick={scrollToTop}
         title="Kembali ke atas (Scroll to top)"
         aria-label="Kembali ke atas"
-        className="group relative flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl border-3 border-zinc-900 bg-[#FDE047] text-zinc-950 shadow-[0_4px_0_0_#18181B] hover:shadow-[0_6px_0_0_#18181B] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#18181B] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
+        className="group relative flex h-12 w-12 sm:h-[52px] sm:w-[52px] items-center justify-center rounded-2xl border-3 border-zinc-900 bg-[#FDE047] text-zinc-950 shadow-[0_4px_0_0_#18181B] hover:shadow-[0_6px_0_0_#18181B] hover:-translate-y-0.5 active:translate-y-1 active:shadow-[0_1px_0_0_#18181B] transition-all cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-900"
       >
         {/* Subtle Top Dish Keycap Highlight */}
         <span

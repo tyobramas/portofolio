@@ -237,8 +237,20 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
   const { canvas, container, rows, enterKey } = opts;
   let reducedMotion = opts.reducedMotion;
 
-  if (document.fonts?.ready) {
-    try { await document.fonts.ready; } catch { /* abaikan */ }
+  // Tunggu font utama keycap maksimal 150ms saja agar tidak diblokir seluruh Google Fonts
+  const primaryFontSpec = '800 40px "Plus Jakarta Sans"';
+  let needsDeferredFontRefresh = false;
+  if (document.fonts && !document.fonts.check(primaryFontSpec)) {
+    needsDeferredFontRefresh = true;
+    try {
+      await Promise.race([
+        document.fonts.load(primaryFontSpec),
+        new Promise((resolve) => window.setTimeout(resolve, 150)),
+      ]);
+      if (document.fonts.check(primaryFontSpec)) {
+        needsDeferredFontRefresh = false;
+      }
+    } catch { /* abaikan */ }
   }
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
@@ -283,6 +295,13 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
   const centerZ = enterD / 2;
 
   const keys = new Map<string, KeyRuntime>();
+  const legendEntries: Array<{
+    item: KeyItem;
+    faceW: number;
+    faceD: number;
+    faceR: number;
+    mat: THREE.MeshBasicMaterial;
+  }> = [];
   const hitMeshes: THREE.Object3D[] = [];
   const o = CFG.outline;
 
@@ -335,13 +354,15 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     const faceW = topW - 2 * CFG.topBevel;
     const faceD = topD - 2 * CFG.topBevel;
     const faceR = Math.max(CFG.topRadius - CFG.topBevel, 0.02);
+    const legendMat = new THREE.MeshBasicMaterial({
+      map: makeLegendTexture(item, faceW, faceD, faceR, fontFamily, anisotropy),
+      transparent: true,
+      toneMapped: false,
+    });
+    legendEntries.push({ item, faceW, faceD, faceR, mat: legendMat });
     const legend = new THREE.Mesh(
       new THREE.PlaneGeometry(faceW, faceD).rotateX(-Math.PI / 2),
-      new THREE.MeshBasicMaterial({
-        map: makeLegendTexture(item, faceW, faceD, faceR, fontFamily, anisotropy),
-        transparent: true,
-        toneMapped: false,
-      }),
+      legendMat,
     );
     legend.position.set(0, topY + CFG.topHeight + 0.003, topZ);
 
@@ -537,6 +558,22 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
   fit();
 
   let disposed = false;
+
+  // Jika font web baru selesai dimuat setelah render perdana, perbarui tekstur legend secara halus
+  if (needsDeferredFontRefresh && document.fonts) {
+    document.fonts.load(primaryFontSpec).then(() => {
+      if (disposed) return;
+      for (const entry of legendEntries) {
+        const oldMap = entry.mat.map;
+        entry.mat.map = makeLegendTexture(
+          entry.item, entry.faceW, entry.faceD, entry.faceR, fontFamily, anisotropy,
+        );
+        entry.mat.needsUpdate = true;
+        oldMap?.dispose();
+      }
+      renderer.render(scene, camera);
+    }).catch(() => {});
+  }
 
   return {
     press(id) {

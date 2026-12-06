@@ -1,7 +1,7 @@
 import { Download } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import CinematicCloudParallax from './CinematicCloudParallax';
-import { downloadCvPdf } from '../../utils/generateCvPdf';
+import { downloadCvPdf } from '../../utils/downloadCv';
 import type { SystemConfig } from '../../types';
 
 interface VibeCoderHeroProps {
