@@ -21,7 +21,25 @@
       ]
     },
     {
-      "source": "/(admin|stats|scraper|dashboard)",
+      "source": "/admin",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/stats",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/scraper",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
+      ]
+    },
+    {
+      "source": "/dashboard",
       "headers": [
         { "key": "X-Robots-Tag", "value": "noindex, nofollow" }
       ]
@@ -35,7 +53,7 @@
   ],
   "rewrites": [
     {
-      "source": "/((?!assets/|images/|cert/|fonts/|robots\\.txt|sitemap\\.xml|llms\\.txt|site\\.webmanifest|favicon\\.svg|bramastyo-kusumo-cv\\.pdf).*)",
+      "source": "/(.*)",
       "destination": "/index.html"
     }
   ]
