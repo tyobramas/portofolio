@@ -1,0 +1,41 @@
+# Bramastyo Kusumo — Senior Full-Stack, Flutter Mobile & AI Developer
+
+> Senior Full-Stack, Cross-Platform Mobile (Flutter), and AI Systems Developer based in Jakarta, Indonesia (UTC+7), working remotely with global startups, founders, and enterprise teams since 2013.
+
+- Website: https://lnkin.bramkoes.my.id/
+- Email: bramastyodevops@gmail.com
+- LinkedIn: https://linkedin.com/in/bramastyokusumo
+- Resume (PDF): https://lnkin.bramkoes.my.id/bramastyo-kusumo-cv.pdf
+- Location: Jakarta, Indonesia (UTC+7) — Available for remote contracts, freelance projects, and international engineering roles (US, EU, APAC timezone overlap).
+
+## Core Services
+- **Web Applications & Internal Business Systems**: SaaS platforms, modular ERP (Finance, Accounting, Warehouse, HR, Purchasing), dashboards, and APIs built with React, Next.js, TypeScript, Laravel, PHP, and Node.js.
+- **Cross-Platform Mobile Apps (iOS & Android)**: Production Flutter & Dart apps with BLoC/Riverpod state management, offline SQLite sync, biometric authentication, face anti-spoofing, and GPS geofencing.
+- **Practical AI, LLMs & Workflow Automation**: RAG document search, autonomous multi-agent systems (LangChain, LangGraph, Hermes Agent, Model Context Protocol / MCP), prompt engineering, and workflow automation (n8n, Puppeteer, Playwright).
+- **Databases, Cloud & DevOps**: PostgreSQL, MySQL, Redis, Docker containerization, AWS, and CI/CD pipelines.
+
+## Track Record
+- 13+ years of hands-on production software engineering (since 2013)
+- 50+ shipped web, mobile, ERP, and AI systems
+- 30+ client engagements across startups and enterprise groups
+
+## Selected Shipped Projects
+- **DBram**: AI-integrated multi-engine database studio & secure Model Context Protocol (MCP) hub built with Rust, React, TypeScript, and a 5-layer SQL safety shield.
+- **CoreERP**: Modular enterprise ERP suite covering Finance, Accounting, Warehouse, HR, and Purchasing with multi-tier approval workflows.
+- **Noor**: Live Islamic lifestyle mobile application built with Flutter for iOS & Android.
+- **Lunad AI**: Autonomous LinkedIn outreach and B2B intelligence agent platform.
+- **PortalRekrut**: AI-assisted hiring pipeline with resume screening, psychometric testing, and automated interviews.
+- **Face Presence & HRMS Biometric**: Real-time Flutter face recognition attendance with 3D liveness anti-spoofing and geofencing.
+- **Sales Tracking App**: Field sales geolocation tracking with GPS radius validation and KPI quotas.
+
+## Verified Certifications
+- Expert to Large Language Models — IBM SkillsBuild
+- Intelligent by Design: Build an AI Agent — IBM SkillsBuild
+- Build an AI Agent (Credly Verified Digital Badge) — IBM SkillsBuild
+- AI Productivity & AI API Integration for Developers — Hacktiv8 Indonesia x Google.org
+
+## Working Terms
+- Direct collaboration with Bramastyo (no agency middlemen or junior handoffs).
+- Available for fixed-scope projects, MVP builds, AI integrations, and monthly remote retainers.
+- 100% client IP ownership and mutual NDA ready.
+- Typical response time: under 24 hours via email (bramastyodevops@gmail.com).

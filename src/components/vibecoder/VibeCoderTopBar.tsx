@@ -125,15 +125,18 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
           </button>
         </div>
 
-        {/* 2. Clean Editorial Text Navigation (Desktop — no pill boxes) */}
+        {/* 2. Clean Editorial Text Navigation (Semantic <a> anchors for search crawlability & sitelinks) */}
         <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
           {NAV_LINKS.map((item) => {
             const isActive = activeSection === item.id;
             return (
-              <button
+              <a
                 key={item.id}
-                type="button"
-                onClick={() => handleNavClick(item.href)}
+                href={item.href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleNavClick(item.href);
+                }}
                 className={`relative py-1 text-[13px] font-medium transition-colors cursor-pointer ${
                   isActive ? 'text-[#161614]' : 'text-[#6B6860] hover:text-[#161614]'
                 }`}
@@ -144,7 +147,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
                     isActive ? 'scale-x-100' : 'scale-x-0'
                   }`}
                 />
-              </button>
+              </a>
             );
           })}
         </nav>
@@ -160,9 +163,12 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
             <span>Resume</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => handleNavClick('#contact')}
+          <a
+            href="#contact"
+            onClick={(e) => {
+              e.preventDefault();
+              handleNavClick('#contact');
+            }}
             className="inline-flex items-center gap-1.5 rounded-full bg-[#161614] px-4 sm:px-5 py-2 text-[12px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.98] transition-all cursor-pointer group"
           >
             <span>Get in touch</span>
@@ -170,7 +176,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
               size={14}
               className="opacity-75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
             />
-          </button>
+          </a>
 
           <button
             type="button"

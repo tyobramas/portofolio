@@ -25,7 +25,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
       <CinematicCloudParallax />
 
       <div className="shell relative z-10 max-w-5xl mx-auto px-3 sm:px-6">
-        {/* Clean, Human Hero Copy */}
+        {/* Clean, Human Hero Copy (Keyword-rich H1 for SEO without sounding robotic) */}
         <div className="flex flex-col items-center text-center max-w-2xl mx-auto">
           <h1 className="font-sans text-[32px] sm:text-[48px] md:text-[54px] font-bold tracking-[-0.03em] text-[#161614] leading-[1.1]">
             Hi, I&apos;m{' '}
@@ -33,11 +33,10 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
               Bramastyo
             </span>
             <span className="text-[#065F46]">.</span>
+            <span className="block mt-2.5 sm:mt-3 font-sans text-lg sm:text-2xl font-medium tracking-[-0.015em] text-[#353430] leading-snug">
+              Full-stack web, Flutter mobile &amp; practical AI developer.
+            </span>
           </h1>
-
-          <p className="mt-2.5 sm:mt-3 font-sans text-lg sm:text-2xl font-medium tracking-[-0.015em] text-[#353430] leading-snug">
-            I build web platforms, mobile apps, and practical AI systems.
-          </p>
 
           <p className="mt-3 max-w-xl px-2 text-[13.5px] sm:text-[15px] text-[#5B5850] font-normal leading-relaxed">
             {config.ownerBio ||

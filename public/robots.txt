@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /stats
+Disallow: /scraper
+Disallow: /dashboard
+Disallow: /tools/
+
+Sitemap: https://lnkin.bramkoes.my.id/sitemap.xml

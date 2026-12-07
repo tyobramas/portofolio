@@ -6,6 +6,7 @@ import VibeCoderPortfolioSection from './VibeCoderPortfolioSection';
 import VibeCoderExpertise from './VibeCoderExpertise';
 import VibeCoderCareerTimeline from './VibeCoderCareerTimeline';
 import VibeCoderCertificatesVault from './VibeCoderCertificatesVault';
+import VibeCoderFaq from './VibeCoderFaq';
 import VibeCoderDirectEngagement from './VibeCoderDirectEngagement';
 import ProjectModal from '../ProjectModal';
 import ScrollToTopFloating from '../ScrollToTopFloating';
@@ -231,7 +232,10 @@ export default function VibeCoderThemeView({
         {/* 9. Certifications */}
         <VibeCoderCertificatesVault certificates={certificates} />
 
-        {/* 10. Direct Contact & Project Starter */}
+        {/* 10. Common Questions (Matches FAQPage Schema & Answers Buyer Objections) */}
+        <VibeCoderFaq />
+
+        {/* 11. Direct Contact & Project Starter */}
         <VibeCoderDirectEngagement config={config} />
       </main>
 

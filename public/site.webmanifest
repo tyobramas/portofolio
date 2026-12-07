@@ -1,0 +1,16 @@
+{
+  "name": "Bramastyo Kusumo — Full-Stack, Flutter & AI Developer",
+  "short_name": "Bramastyo",
+  "description": "Portfolio of Bramastyo Kusumo — Senior Full-Stack Web, Flutter Mobile & AI Systems Developer (13+ years, 50+ shipped projects).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F4",
+  "theme_color": "#FAF8F4",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

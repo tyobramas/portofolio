@@ -161,6 +161,26 @@ function PortfolioApp() {
 
   const isStatsAllowed = statsUnlocked || session.authenticated;
 
+  // Dynamic route-aware SEO title & robots meta (prevent indexing private tools/admin/stats)
+  useEffect(() => {
+    const isPrivate = isAdminRoute || isStatsRoute || isScraperRoute;
+    const robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
+    if (robotsMeta) {
+      robotsMeta.content = isPrivate
+        ? 'noindex, nofollow'
+        : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+    }
+    if (isStatsRoute) {
+      document.title = 'Visitor Telemetry — Bramastyo Kusumo';
+    } else if (isScraperRoute) {
+      document.title = 'LinkedIn Intelligence Tool — Bramastyo Kusumo';
+    } else if (isAdminRoute) {
+      document.title = 'Admin Console — Bramastyo Kusumo';
+    } else {
+      document.title = 'Bramastyo Kusumo — Full-Stack, Flutter & AI Developer';
+    }
+  }, [isAdminRoute, isStatsRoute, isScraperRoute]);
+
   useEffect(() => {
     // Non-blocking, lazy-loaded visitor tracking so Firebase stays out of the initial critical bundle
     const run = () => {
