@@ -2,10 +2,10 @@
 
 > Senior Full-Stack, Cross-Platform Mobile (Flutter), and AI Systems Developer based in Jakarta, Indonesia (UTC+7), working remotely with global startups, founders, and enterprise teams since 2013.
 
-- Website: https://lnkin.bramkoes.my.id/
+- Website: https://bramkoes.my.id/
 - Email: bramastyodevops@gmail.com
 - LinkedIn: https://linkedin.com/in/bramastyokusumo
-- Resume (PDF): https://lnkin.bramkoes.my.id/bramastyo-kusumo-cv.pdf
+- Resume (PDF): https://bramkoes.my.id/bramastyo-kusumo-cv.pdf
 - Location: Jakarta, Indonesia (UTC+7) — Available for remote contracts, freelance projects, and international engineering roles (US, EU, APAC timezone overlap).
 
 ## Core Services

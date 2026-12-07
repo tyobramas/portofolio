@@ -215,7 +215,7 @@ export const LinkedInScraperDashboard: React.FC<LinkedInScraperDashboardProps> =
                   DEV FUSION & HARVEST API
                 </span>
               </h1>
-              <p className="text-[11px] text-slate-400 font-mono">lnkin.bramkoes.my.id / Apify Production Cluster</p>
+              <p className="text-[11px] text-slate-400 font-mono">bramkoes.my.id / Apify Production Cluster</p>
             </div>
           </div>
         </div>

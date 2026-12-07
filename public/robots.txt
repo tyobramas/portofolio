@@ -6,4 +6,4 @@ Disallow: /scraper
 Disallow: /dashboard
 Disallow: /tools/
 
-Sitemap: https://lnkin.bramkoes.my.id/sitemap.xml
+Sitemap: https://bramkoes.my.id/sitemap.xml
