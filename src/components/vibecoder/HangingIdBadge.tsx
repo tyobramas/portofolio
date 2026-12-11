@@ -183,12 +183,11 @@ export default function HangingIdBadge({
       {/* Entire Lanyard Assembly Pivoting From Above Top Edge */}
       <div
         ref={strapRef}
-        className="flex flex-col items-center origin-[50%_0%] will-change-transform"
+        className="relative flex flex-col items-center origin-[50%_0%] will-change-transform"
       >
         {/*
-          Photorealistic V-Shaped Emerald Grosgrain Lanyard Strap + Metal Lobster Clasp
-          Bottom 7px is clipped right inside the recessed oval slot so the hook visibly
-          enters the punched opening and wraps behind the lower rim of the PVC card.
+          LAYER 1 (z-0, BEHIND CARD): Full V-shaped emerald grosgrain strap + metal swivel
+          + right straight clasp spine (passes cleanly BEHIND the PVC card's top edge)
         */}
         <img
           src="/images/lanyard-strap.webp"
@@ -198,21 +197,22 @@ export default function HangingIdBadge({
           loading="lazy"
           decoding="async"
           draggable={false}
-          style={{ clipPath: 'inset(0 0 7px 0)' }}
-          className="w-[98px] h-[268px] object-contain relative z-20 pointer-events-none drop-shadow-[0_10px_14px_rgba(20,20,19,0.2)]"
+          className="w-[98px] h-[268px] object-contain relative z-0 pointer-events-none drop-shadow-[0_10px_14px_rgba(20,20,19,0.18)]"
         />
 
-        {/* Swiveling Draggable Realistic Laminated PVC ID Card */}
+        {/*
+          LAYER 2 (z-10, MIDDLE): Realistic Laminated PVC ID Card with Circular Punched Hole
+          Card's top glossy PVC edge covers the clasp's right back leg while the circular hole
+          receives the front chrome hook arm.
+        */}
         <div
           ref={badgeRef}
           onPointerDown={handlePointerDown}
           onMouseEnter={handleMouseEnter}
           style={{ cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }}
-          className="pointer-events-auto relative z-10 -mt-[22px] origin-[50%_7%] will-change-transform group"
+          className="pointer-events-auto relative z-10 -mt-[21px] origin-[50%_7%] will-change-transform group"
         >
-          <div
-            className="relative w-[160px] rounded-[16px] border border-[#D4CCB9] bg-gradient-to-br from-[#FFFFFF] via-[#FDFBF7] to-[#F2ECE0] px-3.5 pt-[11px] pb-4 ring-1 ring-inset ring-white/95 shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_24px_42px_-14px_rgba(20,20,19,0.28),0_5px_12px_rgba(20,20,19,0.08)] overflow-hidden transition-shadow group-hover:shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_30px_50px_-14px_rgba(6,95,70,0.3)]"
-          >
+          <div className="relative w-[160px] rounded-[16px] border border-[#D4CCB9] bg-gradient-to-br from-[#FFFFFF] via-[#FDFBF7] to-[#F2ECE0] px-3.5 pt-[9px] pb-4 ring-1 ring-inset ring-white/95 shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_24px_42px_-14px_rgba(20,20,19,0.28),0_5px_12px_rgba(20,20,19,0.08)] overflow-hidden transition-shadow group-hover:shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_30px_50px_-14px_rgba(6,95,70,0.3)]">
             {/* Laminated Glossy PVC Diagonal Specular Reflection */}
             <div
               className="pointer-events-none absolute inset-0"
@@ -223,14 +223,8 @@ export default function HangingIdBadge({
               aria-hidden="true"
             />
 
-            {/* Soft Contact Shadow Cast by Clasp Hook on Top PVC Bridge */}
-            <div
-              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-8 h-3 bg-gradient-to-b from-black/15 to-transparent blur-[2px]"
-              aria-hidden="true"
-            />
-
-            {/* Realistic Die-Cut Recessed Oval Punch Slot (Hook Enters Directly Here) */}
-            <div className="relative mx-auto mb-3.5 h-[8px] w-[34px] rounded-full bg-gradient-to-b from-[#9E9584] via-[#C6BDAB] to-[#E6DFD2] border border-[#B5AC98] shadow-[inset_0_2px_3px_rgba(20,20,19,0.35),0_1px_0_rgba(255,255,255,0.95)]" />
+            {/* Realistic Die-Cut Circular Punch Hole (Exact Match to Clasp J-Hook) */}
+            <div className="relative mx-auto mb-3 h-[15px] w-[15px] rounded-full bg-gradient-to-b from-[#CFC8B9] via-[#E4DFD4] to-[#F5F2EB] border border-[#BDB5A3] shadow-[inset_0_2px_3px_rgba(20,20,19,0.32),0_1px_0_rgba(255,255,255,0.95)]" />
 
             {/* Clean Recessed Portrait Frame */}
             <div className="relative mx-auto w-[104px] h-[110px] rounded-[13px] border border-[#DDD6C6] bg-[#F4F0E7] shadow-[inset_0_1px_3px_rgba(20,20,19,0.12)] overflow-hidden mb-3">
@@ -262,6 +256,21 @@ export default function HangingIdBadge({
             </div>
           </div>
         </div>
+
+        {/*
+          LAYER 3 (z-20, IN FRONT OF CARD): ONLY the curved left chrome hook arm looping
+          OVER the white PVC top bridge and curving directly INTO the circular punched hole.
+        */}
+        <img
+          src="/images/lanyard-hook-front.webp"
+          alt=""
+          width={98}
+          height={29}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="pointer-events-none absolute top-[239.4px] left-1/2 -translate-x-1/2 z-20 w-[98px] h-[28.6px] object-contain drop-shadow-[0_2px_2px_rgba(20,20,19,0.22)]"
+        />
       </div>
     </div>
   );
