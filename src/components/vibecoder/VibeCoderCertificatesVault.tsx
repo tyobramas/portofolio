@@ -37,7 +37,7 @@ export default function VibeCoderCertificatesVault({
   return (
     <section
       id="certificates"
-      className="py-12 sm:py-16 lg:py-20 bg-[#F4F0E8]/65 border-t border-[#E6DFD2]"
+      className="py-12 sm:py-16 lg:py-20 bg-[#F4F0E8]/70 border-t border-[#E6DFD2]"
     >
       <div className="shell max-w-6xl">
         <Reveal>

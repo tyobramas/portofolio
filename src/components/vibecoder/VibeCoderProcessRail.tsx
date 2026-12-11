@@ -124,11 +124,11 @@ export default function VibeCoderProcessRail() {
             className="flex items-stretch gap-0 pl-12 xl:pl-24 pr-20 will-change-transform"
           >
             {/* Intro Anchor Column */}
-            <div className="w-[340px] xl:w-[390px] shrink-0 pr-12 flex flex-col justify-center border-r border-white/12">
+            <div className="w-[340px] xl:w-[390px] shrink-0 pr-12 flex flex-col justify-center border-r border-white/15">
               <h2 className="font-brand text-4xl xl:text-[46px] font-semibold tracking-[-0.025em] leading-[1.08] text-[#FAF8F4]">
                 From idea to shipped production.
               </h2>
-              <p className="mt-4 text-sm text-white/65 leading-relaxed">
+              <p className="mt-4 text-sm text-white/70 leading-relaxed">
                 Straightforward engineering focused on real operations, clean user experience, and software your team can run for years.
               </p>
             </div>
@@ -137,7 +137,7 @@ export default function VibeCoderProcessRail() {
             {PROCESS_COLUMNS.map((col) => (
               <div
                 key={col.step}
-                className="w-[310px] xl:w-[340px] shrink-0 px-8 py-6 border-r border-white/12 flex flex-col justify-between min-h-[370px]"
+                className="w-[310px] xl:w-[340px] shrink-0 px-8 py-6 border-r border-white/15 flex flex-col justify-between min-h-[370px]"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -150,7 +150,7 @@ export default function VibeCoderProcessRail() {
                   <h3 className="font-sans text-lg font-bold tracking-[0.02em] text-white">
                     {col.title}
                   </h3>
-                  <p className="text-[13.5px] text-white/65 leading-relaxed">{col.body}</p>
+                  <p className="text-[13.5px] text-white/70 leading-relaxed">{col.body}</p>
                 </div>
 
                 <div className="pt-5 mt-6 border-t border-white/10 space-y-1">
@@ -192,7 +192,7 @@ export default function VibeCoderProcessRail() {
             {PROCESS_COLUMNS.map((col) => (
               <div
                 key={col.step}
-                className="w-[275px] shrink-0 snap-start rounded-2xl border border-white/12 bg-white/[0.04] p-5 flex flex-col justify-between gap-5"
+                className="w-[275px] shrink-0 snap-start rounded-2xl border border-white/15 bg-white/[0.04] p-5 flex flex-col justify-between gap-5"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between">

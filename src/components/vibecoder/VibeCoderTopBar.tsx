@@ -97,8 +97,8 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
     <header
       className={`sticky top-0 z-50 transition-all duration-300 ${
         scrolled
-          ? 'bg-[#FAF8F4]/92 backdrop-blur-xl border-b border-[#E4DDD0] shadow-[0_6px_24px_-16px_rgba(20,20,19,0.14)]'
-          : 'bg-[#FAF8F4]/80 backdrop-blur-md border-b border-transparent'
+          ? 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#E4DDD0] shadow-[0_8px_24px_-14px_rgba(20,20,19,0.18)]'
+          : 'bg-[#FAF8F4]/90 backdrop-blur-md border-b border-[#E6DFD2]/60'
       }`}
     >
       <div className="shell flex h-16 sm:h-[70px] items-center justify-between gap-4">
@@ -195,7 +195,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
       <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] overflow-hidden" aria-hidden="true">
         <div
           ref={progressRef}
-          className="h-full w-full origin-left bg-[#065F46]/65 will-change-transform"
+          className="h-full w-full origin-left bg-[#065F46]/70 will-change-transform"
           style={{ transform: 'scaleX(0)' }}
         />
       </div>

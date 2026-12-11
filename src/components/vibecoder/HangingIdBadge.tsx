@@ -3,10 +3,10 @@ import { getYearsOfExperienceString } from '../../utils/experience';
 
 /**
  * Interactive Draggable Hanging Identity Lanyard Badge
- * - Coupled double-pendulum spring physics (strap + badge swivel)
- * - Click & drag (cursor: grab -> grabbing) with realistic release swing
+ * - Photorealistic V-shaped emerald grosgrain lanyard strap + brushed metal lobster clasp
+ * - Emerges cleanly from the very top edge (-top-24) so it visibly hangs from above
+ * - Single unified rAF double-pendulum spring controller (never freezes on click/drag!)
  * - Auto-sleeps rAF loop when settled (0% idle CPU)
- * - Desktop only (hidden < lg) so mobile hero stays clean
  */
 export default function HangingIdBadge({
   avatarUrl = '/images/profile-hud.webp',
@@ -15,17 +15,19 @@ export default function HangingIdBadge({
 }) {
   const strapRef = useRef<HTMLDivElement>(null);
   const badgeRef = useRef<HTMLDivElement>(null);
+  const wakeRef = useRef<() => void>(() => {});
   const [dragging, setDragging] = useState(false);
   const [hasDragged, setHasDragged] = useState(false);
 
-  const stateRef = useRef({
-    strapAngle: 4.5, // gentle initial sway
+  const physRef = useRef({
+    strapAngle: 3.6,
     strapVel: 0,
-    badgeAngle: -3.5,
+    badgeAngle: -2.4,
     badgeVel: 0,
     pullX: 0,
     pullY: 0,
     dragging: false,
+    pointerId: -1,
     startX: 0,
     startY: 0,
     rafId: 0,
@@ -36,65 +38,69 @@ export default function HangingIdBadge({
     const reduced =
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      stateRef.current.strapAngle = 0;
-      stateRef.current.badgeAngle = 0;
-      return;
-    }
-
-    const s = stateRef.current;
+    const s = physRef.current;
 
     const applyTransforms = () => {
       if (strapRef.current) {
-        strapRef.current.style.transform = `translate3d(${(s.pullX * 0.22).toFixed(1)}px, ${(s.pullY * 0.25).toFixed(1)}px, 0) rotate(${s.strapAngle.toFixed(2)}deg)`;
+        strapRef.current.style.transform = `translate3d(${(s.pullX * 0.16).toFixed(1)}px, ${(s.pullY * 0.22).toFixed(1)}px, 0) rotate(${s.strapAngle.toFixed(2)}deg)`;
       }
       if (badgeRef.current) {
         badgeRef.current.style.transform = `rotate(${s.badgeAngle.toFixed(2)}deg)`;
       }
     };
 
+    if (reduced) {
+      s.strapAngle = 0;
+      s.badgeAngle = 0;
+      applyTransforms();
+      return;
+    }
+
     const tick = () => {
-      if (!s.dragging) {
-        // Coupled damped spring pendulum
-        const kStrap = 0.065;
-        const dStrap = 0.91;
-        const kBadge = 0.095;
-        const dBadge = 0.89;
-
-        s.strapVel = (s.strapVel - s.strapAngle * kStrap) * dStrap;
-        s.strapAngle += s.strapVel;
-
-        // Badge reacts slightly behind strap swing for authentic swivel feel
-        const targetBadge = -s.strapAngle * 0.35;
-        s.badgeVel = (s.badgeVel + (targetBadge - s.badgeAngle) * kBadge - s.strapVel * 0.22) * dBadge;
-        s.badgeAngle += s.badgeVel;
-
-        s.pullX *= 0.82;
-        s.pullY *= 0.82;
-
-        const settled =
-          Math.abs(s.strapAngle) < 0.03 &&
-          Math.abs(s.strapVel) < 0.02 &&
-          Math.abs(s.badgeAngle) < 0.03 &&
-          Math.abs(s.badgeVel) < 0.02 &&
-          Math.abs(s.pullX) < 0.2 &&
-          Math.abs(s.pullY) < 0.2;
-
+      if (s.dragging) {
         applyTransforms();
-
-        if (settled) {
-          s.strapAngle = 0;
-          s.badgeAngle = 0;
-          s.pullX = 0;
-          s.pullY = 0;
-          applyTransforms();
-          s.running = false;
-          return;
-        }
-      } else {
-        applyTransforms();
+        s.rafId = requestAnimationFrame(tick);
+        return;
       }
 
+      // Single unified damped double-pendulum spring
+      const kStrap = 0.068;
+      const dStrap = 0.905;
+      const kBadge = 0.10;
+      const dBadge = 0.885;
+
+      s.strapVel = (s.strapVel - s.strapAngle * kStrap) * dStrap;
+      s.strapAngle += s.strapVel;
+
+      const targetBadge = -s.strapAngle * 0.36;
+      s.badgeVel =
+        (s.badgeVel + (targetBadge - s.badgeAngle) * kBadge - s.strapVel * 0.24) * dBadge;
+      s.badgeAngle += s.badgeVel;
+
+      s.pullX *= 0.8;
+      s.pullY *= 0.8;
+
+      const settled =
+        Math.abs(s.strapAngle) < 0.025 &&
+        Math.abs(s.strapVel) < 0.018 &&
+        Math.abs(s.badgeAngle) < 0.025 &&
+        Math.abs(s.badgeVel) < 0.018 &&
+        Math.abs(s.pullX) < 0.15 &&
+        Math.abs(s.pullY) < 0.15;
+
+      if (settled) {
+        s.strapAngle = 0;
+        s.strapVel = 0;
+        s.badgeAngle = 0;
+        s.badgeVel = 0;
+        s.pullX = 0;
+        s.pullY = 0;
+        applyTransforms();
+        s.running = false;
+        return;
+      }
+
+      applyTransforms();
       s.rafId = requestAnimationFrame(tick);
     };
 
@@ -103,145 +109,112 @@ export default function HangingIdBadge({
       s.running = true;
       s.rafId = requestAnimationFrame(tick);
     };
+    wakeRef.current = wake;
 
-    // Start gentle initial sway after first paint
-    const startTimer = window.setTimeout(wake, 260);
+    const startTimer = window.setTimeout(wake, 280);
 
     const onMove = (e: PointerEvent) => {
-      if (!s.dragging) return;
-      const dx = Math.max(-90, Math.min(90, e.clientX - s.startX));
-      const dy = Math.max(-20, Math.min(55, e.clientY - s.startY));
+      if (!s.dragging || e.pointerId !== s.pointerId) return;
+      const dx = Math.max(-105, Math.min(105, e.clientX - s.startX));
+      const dy = Math.max(-18, Math.min(54, e.clientY - s.startY));
       s.pullX = dx;
       s.pullY = dy;
-      const targetStrap = -dx * 0.28;
-      s.strapVel = (targetStrap - s.strapAngle) * 0.45;
-      s.strapAngle = targetStrap;
-      s.badgeAngle = dx * 0.14;
+      const nextStrap = -dx * 0.22;
+      s.strapVel = (nextStrap - s.strapAngle) * 0.45;
+      s.strapAngle = nextStrap;
+      s.badgeAngle = dx * 0.12;
       wake();
     };
 
-    const onUp = () => {
+    const endDrag = (e?: PointerEvent) => {
       if (!s.dragging) return;
+      if (e && s.pointerId !== -1 && e.pointerId !== s.pointerId) return;
       s.dragging = false;
+      s.pointerId = -1;
       setDragging(false);
+      // Give a tiny velocity kick if user simply clicked without dragging far
+      if (Math.abs(s.strapAngle) < 0.4 && Math.abs(s.strapVel) < 0.2) {
+        s.strapVel += 1.4;
+      }
       wake();
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+    window.addEventListener('blur', () => endDrag());
 
     return () => {
       window.clearTimeout(startTimer);
       cancelAnimationFrame(s.rafId);
       s.running = false;
+      s.dragging = false;
       window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
+      window.removeEventListener('pointerup', endDrag);
+      window.removeEventListener('pointercancel', endDrag);
     };
   }, []);
 
-  const handlePointerDown = (e: React.PointerEvent) => {
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
     e.preventDefault();
-    const s = stateRef.current;
+    const s = physRef.current;
     s.dragging = true;
+    s.pointerId = e.pointerId;
     s.startX = e.clientX - s.pullX;
     s.startY = e.clientY - s.pullY;
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore if capture unavailable
+    }
     setDragging(true);
     setHasDragged(true);
-    if (!s.running) {
-      s.running = true;
-      const loop = () => {
-        if (strapRef.current) {
-          strapRef.current.style.transform = `translate3d(${(s.pullX * 0.22).toFixed(1)}px, ${(s.pullY * 0.25).toFixed(1)}px, 0) rotate(${s.strapAngle.toFixed(2)}deg)`;
-        }
-        if (badgeRef.current) {
-          badgeRef.current.style.transform = `rotate(${s.badgeAngle.toFixed(2)}deg)`;
-        }
-        if (s.dragging) {
-          s.rafId = requestAnimationFrame(loop);
-        } else {
-          s.running = false;
-        }
-      };
-      s.rafId = requestAnimationFrame(loop);
-    }
+    wakeRef.current();
   };
 
   const handleMouseEnter = () => {
-    const s = stateRef.current;
+    const s = physRef.current;
     if (s.dragging) return;
-    // Gentle breeze impulse on hover
-    s.strapVel += 1.15;
-    if (!s.running && strapRef.current) {
-      s.running = true;
-      const nudge = () => {
-        if (s.dragging) return;
-        s.strapVel = (s.strapVel - s.strapAngle * 0.065) * 0.91;
-        s.strapAngle += s.strapVel;
-        const targetBadge = -s.strapAngle * 0.35;
-        s.badgeVel = (s.badgeVel + (targetBadge - s.badgeAngle) * 0.095 - s.strapVel * 0.22) * 0.89;
-        s.badgeAngle += s.badgeVel;
-        if (strapRef.current) {
-          strapRef.current.style.transform = `rotate(${s.strapAngle.toFixed(2)}deg)`;
-        }
-        if (badgeRef.current) {
-          badgeRef.current.style.transform = `rotate(${s.badgeAngle.toFixed(2)}deg)`;
-        }
-        if (Math.abs(s.strapAngle) < 0.03 && Math.abs(s.strapVel) < 0.02) {
-          s.running = false;
-          return;
-        }
-        s.rafId = requestAnimationFrame(nudge);
-      };
-      s.rafId = requestAnimationFrame(nudge);
-    }
+    s.strapVel += 0.95;
+    wakeRef.current();
   };
 
   return (
     <div
-      className="hidden xl:block absolute top-0 right-6 2xl:right-12 z-20 select-none pointer-events-none"
+      className="hidden xl:block absolute -top-24 right-6 2xl:right-12 z-20 select-none pointer-events-none"
       aria-label="Interactive hanging identity badge"
     >
-      {/* Strap Assembly Pivoting From Top Edge */}
+      {/* Entire Lanyard Assembly Pivoting From Above Top Edge */}
       <div
         ref={strapRef}
-        className="flex flex-col items-center origin-top will-change-transform"
+        className="flex flex-col items-center origin-[50%_0%] will-change-transform"
       >
-        {/* Woven Deep Emerald Lanyard Ribbon */}
-        <div className="relative w-7 h-16 bg-gradient-to-b from-[#043629] via-[#065F46] to-[#054A37] shadow-sm flex items-center justify-center overflow-hidden">
-          <div
-            className="absolute inset-0 opacity-20"
-            style={{
-              backgroundImage:
-                'repeating-linear-gradient(45deg, transparent, transparent 3px, rgba(255,255,255,0.4) 3px, rgba(255,255,255,0.4) 4px)',
-            }}
-          />
-          <span className="font-mono text-[7px] font-semibold tracking-[0.22em] text-[#E5C98B]/90 uppercase [writing-mode:vertical-rl] rotate-180">
-            BRAMKOES
-          </span>
-        </div>
+        {/* Photorealistic V-Shaped Emerald Grosgrain Lanyard Strap + Metal Lobster Clasp */}
+        <img
+          src="/images/lanyard-strap.webp"
+          alt=""
+          width={98}
+          height={268}
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          className="w-[98px] h-auto relative z-20 pointer-events-none drop-shadow-[0_12px_18px_rgba(20,20,19,0.18)]"
+        />
 
-        {/* Brushed Metal Swivel Clasp */}
-        <div className="relative -mt-0.5 flex flex-col items-center">
-          <div className="w-8 h-2.5 rounded-sm bg-gradient-to-r from-[#8E8A80] via-[#D8D3C8] to-[#8E8A80] border border-[#524F48]/40 shadow-sm" />
-          <div className="w-3.5 h-3.5 -mt-0.5 rounded-full border-2 border-[#78746A] bg-[#FAF8F4]" />
-        </div>
-
-        {/* Swiveling Draggable ID Card */}
+        {/* Swiveling Draggable ID Badge Clipped Directly Onto the Lobster Hook */}
         <div
           ref={badgeRef}
           onPointerDown={handlePointerDown}
           onMouseEnter={handleMouseEnter}
-          style={{ cursor: dragging ? 'grabbing' : 'grab' }}
-          className="pointer-events-auto -mt-1.5 origin-[50%_4%] will-change-transform group"
+          style={{ cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }}
+          className="pointer-events-auto relative z-10 -mt-[26px] origin-[50%_7%] will-change-transform group"
         >
-          <div className="relative w-[156px] rounded-[18px] border border-[#DDD5C5] bg-white/95 backdrop-blur-md p-3 shadow-[0_20px_38px_-16px_rgba(20,20,19,0.24),0_2px_6px_rgba(20,20,19,0.06)] transition-shadow group-hover:shadow-[0_26px_48px_-16px_rgba(6,95,70,0.28)]">
-            {/* Punch Slot Hole */}
-            <div className="mx-auto mb-2.5 h-1.5 w-8 rounded-full bg-[#EFEAE0] border border-[#D8D0C1]" />
+          <div className="relative w-[166px] rounded-[18px] border border-[#DBD3C3] bg-white/95 backdrop-blur-md px-3.5 pt-4 pb-3 shadow-[0_22px_40px_-16px_rgba(20,20,19,0.24),0_2px_6px_rgba(20,20,19,0.06)] transition-shadow group-hover:shadow-[0_28px_50px_-16px_rgba(6,95,70,0.3)]">
+            {/* Realistic Die-Cut Punch Slot Where the Metal Hook Clips */}
+            <div className="mx-auto mb-2.5 h-2 w-9 rounded-full bg-[#EAE4D8] border border-[#CFC6B4] shadow-inner" />
 
-            {/* Top Micro Header */}
+            {/* Top Status Micro-Header */}
             <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.12em] text-[#7D786E] mb-2">
               <span className="inline-flex items-center gap-1 text-[#065F46] font-semibold">
                 <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
@@ -251,12 +224,12 @@ export default function HangingIdBadge({
             </div>
 
             {/* Portrait Window */}
-            <div className="relative mx-auto w-[92px] h-[92px] rounded-2xl border border-[#E6DFD2] bg-[#F5F1E8] overflow-hidden mb-2.5">
+            <div className="relative mx-auto w-[96px] h-[96px] rounded-2xl border border-[#E6DFD2] bg-[#F5F1E8] overflow-hidden mb-2.5">
               <img
                 src={avatarUrl}
                 alt="Bramastyo Kusumo ID Portrait"
-                width={92}
-                height={92}
+                width={96}
+                height={96}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -266,10 +239,10 @@ export default function HangingIdBadge({
 
             {/* Identity Details */}
             <div className="text-center space-y-0.5">
-              <p className="font-brand text-[15px] font-semibold text-[#161614] leading-tight">
+              <p className="font-brand text-[16px] font-semibold text-[#161614] leading-tight">
                 Bramastyo<span className="text-[#065F46]">.</span>
               </p>
-              <p className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-[#5B5850]">
+              <p className="font-mono text-[8.5px] uppercase tracking-[0.07em] text-[#5B5850]">
                 Full-Stack · Flutter · AI
               </p>
             </div>
@@ -281,9 +254,8 @@ export default function HangingIdBadge({
             </div>
           </div>
 
-          {/* Subtle Drag Cue */}
           {!hasDragged && (
-            <p className="mt-1.5 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-[#8A857A] opacity-75 group-hover:opacity-100 transition-opacity">
+            <p className="mt-1.5 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-[#8A857A] opacity-80 group-hover:opacity-100 transition-opacity">
               drag badge
             </p>
           )}
