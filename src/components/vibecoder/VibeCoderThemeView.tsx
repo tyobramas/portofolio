@@ -78,8 +78,12 @@ export default function VibeCoderThemeView({
       <VibeCoderTopBar onAdminClick={onAdminClick} onNavigate={onNavigate} />
 
       <main className="relative">
-        {/* 2. Hero with Preserved 3D Mechanical Keyboard + Clouds + Parallax */}
-        <VibeCoderHero config={config} />
+        {/* 2. Hero with Realistic 3D Mechanical Keyboard + Polaroid Stack + Hanging Badge */}
+        <VibeCoderHero
+          config={config}
+          projects={projects}
+          onSelectProject={setSelectedProject}
+        />
 
         {/* 3. Quiet Open Typographic Metrics Strip */}
         <section className="py-2 sm:py-4">

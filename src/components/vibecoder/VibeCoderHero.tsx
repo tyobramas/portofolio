@@ -2,18 +2,28 @@ import { Download, ArrowDown } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import KineticSignalCanvas from './KineticSignalCanvas';
 import HangingIdBadge from './HangingIdBadge';
+import HeroPolaroidStack from './HeroPolaroidStack';
 import { downloadCvPdf } from '../../utils/downloadCv';
-import type { SystemConfig } from '../../types';
+import type { Project, SystemConfig } from '../../types';
 
 interface VibeCoderHeroProps {
   config: SystemConfig;
+  projects: Project[];
+  onSelectProject: (project: Project) => void;
 }
 
-export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
+export default function VibeCoderHero({
+  config,
+  projects,
+  onSelectProject,
+}: VibeCoderHeroProps) {
   return (
     <section id="home" className="relative pt-6 pb-8 sm:pt-10 sm:pb-12 overflow-hidden">
       {/* ── Kinetic Signal Oscilloscope & Acoustic Keystroke Lattice ── */}
       <KineticSignalCanvas />
+
+      {/* ── Left Flank Physical Polaroid Stack of Shipped Work (Desktop XL+) ── */}
+      <HeroPolaroidStack projects={projects} onSelectProject={onSelectProject} />
 
       {/* ── Right Flank Interactive Draggable Hanging ID Lanyard Badge (Desktop XL+) ── */}
       <HangingIdBadge avatarUrl={config.ownerAvatar || '/images/profile-hud.webp'} />
