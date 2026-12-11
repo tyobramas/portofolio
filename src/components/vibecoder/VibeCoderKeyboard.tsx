@@ -57,13 +57,19 @@ if (typeof window !== 'undefined' && canUse3D()) {
 
 type KeyboardRenderMode = 'pending' | '3d' | 'css';
 
-export default function VibeCoderKeyboard() {
+interface VibeCoderKeyboardProps {
+  onHoverKey?: (key: KeyItem | null) => void;
+}
+
+export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps) {
   const reducedMotion = usePrefersReducedMotion();
   const soundOn = true;
   const motionOn = true;
   const shortcutsOn = true;
   const [renderMode, setRenderMode] = useState<KeyboardRenderMode>(() => (canUse3D() ? 'pending' : 'css'));
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
+  const onHoverKeyRef = useRef(onHoverKey);
+  useEffect(() => { onHoverKeyRef.current = onHoverKey; }, [onHoverKey]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -140,6 +146,7 @@ export default function VibeCoderKeyboard() {
           reducedMotion: reducedRef.current,
           onPressStart: playSound,
           onActivate: navigate,
+          onHoverChange: (id) => onHoverKeyRef.current?.(id ? KEY_BY_ID[id] ?? null : null),
           onContextLost: () => {
             sceneRef.current?.dispose();
             sceneRef.current = null;
@@ -232,8 +239,16 @@ export default function VibeCoderKeyboard() {
     } as React.CSSProperties,
     'aria-keyshortcuts': shortcutsOn ? (key.isEnter ? 'Enter' : key.char) : undefined,
     onClick: (e: React.MouseEvent<HTMLAnchorElement>) => onLinkClick(e, key.id),
-    onFocus: () => sceneRef.current?.setFocused(key.id),
-    onBlur: () => sceneRef.current?.setFocused(null),
+    onMouseEnter: () => onHoverKeyRef.current?.(key),
+    onMouseLeave: () => onHoverKeyRef.current?.(null),
+    onFocus: () => {
+      sceneRef.current?.setFocused(key.id);
+      onHoverKeyRef.current?.(key);
+    },
+    onBlur: () => {
+      sceneRef.current?.setFocused(null);
+      onHoverKeyRef.current?.(null);
+    },
   });
 
   const renderKey = (key: KeyItem) => (

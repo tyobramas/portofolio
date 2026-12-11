@@ -64,12 +64,12 @@
 
 /* ── Main Mechanical Keyboard Layout (Tightly Packed, Micro-Gap) ── */
 .vibe-keyboard-layout {
-  --gap: clamp(2px, 0.5vw, 5px); /* Real mechanical switch micro-gap */
-  --depth: clamp(8px, 1.4vw, 14px); /* 3D front skirt height */
-  --stroke: clamp(2px, 0.3vw, 2.6px); /* Clean black neobrutalist outline */
-  --radius: clamp(11px, 2vw, 19px); /* Real squircle keycap profile */
-  --key-w: clamp(40px, 8.2vw, 84px);
-  --key-h: clamp(44px, 8.5vw, 86px);
+  --gap: clamp(3px, 0.55vw, 6px); /* Real mechanical switch micro-gap */
+  --depth: clamp(9px, 1.5vw, 15px); /* 3D front skirt height */
+  --stroke: clamp(2px, 0.3vw, 2.6px);
+  --radius: clamp(12px, 2.1vw, 20px); /* Real squircle keycap profile */
+  --key-w: clamp(44px, 8.8vw, 100px);
+  --key-h: clamp(46px, 9.0vw, 102px);
 
   display: flex;
   align-items: stretch;
@@ -194,22 +194,18 @@
   color: var(--key-text, #1C221F);
 }
 
-/* Navigation Sublabel */
-.vibe-sublabel {
-  position: relative;
-  z-index: 1;
-  max-width: 92%;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  font-size: clamp(6.5px, 1.05vw, 9.5px);
-  font-weight: 700;
-  line-height: 1.1;
-  letter-spacing: 0.06em;
-  text-align: center;
-  text-transform: uppercase;
-  color: var(--key-text, #1C221F);
-  opacity: 0.78;
+/* Navigation Sublabel (visually hidden on keycap; kept accessible for SEO & screen readers) */
+.vibe-sublabel,
+.vibe-enter-sublabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
   white-space: nowrap;
-  overflow: visible;
+  border: 0;
 }
 
 /* Homing bump notches on index fingers (A1, T) */
@@ -225,30 +221,20 @@
 
 /* ── Signature Tall Enter Key (Spans Both Rows on the Right) ── */
 .vibe-enter-unit {
-  width: clamp(54px, 9.4vw, 92px);
+  width: clamp(58px, 10.2vw, 110px);
   height: calc(var(--key-h) * 2 + var(--gap));
   position: relative;
   flex-shrink: 0;
 }
 
 .vibe-btn--enter .vibe-face {
-  justify-content: space-between;
-  padding: 16% 0 14%;
+  justify-content: center;
+  padding: 0;
 }
 
 .vibe-enter-arrow {
-  width: clamp(26px, 4.6vw, 44px);
-  height: clamp(26px, 4.6vw, 44px);
-}
-
-.vibe-enter-sublabel {
-  writing-mode: vertical-rl;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  letter-spacing: 0.16em;
-  font-weight: 700;
-  font-size: clamp(8.5px, 1.3vw, 12.5px);
-  color: var(--key-text, #FFF9F2);
-  text-transform: uppercase;
+  width: clamp(28px, 5vw, 48px);
+  height: clamp(28px, 5vw, 48px);
 }
 
 /* ── Key Press State (Physical Bottom-Out) ── */

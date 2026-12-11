@@ -9,6 +9,7 @@ export interface KeyboardSceneOptions {
   reducedMotion: boolean;
   onPressStart: (id: string) => void;
   onActivate: (id: string) => void;
+  onHoverChange?: (id: string | null) => void;
   onContextLost: () => void;
 }
 
@@ -258,16 +259,16 @@ function makeLegendTexture(
   ctx.textBaseline = 'middle';
 
   if (item.isEnter) {
-    const s = (PX * 0.4) / 24;
+    const s = (PX * 0.44) / 24;
     ctx.save();
-    ctx.translate(W / 2 - 12 * s, PX * 0.16);
+    ctx.translate(W / 2 - 12 * s, H / 2 - 12 * s);
     ctx.scale(s, s);
     ctx.strokeStyle = item.textColor;
-    ctx.lineWidth = 2.9;
+    ctx.lineWidth = 2.8;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(20, 7);
+    ctx.moveTo(20, 6);
     ctx.lineTo(20, 12);
     ctx.quadraticCurveTo(20, 15, 17, 15);
     ctx.lineTo(5, 15);
@@ -276,40 +277,17 @@ function makeLegendTexture(
     ctx.lineTo(9, 19);
     ctx.stroke();
     ctx.restore();
-
-    ctx.save();
-    ctx.translate(W / 2, H * 0.64);
-    ctx.rotate(Math.PI / 2);
-    setSpacing(ctx, '0.18em');
-    ctx.font = `700 ${PX * 0.105}px ${fontFamily}`;
-    ctx.globalAlpha = 0.92;
-    ctx.fillText(item.label.toUpperCase(), 0, 0);
-    ctx.restore();
   } else {
     setSpacing(ctx, '-0.02em');
-    ctx.font = `800 ${PX * 0.36}px ${fontFamily}`;
-    ctx.fillText(item.char, W / 2, H * 0.41);
+    ctx.font = `800 ${PX * 0.44}px ${fontFamily}`;
+    ctx.fillText(item.char, W / 2, H * 0.5);
 
-    const label = item.label.toUpperCase();
-    let size = PX * 0.082;
-    setSpacing(ctx, '0.07em');
-    ctx.font = `700 ${size}px ${fontFamily}`;
-    const maxW = W * 0.86;
-    const measured = ctx.measureText(label).width;
-    if (measured > maxW) {
-      size *= maxW / measured;
-      ctx.font = `700 ${size}px ${fontFamily}`;
-    }
-    ctx.globalAlpha = 0.72;
-    ctx.fillText(label, W / 2, H * 0.78);
-    ctx.globalAlpha = 1;
-
-    // Physical homing bar bump on A1 & T
+    // Subtle physical homing bar bump on A1 & T (like real mechanical keycaps)
     if (item.hasBump) {
       ctx.fillStyle = item.textColor;
       ctx.globalAlpha = 0.28;
       ctx.beginPath();
-      ctx.roundRect(W * 0.36, H * 0.89, W * 0.28, PX * 0.024, PX * 0.012);
+      ctx.roundRect(W * 0.35, H * 0.84, W * 0.3, PX * 0.026, PX * 0.013);
       ctx.fill();
       ctx.globalAlpha = 1;
     }
@@ -615,7 +593,7 @@ export async function createKeyboardScene(
       minY = Math.min(minY, corner.y);
       maxY = Math.max(maxY, corner.y);
     }
-    const pad = 1.04;
+    const pad = 1.02;
     let halfW = ((maxX - minX) / 2) * pad;
     let halfH = ((maxY - minY) / 2) * pad;
     const aspect = width / height;
@@ -730,6 +708,7 @@ export async function createKeyboardScene(
       if (k) k.hover = true;
     }
     canvas.style.cursor = id ? 'pointer' : '';
+    opts.onHoverChange?.(id);
   };
   const release = () => {
     if (!heldId) return;

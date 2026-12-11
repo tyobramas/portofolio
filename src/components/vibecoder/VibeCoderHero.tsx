@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Download, ArrowDown } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import KineticSignalCanvas from './KineticSignalCanvas';
@@ -5,6 +6,7 @@ import HangingIdBadge from './HangingIdBadge';
 import HeroPolaroidStack from './HeroPolaroidStack';
 import { downloadCvPdf } from '../../utils/downloadCv';
 import type { Project, SystemConfig } from '../../types';
+import type { KeyItem } from './keyboard/keyData';
 
 interface VibeCoderHeroProps {
   config: SystemConfig;
@@ -17,6 +19,8 @@ export default function VibeCoderHero({
   projects,
   onSelectProject,
 }: VibeCoderHeroProps) {
+  const [hoveredKey, setHoveredKey] = useState<KeyItem | null>(null);
+
   return (
     <section id="home" className="relative pt-6 pb-8 sm:pt-10 sm:pb-12 overflow-hidden">
       {/* ── Kinetic Signal Oscilloscope & Acoustic Keystroke Lattice ── */}
@@ -48,13 +52,24 @@ export default function VibeCoderHero({
           </p>
         </div>
 
-        {/* ── The Star Feature: Interactive 3D Mechanical Keyboard (Preserved 100%) ── */}
+        {/* ── The Star Feature: Realistic 3D Mechanical Keyboard ── */}
         <div className="mt-4 sm:mt-6 mb-1">
-          <VibeCoderKeyboard />
+          <VibeCoderKeyboard onHoverKey={setHoveredKey} />
         </div>
 
-        <p className="text-center text-[11px] text-[#8A857A] mb-5 sm:mb-6">
-          Click any key — or type on your keyboard — to jump to a section
+        <p className="text-center text-[11.5px] h-5 flex items-center justify-center mb-5 sm:mb-6 transition-colors">
+          {hoveredKey ? (
+            <span className="inline-flex items-center gap-2 font-mono font-semibold text-[#065F46]">
+              <span className="rounded border border-[#065F46]/30 bg-[#065F46]/10 px-1.5 py-0.5 text-[10px]">
+                {hoveredKey.isEnter ? '↵ ENTER' : hoveredKey.char}
+              </span>
+              <span>→ {hoveredKey.label}</span>
+            </span>
+          ) : (
+            <span className="text-[#8A857A]">
+              Click any key — or type on your keyboard — to jump to a section
+            </span>
+          )}
         </p>
 
         {/* Clean Human CTAs with Magnetic Pointer Physics */}
