@@ -225,7 +225,11 @@ export default function VibeCoderKeyboard() {
   const linkProps = (key: KeyItem) => ({
     href: key.targetId,
     className: `vibe-btn ${key.isEnter ? 'vibe-btn--enter' : ''} ${pressedKeyId === key.id ? 'is-pressed' : ''}`,
-    style: { '--key-top': key.topColor, '--key-front': key.frontColor } as React.CSSProperties,
+    style: {
+      '--key-top': key.topColor,
+      '--key-front': key.frontColor,
+      '--key-text': key.textColor,
+    } as React.CSSProperties,
     'aria-keyshortcuts': shortcutsOn ? (key.isEnter ? 'Enter' : key.char) : undefined,
     onClick: (e: React.MouseEvent<HTMLAnchorElement>) => onLinkClick(e, key.id),
     onFocus: () => sceneRef.current?.setFocused(key.id),
@@ -269,7 +273,7 @@ export default function VibeCoderKeyboard() {
                       viewBox="0 0 24 24"
                       className="vibe-enter-arrow"
                       fill="none"
-                      stroke="#18181B"
+                      stroke="#FFF9F2"
                       strokeWidth="3.2"
                       strokeLinecap="round"
                       strokeLinejoin="round"

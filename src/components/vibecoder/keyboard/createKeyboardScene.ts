@@ -19,50 +19,49 @@ export interface KeyboardSceneHandle {
   dispose: () => void;
 }
 
-/* ── Semua angka yang bisa Anda "tune" ada di sini ── */
+/* ── Realistic Custom Mechanical Macropad Geometry & Spring Tuning ── */
 const CFG = {
-  unit: 1,
-  gap: 0.07,
-  row1Offset: 0.32,
+  unit: 1.0,
+  gap: 0.085,
+  row1Offset: 0.3,
   enterWidth: 1.12,
 
-  baseHeight: 0.44,
-  baseRadius: 0.2,
-  baseBevel: 0.045,
+  // Sculpted Cherry/XDA hybrid PBT keycap dimensions
+  capHeight: 0.52,
+  capBottomRadius: 0.14,
+  capTopRadius: 0.12,
+  capTopScaleX: 0.78, // Authentic inward wall taper toward finger dish!
+  capTopScaleZ: 0.76,
+  capTopShiftZ: -0.045, // Slightly steeper front wall like real Cherry-profile keycaps
 
-  topHeight: 0.15,
-  topRadius: 0.17,
-  topBevel: 0.04,
-  topInsetSide: 0.075,
-  topInsetBack: 0.055,
-  topInsetFront: 0.2, // dinding depan lebih tebal → kesan keycap asli
-  topSink: 0.03,
+  // CNC-milled E-White aluminum macropad chassis
+  casePadX: 0.24,
+  casePadZ: 0.24,
+  caseHeight: 0.34,
+  caseRadius: 0.24,
 
-  outline: 0.032,
-  shadowOffsetZ: 0.13,
+  travel: 0.165,
+  hoverLift: 0.032,
+  springK: 860,
+  springDamping: 34,
 
-  travel: 0.17,
-  hoverLift: 0.045,
-  springK: 900,
-  springDamping: 30, // < 60 = sedikit memantul
+  tiltX: 0.065,
+  tiltY: 0.105,
 
-  tiltX: 0.07,
-  tiltY: 0.12,
-
-  ink: '#18181B',
-  focus: '#7C3AED',
-
-  legendPx: 200,
-  // three r155+ memakai satuan fisik → kalikan PI
-  ambient: 0.5 * Math.PI,
-  directional: 0.62 * Math.PI,
+  focus: '#065F46',
+  legendPx: 240,
 };
 
-interface KeySpec { item: KeyItem; x: number; z: number; w: number; d: number }
+interface KeySpec {
+  item: KeyItem;
+  x: number;
+  z: number;
+  w: number;
+  d: number;
+}
 
 interface KeyRuntime {
   cap: THREE.Group;
-  outlineMat: THREE.MeshBasicMaterial;
   focusRing: THREE.Mesh;
   y: number;
   v: number;
@@ -72,7 +71,7 @@ interface KeyRuntime {
   focus: boolean;
 }
 
-/* ───────────── Geometri ───────────── */
+/* ───────────── Procedural Sculpted Tapered Keycap Geometry ───────────── */
 
 function roundedRectShape(w: number, d: number, radius: number): THREE.Shape {
   const r = Math.min(radius, w / 2, d / 2);
@@ -91,18 +90,75 @@ function roundedRectShape(w: number, d: number, radius: number): THREE.Shape {
   return s;
 }
 
-/** Balok bersudut bulat + bevel, alas di y=0, tinggi h */
-function slabGeometry(w: number, d: number, h: number, r: number, bevel: number) {
-  const b = Math.min(bevel, h / 2 - 0.001);
+/**
+ * Generates an authentic sculpted mechanical PBT keycap mesh:
+ * - Wider chamfered skirt base at y=0
+ * - Smooth curved inward-tapering sidewalls up to y=capHeight
+ * - Subtle concave spherical finger dish depressed across the top surface!
+ */
+function sculptedKeycapGeometry(w: number, d: number, h: number): THREE.BufferGeometry {
+  const shape = roundedRectShape(w, d, CFG.capBottomRadius);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: h - 0.07,
+    steps: 8,
+    bevelEnabled: true,
+    bevelThickness: 0.035,
+    bevelSize: 0.032,
+    bevelSegments: 4,
+    curveSegments: 10,
+  });
+  // Rotate so extrusion goes upward along +Y (y: 0 -> h)
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, 0.035, 0);
+
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  const topW = w * CFG.capTopScaleX;
+  const topD = d * CFG.capTopScaleZ;
+  const dishDepth = 0.032;
+
+  for (let i = 0; i < pos.count; i++) {
+    let x = pos.getX(i);
+    let y = pos.getY(i);
+    let z = pos.getZ(i);
+
+    const t = Math.max(0, Math.min(1, y / h));
+    // Smooth eased taper from base skirt (1.0) to top keycap face (capTopScale)
+    const easeT = t * t * (3 - 2 * t);
+    const scaleX = 1 - easeT * (1 - CFG.capTopScaleX);
+    const scaleZ = 1 - easeT * (1 - CFG.capTopScaleZ);
+
+    x *= scaleX;
+    z = z * scaleZ + easeT * CFG.capTopShiftZ;
+
+    // Subtle concave cylindrical/spherical finger scoop on top face (y near h)
+    if (t > 0.86) {
+      const nx = x / (topW * 0.52);
+      const nz = (z - CFG.capTopShiftZ) / (topD * 0.52);
+      const r2 = Math.min(1, nx * nx + nz * nz);
+      const topBlend = (t - 0.86) / 0.14;
+      y -= (1 - r2) * dishDepth * topBlend;
+    }
+
+    pos.setXYZ(i, x, y, z);
+  }
+
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Smooth CNC-milled rounded slab (for E-White aluminum keyboard case) */
+function cncSlabGeometry(w: number, d: number, h: number, r: number, bevel: number) {
+  const b = Math.min(bevel, h / 2 - 0.002);
   const geo = new THREE.ExtrudeGeometry(
-    roundedRectShape(w - 2 * b, d - 2 * b, Math.max(r - b, 0.01)),
+    roundedRectShape(w - 2 * b, d - 2 * b, Math.max(r - b, 0.02)),
     {
-      depth: Math.max(h - 2 * b, 0.001),
+      depth: Math.max(h - 2 * b, 0.002),
       bevelEnabled: true,
       bevelThickness: b,
       bevelSize: b,
-      bevelSegments: 2,
-      curveSegments: 7,
+      bevelSegments: 4,
+      curveSegments: 12,
     },
   );
   geo.rotateX(-Math.PI / 2);
@@ -110,24 +166,64 @@ function slabGeometry(w: number, d: number, h: number, r: number, bevel: number)
   return geo;
 }
 
-function flatGeometry(w: number, d: number, r: number) {
-  const geo = new THREE.ShapeGeometry(roundedRectShape(w, d, r), 7);
+function flatRoundedGeometry(w: number, d: number, r: number) {
+  const geo = new THREE.ShapeGeometry(roundedRectShape(w, d, r), 10);
   geo.rotateX(-Math.PI / 2);
   return geo;
 }
 
-/* ───────────── Tekstur legend (huruf + label) ───────────── */
+/* ───────────── Procedural Matte PBT Micro-Grain Bump Map ───────────── */
 
-function roundRectPath(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-  const rr = Math.min(r, w / 2, h / 2);
-  ctx.beginPath();
-  ctx.moveTo(x + rr, y);
-  ctx.arcTo(x + w, y, x + w, y + h, rr);
-  ctx.arcTo(x + w, y + h, x, y + h, rr);
-  ctx.arcTo(x, y + h, x, y, rr);
-  ctx.arcTo(x, y, x + w, y, rr);
-  ctx.closePath();
+function createPbtGrainBumpTexture(): THREE.CanvasTexture {
+  const size = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d')!;
+  const img = ctx.createImageData(size, size);
+  // Deterministic fine PBT plastic sandblasted matte micro-grain
+  let seed = 1337;
+  const rand = () => {
+    seed = (seed * 16807) % 2147483647;
+    return (seed - 1) / 2147483646;
+  };
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor(114 + rand() * 34);
+    img.data[i] = v;
+    img.data[i + 1] = v;
+    img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  return tex;
 }
+
+/** Soft studio floor ambient occlusion shadow canvas under the aluminum case */
+function createSoftCaseShadowTexture(): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d')!;
+  ctx.clearRect(0, 0, 512, 256);
+
+  // Layered soft contact shadow (no harsh black outlines!)
+  for (let i = 0; i < 4; i++) {
+    const pad = 22 + i * 14;
+    ctx.fillStyle = `rgba(20, 22, 19, ${0.065 + i * 0.025})`;
+    ctx.beginPath();
+    ctx.roundRect(pad, pad * 0.85, 512 - pad * 2, 256 - pad * 1.7, 36);
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  return tex;
+}
+
+/* ───────────── Crisp Double-Shot PBT Legend Texture ───────────── */
 
 function setSpacing(ctx: CanvasRenderingContext2D, value: string) {
   if ('letterSpacing' in ctx) {
@@ -135,13 +231,12 @@ function setSpacing(ctx: CanvasRenderingContext2D, value: string) {
   }
 }
 
-function shade(hex: string, to: string, t: number) {
-  return `#${new THREE.Color(hex).lerp(new THREE.Color(to), t).getHexString()}`;
-}
-
 function makeLegendTexture(
-  item: KeyItem, faceW: number, faceD: number, faceR: number,
-  fontFamily: string, anisotropy: number,
+  item: KeyItem,
+  faceW: number,
+  faceD: number,
+  fontFamily: string,
+  anisotropy: number,
 ) {
   const PX = CFG.legendPx;
   const W = Math.round(faceW * PX);
@@ -152,40 +247,35 @@ function makeLegendTexture(
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('2D canvas not supported');
 
-  ctx.save();
-  roundRectPath(ctx, 0, 0, W, H, faceR * PX);
-  ctx.clip();
+  ctx.clearRect(0, 0, W, H);
 
-  // Permukaan cekung (dish)
-  const g = ctx.createRadialGradient(W * 0.5, H * 0.42, 0, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-  g.addColorStop(0, shade(item.topColor, '#ffffff', 0.28));
-  g.addColorStop(0.6, item.topColor);
-  g.addColorStop(1, shade(item.topColor, '#000000', 0.1));
-  ctx.fillStyle = g;
+  // Subtle physical concave dish specular shading (transparent overlay so PBR matte PBT shines through)
+  const dish = ctx.createRadialGradient(
+    W * 0.48,
+    H * 0.36,
+    W * 0.05,
+    W * 0.5,
+    H * 0.5,
+    Math.max(W, H) * 0.65,
+  );
+  dish.addColorStop(0, 'rgba(0, 0, 0, 0.04)');
+  dish.addColorStop(0.68, 'rgba(255, 255, 255, 0)');
+  dish.addColorStop(1, 'rgba(255, 255, 255, 0.09)');
+  ctx.fillStyle = dish;
   ctx.fillRect(0, 0, W, H);
 
-  // Bayangan tepi dalam
-  ctx.strokeStyle = 'rgba(0,0,0,0.10)';
-  ctx.lineWidth = PX * 0.04;
-  roundRectPath(ctx, 0, 0, W, H, faceR * PX);
-  ctx.stroke();
-
-  // Kilap tipis di tepi atas
-  ctx.fillStyle = 'rgba(255,255,255,0.6)';
-  roundRectPath(ctx, W * 0.18, PX * 0.04, W * 0.64, PX * 0.025, PX * 0.0125);
-  ctx.fill();
-
-  ctx.fillStyle = CFG.ink;
+  // Crisp double-shot legend ink
+  ctx.fillStyle = item.textColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   if (item.isEnter) {
-    const s = (PX * 0.46) / 24;
+    const s = (PX * 0.4) / 24;
     ctx.save();
-    ctx.translate(W / 2 - 12 * s, PX * 0.12);
+    ctx.translate(W / 2 - 12 * s, PX * 0.16);
     ctx.scale(s, s);
-    ctx.strokeStyle = CFG.ink;
-    ctx.lineWidth = 3.2;
+    ctx.strokeStyle = item.textColor;
+    ctx.lineWidth = 2.9;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
@@ -203,27 +293,39 @@ function makeLegendTexture(
     ctx.translate(W / 2, H * 0.64);
     ctx.rotate(Math.PI / 2);
     setSpacing(ctx, '0.18em');
-    ctx.font = `900 ${PX * 0.115}px ${fontFamily}`;
+    ctx.font = `700 ${PX * 0.105}px ${fontFamily}`;
+    ctx.globalAlpha = 0.92;
     ctx.fillText(item.label.toUpperCase(), 0, 0);
     ctx.restore();
   } else {
     setSpacing(ctx, '-0.02em');
-    ctx.font = `900 ${PX * 0.4}px ${fontFamily}`;
-    ctx.fillText(item.char, W / 2, H * 0.42);
+    ctx.font = `800 ${PX * 0.36}px ${fontFamily}`;
+    ctx.fillText(item.char, W / 2, H * 0.41);
 
     const label = item.label.toUpperCase();
-    let size = PX * 0.09;
-    setSpacing(ctx, '0.04em');
-    ctx.font = `900 ${size}px ${fontFamily}`;
-    const maxW = W * 0.88;
+    let size = PX * 0.082;
+    setSpacing(ctx, '0.07em');
+    ctx.font = `700 ${size}px ${fontFamily}`;
+    const maxW = W * 0.86;
     const measured = ctx.measureText(label).width;
     if (measured > maxW) {
       size *= maxW / measured;
-      ctx.font = `900 ${size}px ${fontFamily}`;
+      ctx.font = `700 ${size}px ${fontFamily}`;
     }
-    ctx.fillText(label, W / 2, H * 0.82);
+    ctx.globalAlpha = 0.72;
+    ctx.fillText(label, W / 2, H * 0.78);
+    ctx.globalAlpha = 1;
+
+    // Physical homing bar bump on A1 & T
+    if (item.hasBump) {
+      ctx.fillStyle = item.textColor;
+      ctx.globalAlpha = 0.28;
+      ctx.beginPath();
+      ctx.roundRect(W * 0.36, H * 0.89, W * 0.28, PX * 0.024, PX * 0.012);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
-  ctx.restore();
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -231,13 +333,14 @@ function makeLegendTexture(
   return tex;
 }
 
-/* ───────────── Scene ───────────── */
+/* ───────────── Realistic PBR Mechanical Keyboard Scene ───────────── */
 
-export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<KeyboardSceneHandle> {
+export async function createKeyboardScene(
+  opts: KeyboardSceneOptions,
+): Promise<KeyboardSceneHandle> {
   const { canvas, container, rows, enterKey } = opts;
   let reducedMotion = opts.reducedMotion;
 
-  // Tunggu font utama keycap maksimal 150ms saja agar tidak diblokir seluruh Google Fonts
   const primaryFontSpec = '800 40px "Plus Jakarta Sans"';
   let needsDeferredFontRefresh = false;
   if (document.fonts && !document.fonts.check(primaryFontSpec)) {
@@ -250,69 +353,160 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
       if (document.fonts.check(primaryFontSpec)) {
         needsDeferredFontRefresh = false;
       }
-    } catch { /* abaikan */ }
+    } catch {
+      /* ignore */
+    }
   }
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'low-power' });
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: true,
+    alpha: true,
+    powerPreference: 'high-performance',
+  });
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.06;
 
   const scene = new THREE.Scene();
+  // Subtle perspective-like studio elevation with clean orthographic product framing
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-  camera.position.set(0, 9, 7.4);
-  camera.lookAt(0, 0, 0);
+  camera.position.set(0.15, 8.6, 6.8);
+  camera.lookAt(0, 0.15, 0);
 
-  scene.add(new THREE.AmbientLight(0xffffff, CFG.ambient));
-  const sun = new THREE.DirectionalLight(0xffffff, CFG.directional);
-  sun.position.set(-2.5, 7, 4);
-  scene.add(sun);
+  // Authentic Studio Product Photography 3-Point Lighting (Zero Flat Toon Lighting!)
+  const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xd8d0c0, 1.35);
+  scene.add(hemiLight);
 
-  // Toon 3 tingkat → tampilan kartun seperti referensi
-  const gradientMap = new THREE.DataTexture(new Uint8Array([110, 190, 255]), 3, 1, THREE.RedFormat);
-  gradientMap.minFilter = THREE.NearestFilter;
-  gradientMap.magFilter = THREE.NearestFilter;
-  gradientMap.generateMipmaps = false;
-  gradientMap.needsUpdate = true;
+  const keyLight = new THREE.DirectionalLight(0xfff8ec, 1.85);
+  keyLight.position.set(-4.5, 9.5, 5.5);
+  scene.add(keyLight);
 
-  const shadowMat = new THREE.MeshBasicMaterial({ color: CFG.ink });
-  const focusMat = new THREE.MeshBasicMaterial({ color: CFG.focus });
+  const rimLight = new THREE.DirectionalLight(0xeef6f3, 0.95);
+  rimLight.position.set(5.2, 6.0, -4.5);
+  scene.add(rimLight);
+
+  const frontFill = new THREE.DirectionalLight(0xfff4e0, 0.55);
+  frontFill.position.set(0.5, 2.5, 8.0);
+  scene.add(frontFill);
+
+  const pbtGrainTex = createPbtGrainBumpTexture();
+  const caseShadowTex = createSoftCaseShadowTexture();
+  const focusMat = new THREE.MeshBasicMaterial({
+    color: CFG.focus,
+    transparent: true,
+    opacity: 0.35,
+  });
   const fontFamily = getComputedStyle(container).fontFamily || 'system-ui, sans-serif';
   const anisotropy = renderer.capabilities.getMaxAnisotropy();
 
   const board = new THREE.Group();
   scene.add(board);
 
-  /* Layout */
+  /* Layout Coordinates */
   const step = CFG.unit + CFG.gap;
   const specs: KeySpec[] = [];
-  rows[0].forEach((item, i) => specs.push({ item, x: CFG.row1Offset + i * step + CFG.unit / 2, z: CFG.unit / 2, w: CFG.unit, d: CFG.unit }));
-  rows[1].forEach((item, i) => specs.push({ item, x: i * step + CFG.unit / 2, z: step + CFG.unit / 2, w: CFG.unit, d: CFG.unit }));
+  rows[0].forEach((item, i) =>
+    specs.push({
+      item,
+      x: CFG.row1Offset + i * step + CFG.unit / 2,
+      z: CFG.unit / 2,
+      w: CFG.unit,
+      d: CFG.unit,
+    }),
+  );
+  rows[1].forEach((item, i) =>
+    specs.push({
+      item,
+      x: i * step + CFG.unit / 2,
+      z: step + CFG.unit / 2,
+      w: CFG.unit,
+      d: CFG.unit,
+    }),
+  );
   const row2End = (rows[1].length - 1) * step + CFG.unit;
   const enterD = CFG.unit * 2 + CFG.gap;
-  specs.push({ item: enterKey, x: row2End + CFG.gap + CFG.enterWidth / 2, z: enterD / 2, w: CFG.enterWidth, d: enterD });
-  const centerX = (row2End + CFG.gap + CFG.enterWidth) / 2;
-  const centerZ = enterD / 2;
+  specs.push({
+    item: enterKey,
+    x: row2End + CFG.gap + CFG.enterWidth / 2,
+    z: enterD / 2,
+    w: CFG.enterWidth,
+    d: enterD,
+  });
 
+  const totalKeysW = row2End + CFG.gap + CFG.enterWidth;
+  const totalKeysD = enterD;
+  const centerX = totalKeysW / 2;
+  const centerZ = totalKeysD / 2;
+
+  /* ── 1. Real CNC-Milled E-White Ceramic-Aluminum Keyboard Housing ── */
+  const caseW = totalKeysW + CFG.casePadX * 2;
+  const caseD = totalKeysD + CFG.casePadZ * 2;
+
+  // Soft studio ambient floor shadow beneath case
+  const shadowGeo = new THREE.PlaneGeometry(caseW + 0.55, caseD + 0.55);
+  shadowGeo.rotateX(-Math.PI / 2);
+  const shadowMat = new THREE.MeshBasicMaterial({
+    map: caseShadowTex,
+    transparent: true,
+    depthWrite: false,
+  });
+  const floorShadow = new THREE.Mesh(shadowGeo, shadowMat);
+  floorShadow.position.set(0, -0.02, 0.14);
+  board.add(floorShadow);
+
+  // Outer E-White Anodized Aluminum Frame
+  const caseMat = new THREE.MeshStandardMaterial({
+    color: 0xf1ede4,
+    roughness: 0.36,
+    metalness: 0.16,
+    bumpMap: pbtGrainTex,
+    bumpScale: 0.0025,
+  });
+  const caseGeo = cncSlabGeometry(caseW, caseD, CFG.caseHeight, CFG.caseRadius, 0.055);
+  const caseMesh = new THREE.Mesh(caseGeo, caseMat);
+  caseMesh.position.set(0, 0, 0);
+  board.add(caseMesh);
+
+  // Dark Anodized Recessed Switch-Plate Well (gives real physical shadow gaps between keycaps!)
+  const plateMat = new THREE.MeshStandardMaterial({
+    color: 0x1c211f,
+    roughness: 0.72,
+    metalness: 0.25,
+  });
+  const plateGeo = flatRoundedGeometry(totalKeysW + 0.1, totalKeysD + 0.1, 0.14);
+  const plateMesh = new THREE.Mesh(plateGeo, plateMat);
+  plateMesh.position.set(0, CFG.caseHeight + 0.002, 0);
+  board.add(plateMesh);
+
+  // Subtle Machined Metallic Accent Bar on top-left bezel (nod to custom enthusiast keyboards!)
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: 0xb9b09f,
+    roughness: 0.26,
+    metalness: 0.72,
+  });
+  const accentGeo = new THREE.BoxGeometry(0.42, 0.018, 0.065);
+  const accentMesh = new THREE.Mesh(accentGeo, accentMat);
+  accentMesh.position.set(-caseW / 2 + 0.44, CFG.caseHeight + 0.004, -caseD / 2 + 0.12);
+  board.add(accentMesh);
+
+  /* ── 2. Sculpted PBR Matte PBT Mechanical Keycaps ── */
   const keys = new Map<string, KeyRuntime>();
   const legendEntries: Array<{
     item: KeyItem;
     faceW: number;
     faceD: number;
-    faceR: number;
     mat: THREE.MeshBasicMaterial;
   }> = [];
   const hitMeshes: THREE.Object3D[] = [];
-  const o = CFG.outline;
 
-  // Cache shared geometries by (w, d) so the 9 identical square keys reuse 1 set of meshes (~75% less CPU/TBT!)
   interface KeyGeoSet {
-    shadow: THREE.BufferGeometry;
     focus: THREE.BufferGeometry;
-    base: THREE.BufferGeometry;
-    baseOutline: THREE.BufferGeometry;
-    top: THREE.BufferGeometry;
-    topOutline: THREE.BufferGeometry;
+    cap: THREE.BufferGeometry;
+    switchShadow: THREE.BufferGeometry;
     legend: THREE.BufferGeometry;
   }
   const geoCache = new Map<string, KeyGeoSet>();
@@ -320,83 +514,84 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     const cacheKey = `${w}x${d}`;
     const cached = geoCache.get(cacheKey);
     if (cached) return cached;
-    const topW = w - 2 * CFG.topInsetSide;
-    const topD = d - CFG.topInsetBack - CFG.topInsetFront;
-    const faceW = topW - 2 * CFG.topBevel;
-    const faceD = topD - 2 * CFG.topBevel;
+
+    const faceW = w * CFG.capTopScaleX * 0.9;
+    const faceD = d * CFG.capTopScaleZ * 0.88;
     const set: KeyGeoSet = {
-      shadow: flatGeometry(w + o * 2, d + o * 2, CFG.baseRadius + o),
-      focus: flatGeometry(w + 0.24, d + 0.24, CFG.baseRadius + 0.12),
-      base: slabGeometry(w, d, CFG.baseHeight, CFG.baseRadius, CFG.baseBevel),
-      baseOutline: slabGeometry(w + 2 * o, d + 2 * o, CFG.baseHeight + 2 * o, CFG.baseRadius + o, CFG.baseBevel + o),
-      top: slabGeometry(topW, topD, CFG.topHeight, CFG.topRadius, CFG.topBevel),
-      topOutline: slabGeometry(topW + 2 * o, topD + 2 * o, CFG.topHeight + 2 * o, CFG.topRadius + o, CFG.topBevel + o),
+      focus: flatRoundedGeometry(w + 0.14, d + 0.14, CFG.capBottomRadius + 0.06),
+      cap: sculptedKeycapGeometry(w, d, CFG.capHeight),
+      switchShadow: flatRoundedGeometry(w * 0.96, d * 0.96, CFG.capBottomRadius * 0.9),
       legend: new THREE.PlaneGeometry(faceW, faceD).rotateX(-Math.PI / 2),
     };
     geoCache.set(cacheKey, set);
     return set;
   };
 
+  const switchShadowMat = new THREE.MeshBasicMaterial({
+    color: 0x0b0e0d,
+    transparent: true,
+    opacity: 0.45,
+  });
+
   for (const spec of specs) {
     const { item, w, d } = spec;
     const geos = getKeyGeos(w, d);
     const root = new THREE.Group();
-    root.position.set(spec.x - centerX, 0, spec.z - centerZ);
+    root.position.set(spec.x - centerX, CFG.caseHeight - 0.12, spec.z - centerZ);
     board.add(root);
 
-    const shadow = new THREE.Mesh(geos.shadow, shadowMat);
-    shadow.position.set(0, 0.002, CFG.shadowOffsetZ);
-    root.add(shadow);
+    // Subtle dark AO pad directly under each keycap inside the switch well
+    const aoShadow = new THREE.Mesh(geos.switchShadow, switchShadowMat);
+    aoShadow.position.set(0, 0.124, 0.02);
+    root.add(aoShadow);
 
     const focusRing = new THREE.Mesh(geos.focus, focusMat);
-    focusRing.position.y = 0.001;
+    focusRing.position.y = 0.126;
     focusRing.visible = false;
     root.add(focusRing);
 
     const cap = new THREE.Group();
     root.add(cap);
 
-    const outlineMat = new THREE.MeshBasicMaterial({ color: CFG.ink, side: THREE.BackSide });
-
-    const base = new THREE.Mesh(
-      geos.base,
-      new THREE.MeshToonMaterial({ color: item.frontColor, gradientMap }),
-    );
-    const baseOutline = new THREE.Mesh(geos.baseOutline, outlineMat);
-    baseOutline.position.y = -o;
-
-    const topW = w - 2 * CFG.topInsetSide;
-    const topD = d - CFG.topInsetBack - CFG.topInsetFront;
-    const topZ = (CFG.topInsetBack - CFG.topInsetFront) / 2;
-    const topY = CFG.baseHeight - CFG.topSink;
-
-    const top = new THREE.Mesh(
-      geos.top,
-      new THREE.MeshToonMaterial({ color: item.topColor, gradientMap }),
-    );
-    top.position.set(0, topY, topZ);
-    const topOutline = new THREE.Mesh(geos.topOutline, outlineMat);
-    topOutline.position.set(0, topY - o, topZ);
-
-    const faceW = topW - 2 * CFG.topBevel;
-    const faceD = topD - 2 * CFG.topBevel;
-    const faceR = Math.max(CFG.topRadius - CFG.topBevel, 0.02);
-    const legendMat = new THREE.MeshBasicMaterial({
-      map: makeLegendTexture(item, faceW, faceD, faceR, fontFamily, anisotropy),
-      transparent: true,
-      toneMapped: false,
+    // Genuine PBR Matte PBT Plastic Material with subtle sandblasted micro-grain
+    const capMat = new THREE.MeshStandardMaterial({
+      color: item.topColor,
+      roughness: 0.56,
+      metalness: 0.03,
+      bumpMap: pbtGrainTex,
+      bumpScale: 0.0045,
     });
-    legendEntries.push({ item, faceW, faceD, faceR, mat: legendMat });
-    const legend = new THREE.Mesh(geos.legend, legendMat);
-    legend.position.set(0, topY + CFG.topHeight + 0.003, topZ);
+    const capMesh = new THREE.Mesh(geos.cap, capMat);
 
-    cap.add(baseOutline, base, topOutline, top, legend);
-    base.userData.keyId = item.id;
-    top.userData.keyId = item.id;
-    legend.userData.keyId = item.id;
-    hitMeshes.push(base, top, legend);
+    // Subtle darker lower rim/skirt collar for authentic double-shot PBT depth
+    const faceW = w * CFG.capTopScaleX * 0.9;
+    const faceD = d * CFG.capTopScaleZ * 0.88;
+    const legendMat = new THREE.MeshBasicMaterial({
+      map: makeLegendTexture(item, faceW, faceD, fontFamily, anisotropy),
+      transparent: true,
+      depthWrite: false,
+    });
+    legendEntries.push({ item, faceW, faceD, mat: legendMat });
 
-    keys.set(item.id, { cap, outlineMat, focusRing, y: 0, v: 0, held: false, flashUntil: 0, hover: false, focus: false });
+    const legendMesh = new THREE.Mesh(geos.legend, legendMat);
+    // Seated cleanly inside the sculpted top finger dish
+    legendMesh.position.set(0, CFG.capHeight - 0.016, CFG.capTopShiftZ);
+
+    cap.add(capMesh, legendMesh);
+    capMesh.userData.keyId = item.id;
+    legendMesh.userData.keyId = item.id;
+    hitMeshes.push(capMesh, legendMesh);
+
+    keys.set(item.id, {
+      cap,
+      focusRing,
+      y: 0,
+      v: 0,
+      held: false,
+      flashUntil: 0,
+      hover: false,
+      focus: false,
+    });
   }
 
   board.updateMatrixWorld(true);
@@ -404,7 +599,7 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
   bounds.max.y += CFG.hoverLift;
   bounds.expandByScalar(0.06);
 
-  /* Fit kamera ke ukuran container */
+  /* Fit camera cleanly to container */
   let dirty = true;
   const corner = new THREE.Vector3();
   function fit() {
@@ -412,17 +607,24 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     const height = Math.max(container.clientHeight, 1);
     renderer.setSize(width, height, false);
     camera.updateMatrixWorld();
-    let minX = Infinity; let maxX = -Infinity; let minY = Infinity; let maxY = -Infinity;
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
     for (let i = 0; i < 8; i++) {
-      corner.set(
-        i & 1 ? bounds.max.x : bounds.min.x,
-        i & 2 ? bounds.max.y : bounds.min.y,
-        i & 4 ? bounds.max.z : bounds.min.z,
-      ).applyMatrix4(camera.matrixWorldInverse);
-      minX = Math.min(minX, corner.x); maxX = Math.max(maxX, corner.x);
-      minY = Math.min(minY, corner.y); maxY = Math.max(maxY, corner.y);
+      corner
+        .set(
+          i & 1 ? bounds.max.x : bounds.min.x,
+          i & 2 ? bounds.max.y : bounds.min.y,
+          i & 4 ? bounds.max.z : bounds.min.z,
+        )
+        .applyMatrix4(camera.matrixWorldInverse);
+      minX = Math.min(minX, corner.x);
+      maxX = Math.max(maxX, corner.x);
+      minY = Math.min(minY, corner.y);
+      maxY = Math.max(maxY, corner.y);
     }
-    const pad = 1.06;
+    const pad = 1.04;
     let halfW = ((maxX - minX) / 2) * pad;
     let halfH = ((maxY - minY) / 2) * pad;
     const aspect = width / height;
@@ -439,7 +641,7 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     dirty = false;
   }
 
-  /* Animasi */
+  /* Mechanical Switch Spring Physics */
   const tiltTarget = new THREE.Vector2();
   const tilt = new THREE.Vector2();
 
@@ -449,13 +651,18 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
       const pressed = k.held || now < k.flashUntil;
       const target = pressed ? -CFG.travel : k.hover || k.focus ? CFG.hoverLift : 0;
       if (reducedMotion) {
-        if (k.y !== target) { k.y = target; k.v = 0; active = true; }
+        if (k.y !== target) {
+          k.y = target;
+          k.v = 0;
+          active = true;
+        }
       } else {
         const a = (target - k.y) * CFG.springK - k.v * CFG.springDamping;
         k.v += a * dt;
         k.y += k.v * dt;
         if (Math.abs(target - k.y) < 1e-4 && Math.abs(k.v) < 1e-3) {
-          k.y = target; k.v = 0;
+          k.y = target;
+          k.v = 0;
         } else {
           active = true;
         }
@@ -502,7 +709,7 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     cancelAnimationFrame(raf);
   };
 
-  /* Pointer (mouse & sentuh) */
+  /* Pointer Interactions */
   const raycaster = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
   let hoverId: string | null = null;
@@ -510,7 +717,10 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
 
   const toNdc = (e: PointerEvent) => {
     const r = canvas.getBoundingClientRect();
-    ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ndc.set(
+      ((e.clientX - r.left) / r.width) * 2 - 1,
+      -((e.clientY - r.top) / r.height) * 2 + 1,
+    );
   };
   const pick = (): string | null => {
     raycaster.setFromCamera(ndc, camera);
@@ -519,9 +729,15 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
   };
   const setHover = (id: string | null) => {
     if (hoverId === id) return;
-    if (hoverId) { const k = keys.get(hoverId); if (k) k.hover = false; }
+    if (hoverId) {
+      const k = keys.get(hoverId);
+      if (k) k.hover = false;
+    }
     hoverId = id;
-    if (id) { const k = keys.get(id); if (k) k.hover = true; }
+    if (id) {
+      const k = keys.get(id);
+      if (k) k.hover = true;
+    }
     canvas.style.cursor = id ? 'pointer' : '';
   };
   const release = () => {
@@ -547,7 +763,11 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     heldId = id;
     k.held = true;
     k.flashUntil = performance.now() + 90;
-    try { canvas.setPointerCapture(e.pointerId); } catch { /* abaikan */ }
+    try {
+      canvas.setPointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
     opts.onPressStart(id);
   };
   const onUp = (e: PointerEvent) => {
@@ -583,20 +803,26 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
 
   let disposed = false;
 
-  // Jika font web baru selesai dimuat setelah render perdana, perbarui tekstur legend secara halus
   if (needsDeferredFontRefresh && document.fonts) {
-    document.fonts.load(primaryFontSpec).then(() => {
-      if (disposed) return;
-      for (const entry of legendEntries) {
-        const oldMap = entry.mat.map;
-        entry.mat.map = makeLegendTexture(
-          entry.item, entry.faceW, entry.faceD, entry.faceR, fontFamily, anisotropy,
-        );
-        entry.mat.needsUpdate = true;
-        oldMap?.dispose();
-      }
-      renderer.render(scene, camera);
-    }).catch(() => {});
+    document.fonts
+      .load(primaryFontSpec)
+      .then(() => {
+        if (disposed) return;
+        for (const entry of legendEntries) {
+          const oldMap = entry.mat.map;
+          entry.mat.map = makeLegendTexture(
+            entry.item,
+            entry.faceW,
+            entry.faceD,
+            fontFamily,
+            anisotropy,
+          );
+          entry.mat.needsUpdate = true;
+          oldMap?.dispose();
+        }
+        renderer.render(scene, camera);
+      })
+      .catch(() => {});
   }
 
   return {
@@ -609,7 +835,6 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
         const f = kid === id;
         k.focus = f;
         k.focusRing.visible = f;
-        k.outlineMat.color.set(f ? CFG.focus : CFG.ink);
       });
       dirty = true;
     },
@@ -646,7 +871,8 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
           m.dispose();
         });
       });
-      gradientMap.dispose();
+      pbtGrainTex.dispose();
+      caseShadowTex.dispose();
       renderer.dispose();
     },
   };
