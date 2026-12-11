@@ -64,12 +64,12 @@
 
 /* ── Main Mechanical Keyboard Layout (Tightly Packed, Micro-Gap) ── */
 .vibe-keyboard-layout {
-  --gap: clamp(3px, 0.55vw, 6px); /* Real mechanical switch micro-gap */
-  --depth: clamp(9px, 1.5vw, 15px); /* 3D front skirt height */
+  --gap: clamp(3px, 0.5vw, 6px); /* Real mechanical switch micro-gap */
+  --depth: clamp(8px, 1.4vw, 14px); /* 3D front skirt height */
   --stroke: clamp(2px, 0.3vw, 2.6px);
-  --radius: clamp(12px, 2.1vw, 20px); /* Real squircle keycap profile */
-  --key-w: clamp(44px, 8.8vw, 100px);
-  --key-h: clamp(46px, 9.0vw, 102px);
+  --radius: clamp(10px, 1.9vw, 18px); /* Real squircle keycap profile */
+  --key-w: clamp(38px, 7.6vw, 88px);
+  --key-h: clamp(42px, 8.0vw, 94px);
 
   display: flex;
   align-items: stretch;
@@ -92,9 +92,9 @@
   gap: var(--gap);
 }
 
-/* Row 1 Stagger: Indented by ~half a key for authentic QWERTY stagger */
+/* Row 1 aligns cleanly flush-left with Row 2 (BRAMAS over >_ TYO) */
 .vibe-row-1 {
-  margin-left: clamp(14px, 2.5vw, 26px);
+  margin-left: 0;
 }
 
 /* ── Individual Keycap Unit ── */
@@ -103,6 +103,10 @@
   height: var(--key-h);
   position: relative;
   flex-shrink: 0;
+}
+
+.vibe-key-unit--mod {
+  width: calc(var(--key-w) * 1.85);
 }
 
 /* ── Button Base ── */
@@ -221,7 +225,7 @@
 
 /* ── Signature Tall Enter Key (Spans Both Rows on the Right) ── */
 .vibe-enter-unit {
-  width: clamp(58px, 10.2vw, 110px);
+  width: calc(var(--key-w) * 1.2);
   height: calc(var(--key-h) * 2 + var(--gap));
   position: relative;
   flex-shrink: 0;

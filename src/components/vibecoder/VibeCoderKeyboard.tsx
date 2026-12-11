@@ -252,7 +252,10 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
   });
 
   const renderKey = (key: KeyItem) => (
-    <div className="vibe-key-unit" key={key.id}>
+    <div
+      className={`vibe-key-unit ${key.isModifier ? 'vibe-key-unit--mod' : ''}`}
+      key={key.id}
+    >
       <a {...linkProps(key)}>
         <span className="vibe-cap">
           <span className="vibe-face">

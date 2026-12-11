@@ -20,22 +20,20 @@ export interface KeyboardSceneHandle {
   dispose: () => void;
 }
 
-/* ── Realistic Custom Mechanical Macropad Geometry & Spring Tuning ── */
+/* ── Realistic Custom Mechanical Keyboard Geometry (BRAMAS / >_ TYO + Big-Ass Enter) ── */
 const CFG = {
   unit: 1.0,
   gap: 0.085,
-  row1Offset: 0.3,
-  enterWidth: 1.12,
+  enterUpperWidth: 1.2, // Upper vertical leg of the L-shaped Enter right of 'S'
 
   // Sculpted Cherry/XDA hybrid PBT keycap dimensions
   capHeight: 0.52,
   capBottomRadius: 0.14,
-  capTopRadius: 0.12,
-  capTopScaleX: 0.78, // Authentic inward wall taper toward finger dish!
-  capTopScaleZ: 0.76,
-  capTopShiftZ: -0.045, // Slightly steeper front wall like real Cherry-profile keycaps
+  capTopScaleX: 0.79,
+  capTopScaleZ: 0.77,
+  capTopShiftZ: -0.042,
 
-  // CNC-milled E-White aluminum macropad chassis
+  // CNC-milled E-White aluminum keyboard chassis
   casePadX: 0.24,
   casePadZ: 0.24,
   caseHeight: 0.34,
@@ -46,8 +44,8 @@ const CFG = {
   springK: 860,
   springDamping: 34,
 
-  tiltX: 0.065,
-  tiltY: 0.105,
+  tiltX: 0.06,
+  tiltY: 0.1,
 
   focus: '#065F46',
   legendPx: 240,
@@ -59,6 +57,8 @@ interface KeySpec {
   z: number;
   w: number;
   d: number;
+  isLShaped?: boolean;
+  upperW?: number;
 }
 
 interface KeyRuntime {
@@ -72,7 +72,7 @@ interface KeyRuntime {
   focus: boolean;
 }
 
-/* ───────────── Procedural Sculpted Tapered Keycap Geometry ───────────── */
+/* ───────────── Procedural Sculpted Keycap Geometries ───────────── */
 
 function roundedRectShape(w: number, d: number, radius: number): THREE.Shape {
   const r = Math.min(radius, w / 2, d / 2);
@@ -92,10 +92,60 @@ function roundedRectShape(w: number, d: number, radius: number): THREE.Shape {
 }
 
 /**
- * Generates an authentic sculpted mechanical PBT keycap mesh:
- * - Wider chamfered skirt base at y=0
- * - Smooth curved inward-tapering sidewalls up to y=capHeight
- * - Subtle concave spherical finger dish depressed across the top surface!
+ * Counter-clockwise 2D L-shape for Big-Ass Enter (`┘`):
+ * Remember: after rotateX(-PI/2), +y_2d becomes -z_3d (Row 1 back) and -y_2d becomes +z_3d (Row 2 front).
+ */
+function lShapedEnterShape(
+  upperW: number,
+  lowerW: number,
+  totalD: number,
+  row1D: number,
+  gap: number,
+  inset: number,
+  outerR: number,
+  innerR: number,
+): THREE.Shape {
+  const hw = lowerW / 2;
+  const hd = totalD / 2;
+  const stepXRaw = hw - upperW;
+  const stepYRaw = -(row1D + gap - hd);
+
+  const xL = -hw + inset;
+  const xR = hw - inset;
+  const yB = -hd + inset;
+  const yT = hd - inset;
+  const xStep = stepXRaw + inset;
+  const yStep = stepYRaw - inset;
+
+  const r = Math.max(0.02, Math.min(outerR, (xR - xStep) * 0.4, (yStep - yB) * 0.4));
+  const ri = Math.max(0.02, Math.min(innerR, (xStep - xL) * 0.35, (yT - yStep) * 0.35));
+
+  const s = new THREE.Shape();
+  // Start at bottom-left + r, trace CCW
+  s.moveTo(xL + r, yB);
+  // Bottom edge -> bottom-right corner
+  s.lineTo(xR - r, yB);
+  s.quadraticCurveTo(xR, yB, xR, yB + r);
+  // Right edge -> top-right corner
+  s.lineTo(xR, yT - r);
+  s.quadraticCurveTo(xR, yT, xR - r, yT);
+  // Top edge of upper stem -> upper-left corner
+  s.lineTo(xStep + r, yT);
+  s.quadraticCurveTo(xStep, yT, xStep, yT - r);
+  // Inner vertical edge down into concave L-elbow
+  s.lineTo(xStep, yStep + ri);
+  s.quadraticCurveTo(xStep, yStep, xStep - ri, yStep);
+  // Inner horizontal edge left -> lower-foot top-left corner
+  s.lineTo(xL + r, yStep);
+  s.quadraticCurveTo(xL, yStep, xL, yStep - r);
+  // Left edge of lower foot -> bottom-left corner
+  s.lineTo(xL, yB + r);
+  s.quadraticCurveTo(xL, yB, xL + r, yB);
+  return s;
+}
+
+/**
+ * Standard rectangular sculpted mechanical PBT keycap (supports 1u alphas & 1.85u modifier cleanly)
  */
 function sculptedKeycapGeometry(w: number, d: number, h: number): THREE.BufferGeometry {
   const shape = roundedRectShape(w, d, CFG.capBottomRadius);
@@ -108,11 +158,15 @@ function sculptedKeycapGeometry(w: number, d: number, h: number): THREE.BufferGe
     bevelSegments: 4,
     curveSegments: 10,
   });
-  // Rotate so extrusion goes upward along +Y (y: 0 -> h)
   geo.rotateX(-Math.PI / 2);
   geo.translate(0, 0.035, 0);
 
   const pos = geo.attributes.position as THREE.BufferAttribute;
+  // Constant physical sidewall inset (0.105u per side) so 1u and 1.85u keys have identical wall angles!
+  const topInsetX = 0.105;
+  const topInsetZ = 0.115;
+  const targetScaleX = Math.max(0.65, (w - topInsetX * 2) / w);
+  const targetScaleZ = Math.max(0.65, (d - topInsetZ * 2) / d);
 
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
@@ -120,17 +174,55 @@ function sculptedKeycapGeometry(w: number, d: number, h: number): THREE.BufferGe
     let z = pos.getZ(i);
 
     const t = Math.max(0, Math.min(1, y / h));
-    // Smooth eased taper from base skirt (1.0) to top keycap face (capTopScale)
     const easeT = t * t * (3 - 2 * t);
-    const scaleX = 1 - easeT * (1 - CFG.capTopScaleX);
-    const scaleZ = 1 - easeT * (1 - CFG.capTopScaleZ);
+    const scaleX = 1 - easeT * (1 - targetScaleX);
+    const scaleZ = 1 - easeT * (1 - targetScaleZ);
 
     x *= scaleX;
     z = z * scaleZ + easeT * CFG.capTopShiftZ;
-
     pos.setXYZ(i, x, y, z);
   }
 
+  pos.needsUpdate = true;
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/**
+ * Authentic 3D Sculpted Big-Ass L-Shaped Enter (`┘`) PBT Keycap:
+ * Uses uniform inward-beveled extrusion so every outer wall AND the concave L-elbow
+ * taper smoothly toward the sculpted top face with zero self-intersection!
+ */
+function sculptedLShapedEnterGeometry(
+  upperW: number,
+  lowerW: number,
+  totalD: number,
+  row1D: number,
+  gap: number,
+  h: number,
+): THREE.BufferGeometry {
+  const bevel = 0.088;
+  const shape = lShapedEnterShape(upperW, lowerW, totalD, row1D, gap, bevel, 0.09, 0.06);
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(h - bevel * 2, 0.02),
+    steps: 4,
+    bevelEnabled: true,
+    bevelThickness: bevel,
+    bevelSize: bevel,
+    bevelSegments: 5,
+    curveSegments: 10,
+  });
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, bevel, 0);
+
+  // Flatten bottom bevel subtly so the skirt rests solidly on y=0 while preserving the sculpted upper chamfer
+  const pos = geo.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < bevel) {
+      pos.setY(i, y * 0.35);
+    }
+  }
   pos.needsUpdate = true;
   geo.computeVertexNormals();
   return geo;
@@ -170,7 +262,6 @@ function createPbtGrainBumpTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d')!;
   const img = ctx.createImageData(size, size);
-  // Deterministic fine PBT plastic sandblasted matte micro-grain
   let seed = 1337;
   const rand = () => {
     seed = (seed * 16807) % 2147483647;
@@ -199,7 +290,6 @@ function createSoftCaseShadowTexture(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d')!;
   ctx.clearRect(0, 0, 512, 256);
 
-  // Layered soft contact shadow (no harsh black outlines!)
   for (let i = 0; i < 4; i++) {
     const pad = 22 + i * 14;
     ctx.fillStyle = `rgba(20, 22, 19, ${0.065 + i * 0.025})`;
@@ -208,8 +298,7 @@ function createSoftCaseShadowTexture(): THREE.CanvasTexture {
     ctx.fill();
   }
 
-  const tex = new THREE.CanvasTexture(canvas);
-  return tex;
+  return new THREE.CanvasTexture(canvas);
 }
 
 /* ───────────── Crisp Double-Shot PBT Legend Texture ───────────── */
@@ -238,7 +327,7 @@ function makeLegendTexture(
 
   ctx.clearRect(0, 0, W, H);
 
-  // Subtle physical concave dish specular shading (transparent overlay so PBR matte PBT shines through)
+  // Subtle physical concave dish light shading
   const dish = ctx.createRadialGradient(
     W * 0.48,
     H * 0.36,
@@ -249,17 +338,17 @@ function makeLegendTexture(
   );
   dish.addColorStop(0, 'rgba(0, 0, 0, 0.04)');
   dish.addColorStop(0.68, 'rgba(255, 255, 255, 0)');
-  dish.addColorStop(1, 'rgba(255, 255, 255, 0.09)');
+  dish.addColorStop(1, 'rgba(255, 255, 255, 0.08)');
   ctx.fillStyle = dish;
   ctx.fillRect(0, 0, W, H);
 
-  // Crisp double-shot legend ink
   ctx.fillStyle = item.textColor;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
 
   if (item.isEnter) {
-    const s = (PX * 0.44) / 24;
+    // Classic crisp horizontal Return Arrow centered on the lower foot of the Big-Ass Enter
+    const s = (PX * 0.42) / 24;
     ctx.save();
     ctx.translate(W / 2 - 12 * s, H / 2 - 12 * s);
     ctx.scale(s, s);
@@ -268,21 +357,25 @@ function makeLegendTexture(
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(20, 6);
-    ctx.lineTo(20, 12);
-    ctx.quadraticCurveTo(20, 15, 17, 15);
-    ctx.lineTo(5, 15);
-    ctx.moveTo(9, 11);
-    ctx.lineTo(5, 15);
-    ctx.lineTo(9, 19);
+    ctx.moveTo(21, 6);
+    ctx.lineTo(21, 12);
+    ctx.quadraticCurveTo(21, 15, 18, 15);
+    ctx.lineTo(4, 15);
+    ctx.moveTo(9, 10.5);
+    ctx.lineTo(4, 15);
+    ctx.lineTo(9, 19.5);
     ctx.stroke();
     ctx.restore();
+  } else if (item.isModifier) {
+    // Crisp programmer terminal prompt icon `>_` on the Botanical Forest Green modifier key
+    setSpacing(ctx, '0.02em');
+    ctx.font = `800 ${PX * 0.36}px ui-monospace, SFMono-Regular, Menlo, monospace`;
+    ctx.fillText(item.char, W / 2, H * 0.51);
   } else {
     setSpacing(ctx, '-0.02em');
     ctx.font = `800 ${PX * 0.44}px ${fontFamily}`;
     ctx.fillText(item.char, W / 2, H * 0.5);
 
-    // Subtle physical homing bar bump on A1 & T (like real mechanical keycaps)
     if (item.hasBump) {
       ctx.fillStyle = item.textColor;
       ctx.globalAlpha = 0.28;
@@ -338,12 +431,11 @@ export async function createKeyboardScene(
   renderer.toneMappingExposure = 1.06;
 
   const scene = new THREE.Scene();
-  // Subtle perspective-like studio elevation with clean orthographic product framing
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 60);
-  camera.position.set(0.15, 8.6, 6.8);
+  camera.position.set(0.15, 8.8, 6.9);
   camera.lookAt(0, 0.15, 0);
 
-  // Authentic Studio Product Photography 3-Point Lighting (Zero Flat Toon Lighting!)
+  // Studio 3-Point Product Photography Lighting
   const hemiLight = new THREE.HemisphereLight(0xfffdf8, 0xd8d0c0, 1.35);
   scene.add(hemiLight);
 
@@ -372,39 +464,45 @@ export async function createKeyboardScene(
   const board = new THREE.Group();
   scene.add(board);
 
-  /* Layout Coordinates */
-  const step = CFG.unit + CFG.gap;
+  /* ── Layout Coordinates: Row 1 (B R A M A S) + Row 2 (>_ T Y O) + Big-Ass L-Shaped Enter ── */
   const specs: KeySpec[] = [];
-  rows[0].forEach((item, i) =>
-    specs.push({
-      item,
-      x: CFG.row1Offset + i * step + CFG.unit / 2,
-      z: CFG.unit / 2,
-      w: CFG.unit,
-      d: CFG.unit,
-    }),
-  );
-  rows[1].forEach((item, i) =>
-    specs.push({
-      item,
-      x: i * step + CFG.unit / 2,
-      z: step + CFG.unit / 2,
-      w: CFG.unit,
-      d: CFG.unit,
-    }),
-  );
-  const row2End = (rows[1].length - 1) * step + CFG.unit;
-  const enterD = CFG.unit * 2 + CFG.gap;
+
+  // Row 1: B R A M A S
+  let cursor1 = 0;
+  rows[0].forEach((item) => {
+    const w = (item.widthU ?? 1) * CFG.unit;
+    specs.push({ item, x: cursor1 + w / 2, z: CFG.unit / 2, w, d: CFG.unit });
+    cursor1 += w + CFG.gap;
+  });
+  const row1End = cursor1 - CFG.gap;
+
+  // Row 2: >_ (1.85u) + T Y O
+  let cursor2 = 0;
+  const row2Z = CFG.unit + CFG.gap + CFG.unit / 2;
+  rows[1].forEach((item) => {
+    const w = (item.widthU ?? 1) * CFG.unit;
+    specs.push({ item, x: cursor2 + w / 2, z: row2Z, w, d: CFG.unit });
+    cursor2 += w + CFG.gap;
+  });
+  const row2End = cursor2 - CFG.gap;
+
+  // Big-Ass L-Shaped Enter (`┘`) spanning Row 1 right of 'S' down & left to right of 'O'
+  const enterUpperStart = row1End + CFG.gap;
+  const totalKeysW = enterUpperStart + CFG.enterUpperWidth;
+  const enterLowerStart = row2End + CFG.gap;
+  const enterLowerW = totalKeysW - enterLowerStart;
+  const totalKeysD = CFG.unit * 2 + CFG.gap;
+
   specs.push({
     item: enterKey,
-    x: row2End + CFG.gap + CFG.enterWidth / 2,
-    z: enterD / 2,
-    w: CFG.enterWidth,
-    d: enterD,
+    x: enterLowerStart + enterLowerW / 2,
+    z: totalKeysD / 2,
+    w: enterLowerW,
+    d: totalKeysD,
+    isLShaped: true,
+    upperW: CFG.enterUpperWidth,
   });
 
-  const totalKeysW = row2End + CFG.gap + CFG.enterWidth;
-  const totalKeysD = enterD;
   const centerX = totalKeysW / 2;
   const centerZ = totalKeysD / 2;
 
@@ -412,8 +510,7 @@ export async function createKeyboardScene(
   const caseW = totalKeysW + CFG.casePadX * 2;
   const caseD = totalKeysD + CFG.casePadZ * 2;
 
-  // Soft studio ambient floor shadow beneath case
-  const shadowGeo = new THREE.PlaneGeometry(caseW + 0.55, caseD + 0.55);
+  const shadowGeo = new THREE.PlaneGeometry(caseW + 0.58, caseD + 0.58);
   shadowGeo.rotateX(-Math.PI / 2);
   const shadowMat = new THREE.MeshBasicMaterial({
     map: caseShadowTex,
@@ -424,7 +521,6 @@ export async function createKeyboardScene(
   floorShadow.position.set(0, -0.02, 0.14);
   board.add(floorShadow);
 
-  // Outer E-White Anodized Aluminum Frame
   const caseMat = new THREE.MeshStandardMaterial({
     color: 0xf1ede4,
     roughness: 0.36,
@@ -434,10 +530,9 @@ export async function createKeyboardScene(
   });
   const caseGeo = cncSlabGeometry(caseW, caseD, CFG.caseHeight, CFG.caseRadius, 0.055);
   const caseMesh = new THREE.Mesh(caseGeo, caseMat);
-  caseMesh.position.set(0, 0, 0);
   board.add(caseMesh);
 
-  // Dark Anodized Recessed Switch-Plate Well (gives real physical shadow gaps between keycaps!)
+  // Dark Anodized Switch-Plate Cavity
   const plateMat = new THREE.MeshStandardMaterial({
     color: 0x1c211f,
     roughness: 0.72,
@@ -448,18 +543,18 @@ export async function createKeyboardScene(
   plateMesh.position.set(0, CFG.caseHeight + 0.002, 0);
   board.add(plateMesh);
 
-  // Subtle Machined Metallic Accent Bar on top-left bezel (nod to custom enthusiast keyboards!)
+  // Machined Titanium Status Bar Accent on top-left bezel
   const accentMat = new THREE.MeshStandardMaterial({
     color: 0xb9b09f,
     roughness: 0.26,
     metalness: 0.72,
   });
-  const accentGeo = new THREE.BoxGeometry(0.42, 0.018, 0.065);
+  const accentGeo = new THREE.BoxGeometry(0.46, 0.018, 0.065);
   const accentMesh = new THREE.Mesh(accentGeo, accentMat);
-  accentMesh.position.set(-caseW / 2 + 0.44, CFG.caseHeight + 0.004, -caseD / 2 + 0.12);
+  accentMesh.position.set(-caseW / 2 + 0.46, CFG.caseHeight + 0.004, -caseD / 2 + 0.12);
   board.add(accentMesh);
 
-  /* ── 2. Sculpted PBR Matte PBT Mechanical Keycaps ── */
+  /* ── 2. Sculpted PBR Matte PBT Keycaps (Alphas, Modifier & L-Shaped Big-Ass Enter) ── */
   const keys = new Map<string, KeyRuntime>();
   const legendEntries: Array<{
     item: KeyItem;
@@ -474,20 +569,25 @@ export async function createKeyboardScene(
     cap: THREE.BufferGeometry;
     switchShadow: THREE.BufferGeometry;
     legend: THREE.BufferGeometry;
+    faceW: number;
+    faceD: number;
   }
   const geoCache = new Map<string, KeyGeoSet>();
-  const getKeyGeos = (w: number, d: number): KeyGeoSet => {
-    const cacheKey = `${w}x${d}`;
+
+  const getRectKeyGeos = (w: number, d: number): KeyGeoSet => {
+    const cacheKey = `${w.toFixed(3)}x${d.toFixed(3)}`;
     const cached = geoCache.get(cacheKey);
     if (cached) return cached;
 
-    const faceW = w * CFG.capTopScaleX * 0.9;
-    const faceD = d * CFG.capTopScaleZ * 0.88;
+    const faceW = Math.max(0.5, w - 0.26);
+    const faceD = Math.max(0.5, d - 0.28);
     const set: KeyGeoSet = {
-      focus: flatRoundedGeometry(w + 0.14, d + 0.14, CFG.capBottomRadius + 0.06),
+      focus: flatRoundedGeometry(w + 0.12, d + 0.12, CFG.capBottomRadius + 0.05),
       cap: sculptedKeycapGeometry(w, d, CFG.capHeight),
       switchShadow: flatRoundedGeometry(w * 0.96, d * 0.96, CFG.capBottomRadius * 0.9),
       legend: new THREE.PlaneGeometry(faceW, faceD).rotateX(-Math.PI / 2),
+      faceW,
+      faceD,
     };
     geoCache.set(cacheKey, set);
     return set;
@@ -501,17 +601,70 @@ export async function createKeyboardScene(
 
   for (const spec of specs) {
     const { item, w, d } = spec;
-    const geos = getKeyGeos(w, d);
     const root = new THREE.Group();
     root.position.set(spec.x - centerX, CFG.caseHeight - 0.12, spec.z - centerZ);
     board.add(root);
 
-    // Subtle dark AO pad directly under each keycap inside the switch well
-    const aoShadow = new THREE.Mesh(geos.switchShadow, switchShadowMat);
+    let capGeo: THREE.BufferGeometry;
+    let focusGeo: THREE.BufferGeometry;
+    let shadowKeyGeo: THREE.BufferGeometry;
+    let legendGeo: THREE.BufferGeometry;
+    let faceW: number;
+    let faceD: number;
+    let legendZ = CFG.capTopShiftZ;
+
+    if (spec.isLShaped && spec.upperW) {
+      capGeo = sculptedLShapedEnterGeometry(
+        spec.upperW,
+        w,
+        d,
+        CFG.unit,
+        CFG.gap,
+        CFG.capHeight,
+      );
+      const lBaseShape = lShapedEnterShape(
+        spec.upperW,
+        w,
+        d,
+        CFG.unit,
+        CFG.gap,
+        0.02,
+        0.13,
+        0.08,
+      );
+      shadowKeyGeo = new THREE.ShapeGeometry(lBaseShape, 8).rotateX(-Math.PI / 2);
+      const lFocusShape = lShapedEnterShape(
+        spec.upperW + 0.08,
+        w + 0.08,
+        d + 0.08,
+        CFG.unit,
+        CFG.gap,
+        -0.02,
+        0.16,
+        0.06,
+      );
+      focusGeo = new THREE.ShapeGeometry(lFocusShape, 8).rotateX(-Math.PI / 2);
+
+      // Legend sits cleanly centered on the Row 2 lower horizontal foot of the Big-Ass Enter
+      faceW = Math.max(0.8, w - 0.45);
+      faceD = CFG.unit - 0.28;
+      legendGeo = new THREE.PlaneGeometry(faceW, faceD).rotateX(-Math.PI / 2);
+      legendZ = (CFG.unit + CFG.gap) / 2;
+    } else {
+      const geos = getRectKeyGeos(w, d);
+      capGeo = geos.cap;
+      focusGeo = geos.focus;
+      shadowKeyGeo = geos.switchShadow;
+      legendGeo = geos.legend;
+      faceW = geos.faceW;
+      faceD = geos.faceD;
+    }
+
+    const aoShadow = new THREE.Mesh(shadowKeyGeo, switchShadowMat);
     aoShadow.position.set(0, 0.124, 0.02);
     root.add(aoShadow);
 
-    const focusRing = new THREE.Mesh(geos.focus, focusMat);
+    const focusRing = new THREE.Mesh(focusGeo, focusMat);
     focusRing.position.y = 0.126;
     focusRing.visible = false;
     root.add(focusRing);
@@ -519,7 +672,6 @@ export async function createKeyboardScene(
     const cap = new THREE.Group();
     root.add(cap);
 
-    // Genuine PBR Matte PBT Plastic Material with subtle sandblasted micro-grain
     const capMat = new THREE.MeshStandardMaterial({
       color: item.topColor,
       roughness: 0.56,
@@ -527,11 +679,8 @@ export async function createKeyboardScene(
       bumpMap: pbtGrainTex,
       bumpScale: 0.0045,
     });
-    const capMesh = new THREE.Mesh(geos.cap, capMat);
+    const capMesh = new THREE.Mesh(capGeo, capMat);
 
-    // Subtle darker lower rim/skirt collar for authentic double-shot PBT depth
-    const faceW = w * CFG.capTopScaleX * 0.88;
-    const faceD = d * CFG.capTopScaleZ * 0.86;
     const legendMat = new THREE.MeshBasicMaterial({
       map: makeLegendTexture(item, faceW, faceD, fontFamily, anisotropy),
       transparent: true,
@@ -542,9 +691,8 @@ export async function createKeyboardScene(
     });
     legendEntries.push({ item, faceW, faceD, mat: legendMat });
 
-    const legendMesh = new THREE.Mesh(geos.legend, legendMat);
-    // Seated cleanly flush above the top keycap face (0 z-fighting, razor-sharp double-shot legends!)
-    legendMesh.position.set(0, CFG.capHeight + 0.005, CFG.capTopShiftZ);
+    const legendMesh = new THREE.Mesh(legendGeo, legendMat);
+    legendMesh.position.set(0, CFG.capHeight + 0.005, legendZ);
 
     cap.add(capMesh, legendMesh);
     capMesh.userData.keyId = item.id;
@@ -566,7 +714,7 @@ export async function createKeyboardScene(
   board.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(board);
   bounds.max.y += CFG.hoverLift;
-  bounds.expandByScalar(0.06);
+  bounds.expandByScalar(0.05);
 
   /* Fit camera cleanly to container */
   let dirty = true;
