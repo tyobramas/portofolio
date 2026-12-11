@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 
 /**
  * Interactive Draggable Hanging Identity Lanyard Badge
- * - Photorealistic V-shaped emerald grosgrain lanyard strap + metal lobster clasp
- * - Clasp hook physically enters and tucks inside the recessed die-cut PVC slot
- * - Realistic layered laminated PVC card with minimalist executive layout (Name + Title only)
+ * - Enlarged (~1.16x) and shifted inward for strong visual presence on desktop hero
+ * - 3-layer photorealistic clasp coupling (back spine z-0 < PVC card z-10 < front chrome J-hook z-20)
+ * - Tactile die-cut "LET'S CODE!" vinyl sticker tucked onto the upper-left corner
+ * - Minimalist executive card layout (Photo + Bramastyo. + Full-Stack & AI Engineer)
  * - Single unified rAF double-pendulum spring controller (never freezes on click/drag)
  */
 export default function HangingIdBadge({
@@ -18,9 +19,9 @@ export default function HangingIdBadge({
   const [dragging, setDragging] = useState(false);
 
   const physRef = useRef({
-    strapAngle: 3.2,
+    strapAngle: 3.0,
     strapVel: 0,
-    badgeAngle: -2.0,
+    badgeAngle: -1.8,
     badgeVel: 0,
     pullX: 0,
     pullY: 0,
@@ -177,7 +178,7 @@ export default function HangingIdBadge({
 
   return (
     <div
-      className="hidden xl:block absolute -top-24 right-6 2xl:right-12 z-20 select-none pointer-events-none"
+      className="hidden xl:block absolute -top-24 right-[4.5%] xl:right-[6%] 2xl:right-[9.5%] z-20 select-none pointer-events-none"
       aria-label="Interactive hanging identity badge"
     >
       {/* Entire Lanyard Assembly Pivoting From Above Top Edge */}
@@ -187,32 +188,99 @@ export default function HangingIdBadge({
       >
         {/*
           LAYER 1 (z-0, BEHIND CARD): Full V-shaped emerald grosgrain strap + metal swivel
-          + right straight clasp spine (passes cleanly BEHIND the PVC card's top edge)
+          + right straight clasp spine (scaled 1.163x cleanly: 114 x 312)
         */}
         <img
           src="/images/lanyard-strap.webp"
           alt=""
-          width={98}
-          height={268}
+          width={114}
+          height={312}
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="w-[98px] h-[268px] object-contain relative z-0 pointer-events-none drop-shadow-[0_10px_14px_rgba(20,20,19,0.18)]"
+          className="w-[114px] h-[312px] object-contain relative z-0 pointer-events-none drop-shadow-[0_12px_16px_rgba(20,20,19,0.18)]"
         />
 
         {/*
-          LAYER 2 (z-10, MIDDLE): Realistic Laminated PVC ID Card with Circular Punched Hole
-          Card's top glossy PVC edge covers the clasp's right back leg while the circular hole
-          receives the front chrome hook arm.
+          LAYER 2 (z-10, MIDDLE): Enlarged Realistic Laminated PVC ID Card
+          + Tactile Die-Cut "LET'S CODE!" Vinyl Sticker on upper-left corner
         */}
         <div
           ref={badgeRef}
           onPointerDown={handlePointerDown}
           onMouseEnter={handleMouseEnter}
           style={{ cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }}
-          className="pointer-events-auto relative z-10 -mt-[21px] origin-[50%_7%] will-change-transform group"
+          className="pointer-events-auto relative z-10 -mt-[24.4px] origin-[50%_7%] will-change-transform group"
         >
-          <div className="relative w-[160px] rounded-[16px] border border-[#D4CCB9] bg-gradient-to-br from-[#FFFFFF] via-[#FDFBF7] to-[#F2ECE0] px-3.5 pt-[9px] pb-4 ring-1 ring-inset ring-white/95 shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_24px_42px_-14px_rgba(20,20,19,0.28),0_5px_12px_rgba(20,20,19,0.08)] overflow-hidden transition-shadow group-hover:shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_30px_50px_-14px_rgba(6,95,70,0.3)]">
+          {/* Die-Cut Vinyl Sticker: "LET'S CODE!" (Tactile White Contour + Brand Gold/Emerald Palette) */}
+          <div
+            className="pointer-events-none absolute -top-[14px] -left-[34px] z-30 -rotate-[11deg] drop-shadow-[0_6px_10px_rgba(20,20,19,0.22)] transition-transform duration-300 group-hover:-rotate-[7deg] group-hover:scale-[1.04]"
+            aria-hidden="true"
+          >
+            <svg width="96" height="84" viewBox="0 0 112 98" fill="none">
+              {/* Upper-left exclamation accent marks with crisp white vinyl border */}
+              <g transform="translate(8, 2)">
+                <path
+                  d="M10 3 L17 1 L22 20 L15 22 Z"
+                  fill="#065F46"
+                  stroke="#FFFFFF"
+                  strokeWidth="6"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                />
+                <path
+                  d="M23 1 L30 0 L32 19 L25 20 Z"
+                  fill="#065F46"
+                  stroke="#FFFFFF"
+                  strokeWidth="6"
+                  strokeLinejoin="round"
+                  paintOrder="stroke"
+                />
+              </g>
+              {/* Die-Cut Starburst Vinyl Sticker Body */}
+              <path
+                d="M57 18 L67 27 L82 22 L83 36 L98 42 L88 54 L97 67 L81 69 L77 84 L62 77 L50 88 L43 74 L27 77 L28 62 L14 55 L25 44 L19 30 L35 31 L42 18 L51 26 Z"
+                fill="#E5C98B"
+                stroke="#FFFFFF"
+                strokeWidth="7.5"
+                strokeLinejoin="round"
+                paintOrder="stroke"
+              />
+              <path
+                d="M57 18 L67 27 L82 22 L83 36 L98 42 L88 54 L97 67 L81 69 L77 84 L62 77 L50 88 L43 74 L27 77 L28 62 L14 55 L25 44 L19 30 L35 31 L42 18 L51 26 Z"
+                fill="none"
+                stroke="#073B2E"
+                strokeWidth="2.2"
+                strokeLinejoin="round"
+              />
+              <text
+                x="56"
+                y="49"
+                textAnchor="middle"
+                fill="#052B21"
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                fontWeight="800"
+                fontSize="11.5"
+                letterSpacing="0.04em"
+              >
+                LET&apos;S
+              </text>
+              <text
+                x="56"
+                y="63"
+                textAnchor="middle"
+                fill="#052B21"
+                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
+                fontWeight="800"
+                fontSize="12"
+                letterSpacing="0.04em"
+              >
+                CODE!
+              </text>
+            </svg>
+          </div>
+
+          <div className="relative w-[184px] rounded-[18px] border border-[#D4CCB9] bg-gradient-to-br from-[#FFFFFF] via-[#FDFBF7] to-[#F2ECE0] px-4 pt-[10.5px] pb-4 ring-1 ring-inset ring-white/95 shadow-[0_1px_0_#EAE3D4,0_3px_0_#CFC5B2,0_26px_46px_-14px_rgba(20,20,19,0.28),0_6px_14px_rgba(20,20,19,0.08)] overflow-hidden transition-shadow group-hover:shadow-[0_1px_0_#EAE3D4,0_3px_0_#CFC5B2,0_32px_54px_-14px_rgba(6,95,70,0.3)]">
             {/* Laminated Glossy PVC Diagonal Specular Reflection */}
             <div
               className="pointer-events-none absolute inset-0"
@@ -223,16 +291,16 @@ export default function HangingIdBadge({
               aria-hidden="true"
             />
 
-            {/* Realistic Die-Cut Circular Punch Hole (Exact Match to Clasp J-Hook) */}
-            <div className="relative mx-auto mb-3 h-[15px] w-[15px] rounded-full bg-gradient-to-b from-[#CFC8B9] via-[#E4DFD4] to-[#F5F2EB] border border-[#BDB5A3] shadow-[inset_0_2px_3px_rgba(20,20,19,0.32),0_1px_0_rgba(255,255,255,0.95)]" />
+            {/* Realistic Die-Cut Circular Punch Hole (Exact Match to Clasp J-Hook at 1.163x) */}
+            <div className="relative mx-auto mb-3.5 h-[17px] w-[17px] rounded-full bg-gradient-to-b from-[#CFC8B9] via-[#E4DFD4] to-[#F5F2EB] border border-[#BDB5A3] shadow-[inset_0_2px_3px_rgba(20,20,19,0.32),0_1px_0_rgba(255,255,255,0.95)]" />
 
             {/* Clean Recessed Portrait Frame */}
-            <div className="relative mx-auto w-[104px] h-[110px] rounded-[13px] border border-[#DDD6C6] bg-[#F4F0E7] shadow-[inset_0_1px_3px_rgba(20,20,19,0.12)] overflow-hidden mb-3">
+            <div className="relative mx-auto w-[118px] h-[126px] rounded-[14px] border border-[#DDD6C6] bg-[#F4F0E7] shadow-[inset_0_1px_3px_rgba(20,20,19,0.12)] overflow-hidden mb-3.5">
               <img
                 src={avatarUrl}
                 alt="Bramastyo Kusumo Portrait"
-                width={104}
-                height={110}
+                width={118}
+                height={126}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
@@ -246,11 +314,11 @@ export default function HangingIdBadge({
             </div>
 
             {/* Minimalist Identity Typography: Name + Title Only */}
-            <div className="relative text-center space-y-0.5">
-              <p className="font-brand text-[17px] font-semibold tracking-[-0.02em] text-[#161614] leading-tight">
+            <div className="relative text-center space-y-0.5 pb-0.5">
+              <p className="font-brand text-[19px] font-semibold tracking-[-0.02em] text-[#161614] leading-tight">
                 Bramastyo<span className="text-[#065F46]">.</span>
               </p>
-              <p className="font-sans text-[10.5px] font-medium text-[#5B5850] leading-snug">
+              <p className="font-sans text-[11.5px] font-medium text-[#5B5850] leading-snug">
                 Full-Stack &amp; AI Engineer
               </p>
             </div>
@@ -260,16 +328,17 @@ export default function HangingIdBadge({
         {/*
           LAYER 3 (z-20, IN FRONT OF CARD): ONLY the curved left chrome hook arm looping
           OVER the white PVC top bridge and curving directly INTO the circular punched hole.
+          Scaled 1.163x to match strap (114 x 33.3 at top 278.5px).
         */}
         <img
           src="/images/lanyard-hook-front.webp"
           alt=""
-          width={98}
-          height={29}
+          width={114}
+          height={33}
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="pointer-events-none absolute top-[239.4px] left-1/2 -translate-x-1/2 z-20 w-[98px] h-[28.6px] object-contain drop-shadow-[0_2px_2px_rgba(20,20,19,0.22)]"
+          className="pointer-events-none absolute top-[278.5px] left-1/2 -translate-x-1/2 z-20 w-[114px] h-[33.3px] object-contain drop-shadow-[0_2px_2px_rgba(20,20,19,0.22)]"
         />
       </div>
     </div>

@@ -171,21 +171,39 @@ export default function KineticSignalCanvas() {
       // Scroll-driven subtle outward parallax on left/right flanks
       const parallaxShift = Math.min(scrollY * 0.16, 72);
 
-      // Faint oscilloscope horizon guide lines on outer flanks (architectural precision)
+      // Delicate architectural oscilloscope sine-wave ribbon on outer left/right flanks
       if (!isCompact) {
         ctx.save();
-        ctx.strokeStyle = `rgba(180, 170, 152, ${(0.22 * scrollFade).toFixed(3)})`;
-        ctx.lineWidth = 1;
-        const yLine = Math.round(height * 0.56) + 0.5;
         const innerGap = Math.min(340, width * 0.27);
-        // Left flank hairline
+        const yLine = Math.round(height * 0.56) + 0.5;
+        ctx.strokeStyle = `rgba(170, 160, 142, ${(0.28 * scrollFade).toFixed(3)})`;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(24 - parallaxShift * 0.5, yLine);
         ctx.lineTo(Math.max(24, centerX - innerGap - parallaxShift * 0.35), yLine);
-        // Right flank hairline
         ctx.moveTo(Math.min(width - 24, centerX + innerGap + parallaxShift * 0.35), yLine);
         ctx.lineTo(width - 24 + parallaxShift * 0.5, yLine);
         ctx.stroke();
+
+        // Living harmonic sine trace across the flanks (fades smoothly into center clearance)
+        const drawFlankWave = (startX: number, endX: number, sign: number) => {
+          ctx.beginPath();
+          for (let x = startX; x <= endX; x += 6) {
+            const wy =
+              centerY +
+              Math.sin(x * 0.011 - time * 1.15) * (height * 0.13) +
+              Math.cos(x * 0.023 + time * 0.72) * (height * 0.055) -
+              scrollY * 0.04;
+            const px = x + sign * parallaxShift * 0.45;
+            if (x === startX) ctx.moveTo(px, wy);
+            else ctx.lineTo(px, wy);
+          }
+          ctx.strokeStyle = `rgba(6, 95, 70, ${(0.14 * scrollFade).toFixed(3)})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        };
+        drawFlankWave(16, Math.max(24, centerX - innerGap * 0.92), -1);
+        drawFlankWave(Math.min(width - 24, centerX + innerGap * 0.92), width - 16, 1);
         ctx.restore();
       }
 
@@ -265,24 +283,24 @@ export default function KineticSignalCanvas() {
           const totalEnergy = Math.min(1, waveEnergy * 0.62 + pulseEnergy * 0.95 + cursorEnergy * 0.9);
           const alphaBase = edgeX * edgeY * centerMask * scrollFade;
 
-          if (totalEnergy > 0.56) {
+          if (totalEnergy > 0.52) {
             // Active harmonic / interactive crest -> crisp emerald-ink cross tick
-            const a = Math.min(0.62, (0.26 + totalEnergy * 0.36) * alphaBase);
+            const a = Math.min(0.72, (0.32 + totalEnergy * 0.4) * alphaBase);
             ctx.fillStyle =
-              cursorEnergy > 0.45 || pulseEnergy > 0.35
+              cursorEnergy > 0.42 || pulseEnergy > 0.32
                 ? `rgba(6, 95, 70, ${a.toFixed(3)})`
-                : `rgba(110, 102, 88, ${(a * 0.82).toFixed(3)})`;
-            ctx.fillText(totalEnergy > 0.78 ? '+' : '─', drawX, drawY);
-          } else if (totalEnergy > 0.28) {
-            // Mid wave shoulder -> subtle warm horizontal dash
-            const a = Math.min(0.42, (0.14 + totalEnergy * 0.26) * alphaBase);
-            ctx.fillStyle = `rgba(142, 132, 114, ${a.toFixed(3)})`;
-            ctx.fillRect(drawX - 2.2, drawY - 0.5, 4.4, 1);
+                : `rgba(98, 92, 80, ${(a * 0.85).toFixed(3)})`;
+            ctx.fillText(totalEnergy > 0.75 ? '+' : '─', drawX, drawY);
+          } else if (totalEnergy > 0.25) {
+            // Mid wave shoulder -> crisp warm horizontal dash
+            const a = Math.min(0.5, (0.2 + totalEnergy * 0.3) * alphaBase);
+            ctx.fillStyle = `rgba(130, 120, 102, ${a.toFixed(3)})`;
+            ctx.fillRect(drawX - 2.5, drawY - 0.5, 5, 1);
           } else {
             // Calm baseline lattice dot
-            const a = Math.min(0.28, 0.22 * alphaBase);
-            ctx.fillStyle = `rgba(168, 158, 140, ${a.toFixed(3)})`;
-            ctx.fillRect(drawX - 0.75, drawY - 0.75, 1.5, 1.5);
+            const a = Math.min(0.36, 0.28 * alphaBase);
+            ctx.fillStyle = `rgba(155, 145, 128, ${a.toFixed(3)})`;
+            ctx.fillRect(drawX - 0.85, drawY - 0.85, 1.7, 1.7);
           }
         }
       }

@@ -5,12 +5,11 @@ import {
   ChevronLeft,
   ChevronRight,
   ChevronUp,
-  Folder,
   Laptop,
   List,
 } from 'lucide-react';
 import type { Project } from '../../types';
-import type { FolderSceneHandle } from './folder/createFolderScene';
+import type { LaptopSceneHandle } from './laptop/createLaptopScene';
 
 interface VibeCoderPortfolioSectionProps {
   projects: Project[];
@@ -98,7 +97,7 @@ export default function VibeCoderPortfolioSection({
   const headingRef = useRef<HTMLDivElement>(null);
   const folderStageRef = useRef<HTMLDivElement>(null);
   const folderCanvasRef = useRef<HTMLCanvasElement>(null);
-  const folderSceneRef = useRef<FolderSceneHandle | null>(null);
+  const laptopSceneRef = useRef<LaptopSceneHandle | null>(null);
   const tunnelRingsRef = useRef<HTMLDivElement>(null);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const layerRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -177,7 +176,7 @@ export default function VibeCoderPortfolioSection({
     [projects]
   );
 
-  // Lazy-boot REAL Three.js PBR 3D Folder when user approaches #projects (0 initial TBT cost)
+  // Lazy-boot REAL Three.js PBR 3D Scroll-Opening Laptop when user approaches #projects (0 initial TBT cost)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const desktopMq = window.matchMedia('(min-width: 1024px)');
@@ -194,16 +193,16 @@ export default function VibeCoderPortfolioSection({
       if (mounted || cancelled) return;
       mounted = true;
       try {
-        const { createFolderScene } = await import('./folder/createFolderScene');
+        const { createLaptopScene } = await import('./laptop/createLaptopScene');
         if (cancelled || !folderCanvasRef.current || !folderStageRef.current) return;
-        folderSceneRef.current = createFolderScene({
+        laptopSceneRef.current = createLaptopScene({
           canvas: folderCanvasRef.current,
           container: folderStageRef.current,
           previewImages,
           projectCount: projects.length,
         });
       } catch (err) {
-        console.warn('[PortfolioFolder3D] WebGL init skipped:', err);
+        console.warn('[PortfolioLaptop3D] WebGL init skipped:', err);
       }
     };
 
@@ -221,8 +220,8 @@ export default function VibeCoderPortfolioSection({
     return () => {
       cancelled = true;
       io.disconnect();
-      folderSceneRef.current?.dispose();
-      folderSceneRef.current = null;
+      laptopSceneRef.current?.dispose();
+      laptopSceneRef.current = null;
     };
   }, [previewImages, projects.length]);
 
@@ -246,11 +245,11 @@ export default function VibeCoderPortfolioSection({
       const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
       const p = clamp01(-rect.top / totalScrollable);
 
-      // Phase A: Closed 3D folder -> flap hinges open & sheets fan out -> portal zoom (p: 0.00 -> 0.26)
-      const openP = easeOutCubic(mapRange(p, 0.01, 0.16));
-      const zoomP = easeOutCubic(mapRange(p, 0.14, 0.26));
+      // Phase A: Closed 3D Laptop -> lid hinges smoothly open (0°->103°) -> portal zoom into Retina screen (p: 0.00 -> 0.27)
+      const openP = easeOutCubic(mapRange(p, 0.01, 0.17));
+      const zoomP = easeOutCubic(mapRange(p, 0.15, 0.27));
 
-      folderSceneRef.current?.setProgress(openP, zoomP);
+      laptopSceneRef.current?.setProgress(openP, zoomP);
 
       if (headingRef.current) {
         const hOpacity = 1 - mapRange(p, 0.01, 0.12);
@@ -353,11 +352,11 @@ export default function VibeCoderPortfolioSection({
     const r = e.currentTarget.getBoundingClientRect();
     const nx = ((e.clientX - r.left) / Math.max(r.width, 1)) * 2 - 1;
     const ny = ((e.clientY - r.top) / Math.max(r.height, 1)) * 2 - 1;
-    folderSceneRef.current?.setPointer(nx, ny);
+    laptopSceneRef.current?.setPointer(nx, ny);
   };
 
   const handleFolderPointerLeave = () => {
-    folderSceneRef.current?.setPointer(0, 0);
+    laptopSceneRef.current?.setPointer(0, 0);
   };
 
   return (
@@ -398,11 +397,11 @@ export default function VibeCoderPortfolioSection({
                 Real shipped systems.
               </h2>
               <p className="mt-2 text-sm text-[#FAF8F4]/75 max-w-md mx-auto">
-                All {projects.length} production projects organized into {folderGroups.length} folders. Scroll down or click the 3D folder to browse.
+                Scroll down to open the workstation and inspect all {projects.length} shipped production projects.
               </p>
             </div>
 
-            {/* Real Three.js WebGL 3D Folder Canvas */}
+            {/* Real Three.js WebGL 3D Scroll-Opening Laptop Canvas */}
             <div
               ref={folderStageRef}
               onClick={() => jumpToFolder(0)}
@@ -417,13 +416,13 @@ export default function VibeCoderPortfolioSection({
                 }
               }}
               style={{ cursor: 'pointer' }}
-              className="relative w-[560px] h-[390px] max-w-[90vw] will-change-transform"
-              title="Scroll or click to open 3D portfolio folder"
+              className="relative w-[640px] h-[420px] max-w-[92vw] will-change-transform"
+              title="Scroll or click to open 3D workstation"
             >
               <canvas
                 ref={folderCanvasRef}
                 className="w-full h-full block"
-                aria-label="Interactive 3D portfolio folder"
+                aria-label="Interactive 3D scroll-opening laptop workstation"
               />
             </div>
           </div>
@@ -438,7 +437,7 @@ export default function VibeCoderPortfolioSection({
               <div className="shell max-w-6xl px-0 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-[#052B21]/95 px-3.5 py-1.5 font-mono text-[11.5px] font-medium text-[#FAF8F4]">
-                    <Folder size={13} className="text-[#E5C98B]" />
+                    <Laptop size={13} className="text-[#E5C98B]" />
                     Bramastyo / Work
                   </span>
 

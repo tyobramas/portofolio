@@ -2,6 +2,7 @@ import { Download, ArrowDown } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import KineticSignalCanvas from './KineticSignalCanvas';
 import HangingIdBadge from './HangingIdBadge';
+import HeroSignalCard from './HeroSignalCard';
 import { downloadCvPdf } from '../../utils/downloadCv';
 import type { SystemConfig } from '../../types';
 
@@ -15,7 +16,10 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
       {/* ── Kinetic Signal Oscilloscope & Acoustic Keystroke Lattice ── */}
       <KineticSignalCanvas />
 
-      {/* ── Interactive Draggable Hanging ID Lanyard Badge (Desktop XL+) ── */}
+      {/* ── Left Flank Live Keyboard Signal Instrument (Desktop XL+) ── */}
+      <HeroSignalCard />
+
+      {/* ── Right Flank Interactive Draggable Hanging ID Lanyard Badge (Desktop XL+) ── */}
       <HangingIdBadge avatarUrl={config.ownerAvatar || '/images/profile-hud.webp'} />
 
       <div className="shell relative z-10 max-w-5xl mx-auto px-3 sm:px-6">
