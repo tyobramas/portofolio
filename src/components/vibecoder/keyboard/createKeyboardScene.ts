@@ -112,13 +112,10 @@ function sculptedKeycapGeometry(w: number, d: number, h: number): THREE.BufferGe
   geo.translate(0, 0.035, 0);
 
   const pos = geo.attributes.position as THREE.BufferAttribute;
-  const topW = w * CFG.capTopScaleX;
-  const topD = d * CFG.capTopScaleZ;
-  const dishDepth = 0.032;
 
   for (let i = 0; i < pos.count; i++) {
     let x = pos.getX(i);
-    let y = pos.getY(i);
+    const y = pos.getY(i);
     let z = pos.getZ(i);
 
     const t = Math.max(0, Math.min(1, y / h));
@@ -129,15 +126,6 @@ function sculptedKeycapGeometry(w: number, d: number, h: number): THREE.BufferGe
 
     x *= scaleX;
     z = z * scaleZ + easeT * CFG.capTopShiftZ;
-
-    // Subtle concave cylindrical/spherical finger scoop on top face (y near h)
-    if (t > 0.86) {
-      const nx = x / (topW * 0.52);
-      const nz = (z - CFG.capTopShiftZ) / (topD * 0.52);
-      const r2 = Math.min(1, nx * nx + nz * nz);
-      const topBlend = (t - 0.86) / 0.14;
-      y -= (1 - r2) * dishDepth * topBlend;
-    }
 
     pos.setXYZ(i, x, y, z);
   }
@@ -564,18 +552,21 @@ export async function createKeyboardScene(
     const capMesh = new THREE.Mesh(geos.cap, capMat);
 
     // Subtle darker lower rim/skirt collar for authentic double-shot PBT depth
-    const faceW = w * CFG.capTopScaleX * 0.9;
-    const faceD = d * CFG.capTopScaleZ * 0.88;
+    const faceW = w * CFG.capTopScaleX * 0.88;
+    const faceD = d * CFG.capTopScaleZ * 0.86;
     const legendMat = new THREE.MeshBasicMaterial({
       map: makeLegendTexture(item, faceW, faceD, fontFamily, anisotropy),
       transparent: true,
       depthWrite: false,
+      toneMapped: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
     });
     legendEntries.push({ item, faceW, faceD, mat: legendMat });
 
     const legendMesh = new THREE.Mesh(geos.legend, legendMat);
-    // Seated cleanly inside the sculpted top finger dish
-    legendMesh.position.set(0, CFG.capHeight - 0.016, CFG.capTopShiftZ);
+    // Seated cleanly flush above the top keycap face (0 z-fighting, razor-sharp double-shot legends!)
+    legendMesh.position.set(0, CFG.capHeight + 0.005, CFG.capTopShiftZ);
 
     cap.add(capMesh, legendMesh);
     capMesh.userData.keyId = item.id;
