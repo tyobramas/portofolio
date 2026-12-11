@@ -1,33 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ArrowUpRight, Check, Copy, Github, Linkedin, Mail } from 'lucide-react';
-import Reveal from '../Reveal';
+import { ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
+import { downloadCvPdf } from '../../utils/downloadCv';
 import type { SystemConfig } from '../../types';
 
 interface VibeCoderDirectEngagementProps {
   config: SystemConfig;
+  onNavigate?: (path: string) => void;
 }
 
 const HELP_OPTIONS = [
-  {
-    id: 'product',
-    label: 'Web or Mobile App',
-    desc: 'Build a new SaaS, internal tool, ERP, or Flutter app',
-  },
-  {
-    id: 'ai',
-    label: 'AI & Automation',
-    desc: 'Add LLM search, agents, or automate manual workflows',
-  },
-  {
-    id: 'remote',
-    label: 'Remote Senior Developer',
-    desc: 'Join your engineering team on contract or retainer',
-  },
+  { id: 'product', label: 'Web or Mobile App' },
+  { id: 'ai', label: 'AI & Automation' },
+  { id: 'remote', label: 'Remote Senior Developer' },
 ];
 
 const TIMELINES = [
   { id: 'now', label: 'Right away' },
-  { id: 'soon', label: 'Next 1–3 months' },
+  { id: 'soon', label: '1–3 months' },
   { id: 'exploring', label: 'Just exploring' },
 ];
 
@@ -44,7 +33,10 @@ function getJakartaTime(): string {
   }
 }
 
-export default function VibeCoderDirectEngagement({ config }: VibeCoderDirectEngagementProps) {
+export default function VibeCoderDirectEngagement({
+  config,
+  onNavigate,
+}: VibeCoderDirectEngagementProps) {
   const email = config.ownerEmail || 'bramastyodevops@gmail.com';
   const [selectedHelp, setSelectedHelp] = useState<string>('product');
   const [selectedTimeline, setSelectedTimeline] = useState<string>('now');
@@ -90,114 +82,105 @@ export default function VibeCoderDirectEngagement({ config }: VibeCoderDirectEng
     setTimeout(() => setCopiedNote(false), 2200);
   };
 
+  const marqueeText =
+    'LET’S BUILD SOMETHING THAT SHIPS · WEB · FLUTTER · PRACTICAL AI · REMOTE WORLDWIDE · ';
+
   return (
-    <section
+    <footer
       id="contact"
-      className="py-14 sm:py-20 bg-[#FAF8F4] border-t border-[#E6DFD2]"
+      className="relative overflow-hidden bg-[#064E3B] text-[#FAF8F4] pt-16 sm:pt-24 pb-10 border-t border-[#0A644C]"
     >
-      <div className="shell max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* LEFT: Warm, Direct Human Intro & Practical Details (5 cols) */}
-          <Reveal className="lg:col-span-5 space-y-6" variant="fade-right">
-            <div className="space-y-3">
-              <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[#065F46]">
-                Contact
-              </p>
-              <h2 className="font-brand text-3xl sm:text-[40px] font-semibold text-[#161614] tracking-[-0.025em] leading-[1.12]">
-                Have a project in mind? Let&apos;s talk.
-              </h2>
-              <p className="text-[14px] text-[#524F48] leading-relaxed">
-                Whether you&apos;re building a new product from scratch, automating repetitive work with AI, or need an experienced developer for your remote team — send a quick note and I&apos;ll get back to you within 24 hours.
-              </p>
+      {/* Blueprint Grid Overlay */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.14]"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(243,234,214,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(243,234,214,0.35) 1px, transparent 1px)',
+          backgroundSize: '36px 36px',
+        }}
+        aria-hidden="true"
+      />
+
+      {/* Dual-Track Tilted Kinetic Background Marquee (Pure CSS GPU Animation) */}
+      <div
+        className="pointer-events-none absolute inset-x-[-10%] top-1/2 -translate-y-1/2 -rotate-[4deg] space-y-3 select-none opacity-85"
+        aria-hidden="true"
+      >
+        <div className="flex whitespace-nowrap animate-marquee-left">
+          <span
+            className="font-brand text-6xl sm:text-8xl font-semibold tracking-[-0.03em] text-transparent"
+            style={{ WebkitTextStroke: '1.5px rgba(229, 201, 139, 0.28)' }}
+          >
+            {marqueeText}
+            {marqueeText}
+          </span>
+        </div>
+        <div className="flex whitespace-nowrap animate-marquee-right">
+          <span className="font-brand text-6xl sm:text-8xl font-semibold tracking-[-0.03em] text-[#043629]/60">
+            {marqueeText}
+            {marqueeText}
+          </span>
+        </div>
+      </div>
+
+      {/* Centered 3D-Tilting OS Closing Window (work-with-bramastyo.app) */}
+      <div className="shell relative z-10 max-w-3xl px-4">
+        <div
+          data-tilt="3.2"
+          className="rounded-[24px] border-2 border-[#161614]/30 bg-[#FAF8F4] text-[#161614] shadow-[0_32px_70px_-20px_rgba(0,0,0,0.52),0_10px_0_0_rgba(4,54,41,0.55)] overflow-hidden"
+        >
+          {/* OS Dialog Titlebar */}
+          <div className="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-[#161614] text-[#FAF8F4]">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="font-mono text-[11px] font-medium tracking-wide truncate">
+                work-with-bramastyo.app
+              </span>
             </div>
-
-            {/* Honest, Grounded Working Style */}
-            <ul className="space-y-2.5 pt-4 border-t border-[#E6DFD2] text-[13px] text-[#353430]">
-              <li className="flex items-start gap-2.5">
-                <Check size={14} className="text-[#065F46] shrink-0 mt-0.5" strokeWidth={2.5} />
-                <span>You work directly with me — no middlemen or junior handoffs.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check size={14} className="text-[#065F46] shrink-0 mt-0.5" strokeWidth={2.5} />
-                <span>Full code ownership, clean handover, and NDA ready.</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <Check size={14} className="text-[#065F46] shrink-0 mt-0.5" strokeWidth={2.5} />
-                <span>Remote-friendly with daily overlap for US, EU, and APAC teams.</span>
-              </li>
-            </ul>
-
-            {/* Direct Email & Timezone */}
-            <div className="rounded-2xl bg-[#F3EFE6] border border-[#E6DFD2] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2 text-xs">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#065F46]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                  Available for work
-                </span>
-                <span className="font-mono text-[11px] text-[#78746A] tabular">
-                  Jakarta · {jakartaTime} WIB
-                </span>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="hidden sm:inline font-mono text-[10.5px] text-white/60 tabular">
+                Jakarta · {jakartaTime} WIB
+              </span>
+              <div className="flex items-center gap-1" aria-hidden="true">
+                <span className="h-2.5 w-2.5 rounded-[3px] border border-white/30" />
+                <span className="h-2.5 w-2.5 rounded-[3px] border border-white/30" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#E5C98B]" />
               </div>
-
-              <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#E5DEC9]">
-                <a
-                  href={`mailto:${email}`}
-                  className="font-mono text-[13px] font-medium text-[#161614] hover:text-[#065F46] transition-colors truncate"
-                >
-                  {email}
-                </a>
-                <button
-                  type="button"
-                  onClick={handleCopyEmail}
-                  className="inline-flex items-center gap-1 rounded-full border border-[#DCD5C7] bg-white px-2.5 py-1 text-[11px] font-medium text-[#2E2D29] hover:border-[#161614] transition-colors shrink-0 cursor-pointer"
-                >
-                  {copiedEmail ? (
-                    <Check size={11} className="text-emerald-600" />
-                  ) : (
-                    <Copy size={11} className="text-[#78746A]" />
-                  )}
-                  <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
-                </button>
-              </div>
-
-              {(config.ownerLinkedIn || config.ownerGithub) && (
-                <div className="flex items-center gap-4 pt-1 text-xs font-medium text-[#57544D]">
-                  {config.ownerLinkedIn && (
-                    <a
-                      href={config.ownerLinkedIn}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 hover:text-[#161614] transition-colors"
-                    >
-                      <Linkedin size={13} />
-                      <span>LinkedIn</span>
-                    </a>
-                  )}
-                  {config.ownerGithub && (
-                    <a
-                      href={config.ownerGithub}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 hover:text-[#161614] transition-colors"
-                    >
-                      <Github size={13} />
-                      <span>GitHub</span>
-                    </a>
-                  )}
-                </div>
-              )}
             </div>
-          </Reveal>
+          </div>
 
-          {/* RIGHT: Clean, Frictionless Quick Project Note (7 cols) */}
-          <Reveal className="lg:col-span-7" variant="fade-left" delay={70}>
-            <div className="rounded-2xl border border-[#E5DEC9] bg-white p-5 sm:p-7 shadow-[0_14px_40px_-28px_rgba(20,20,19,0.12)] space-y-6">
-              {/* 1. What do you need help with? */}
-              <div className="space-y-2.5">
-                <p className="text-xs font-semibold text-[#161614]">
-                  What do you need help with?
+          {/* Dialog Body */}
+          <div className="p-6 sm:p-8 lg:p-9 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+              <div className="space-y-2 max-w-lg">
+                <h2 className="font-brand text-3xl sm:text-[42px] font-semibold tracking-[-0.03em] leading-[1.06] text-[#161614]">
+                  Have a project in mind? Let&apos;s build it.
+                </h2>
+                <p className="text-[13.5px] sm:text-[14.5px] text-[#524F48] leading-relaxed">
+                  You work directly with me — no middlemen, clean code ownership, NDA ready, and replies within 24 hours.
                 </p>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              </div>
+
+              {/* Mini Avatar Seal */}
+              <div className="hidden sm:block shrink-0">
+                <div className="h-14 w-14 rounded-2xl border border-[#DFD7C8] bg-[#F2EDE3] overflow-hidden shadow-sm">
+                  <img
+                    src={config.ownerAvatar || '/images/profile-hud.webp'}
+                    alt={config.ownerName}
+                    width={56}
+                    height={56}
+                    loading="lazy"
+                    decoding="async"
+                    className="h-full w-full object-cover object-top"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Compact Interactive Scope Chooser */}
+            <div className="space-y-4 pt-4 border-t border-[#E6DFD2]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
                   {HELP_OPTIONS.map((opt) => {
                     const active = selectedHelp === opt.id;
                     return (
@@ -206,30 +189,19 @@ export default function VibeCoderDirectEngagement({ config }: VibeCoderDirectEng
                         type="button"
                         onClick={() => setSelectedHelp(opt.id)}
                         aria-pressed={active}
-                        className={`text-left rounded-xl border p-3.5 transition-all cursor-pointer ${
+                        className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
                           active
-                            ? 'border-[#065F46] bg-[#F2F8F5]'
-                            : 'border-[#E6DFD2] bg-[#FAF8F4]/70 hover:border-[#BDB4A2] hover:bg-white'
+                            ? 'border-[#065F46] bg-[#065F46] text-[#FAF8F4]'
+                            : 'border-[#DFD8CA] bg-white text-[#4A4944] hover:border-[#161614]'
                         }`}
                       >
-                        <p className="text-[13px] font-semibold text-[#161614] leading-snug">
-                          {opt.label}
-                        </p>
-                        <p className="text-[11.5px] text-[#6E6A61] mt-1 leading-snug">
-                          {opt.desc}
-                        </p>
+                        {opt.label}
                       </button>
                     );
                   })}
                 </div>
-              </div>
 
-              {/* 2. Timeline */}
-              <div className="space-y-2">
-                <p className="text-xs font-semibold text-[#161614]">
-                  When are you looking to start?
-                </p>
-                <div className="flex flex-wrap gap-2">
+                <div className="flex flex-wrap gap-1.5">
                   {TIMELINES.map((t) => {
                     const active = selectedTimeline === t.id;
                     return (
@@ -238,10 +210,10 @@ export default function VibeCoderDirectEngagement({ config }: VibeCoderDirectEng
                         type="button"
                         onClick={() => setSelectedTimeline(t.id)}
                         aria-pressed={active}
-                        className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                        className={`rounded-full border px-3 py-1 text-[11px] font-medium transition-colors cursor-pointer ${
                           active
                             ? 'border-[#161614] bg-[#161614] text-[#FAF8F4]'
-                            : 'border-[#E5DEC9] bg-[#FAF8F4] text-[#4A4944] hover:border-[#161614]'
+                            : 'border-[#E5DEC9] bg-[#F3EFE6] text-[#5B5850] hover:border-[#161614]'
                         }`}
                       >
                         {t.label}
@@ -251,58 +223,123 @@ export default function VibeCoderDirectEngagement({ config }: VibeCoderDirectEng
                 </div>
               </div>
 
-              {/* 3. Optional short note */}
-              <div className="space-y-2">
-                <label
-                  htmlFor="project-short-note"
-                  className="text-xs font-semibold text-[#161614] block"
-                >
-                  Short note <span className="font-normal text-[#8A857A]">(optional)</span>
-                </label>
-                <textarea
-                  id="project-short-note"
-                  rows={2}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder="Tell me a little about what you're building or the problem you want to solve..."
-                  className="w-full rounded-xl border border-[#E5DEC9] bg-[#FAF8F4]/60 px-3.5 py-2.5 text-[13px] text-[#161614] placeholder:text-[#9A9488] focus:border-[#065F46] focus:bg-white focus:outline-none transition-colors resize-none"
-                />
-              </div>
+              <input
+                type="text"
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                aria-label="Short project note"
+                placeholder="Optional note — e.g. Flutter app, ERP dashboard, or AI automation..."
+                className="w-full rounded-xl border border-[#DFD8CA] bg-white px-4 py-2.5 text-[13px] text-[#161614] placeholder:text-[#9A9488] focus:border-[#065F46] focus:outline-none transition-colors"
+              />
 
-              {/* Actions */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
+              {/* Magnetic Conversion CTAs */}
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <a
                   href={mailtoHref}
-                  className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-[#161614] px-6 py-3 text-[13px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.99] transition-all cursor-pointer"
+                  data-magnet="0.24"
+                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full bg-[#161614] px-6 py-3 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#065F46] transition-colors cursor-pointer"
                 >
-                  <Mail size={14} />
+                  <Mail size={14} className="text-[#E5C98B]" />
                   <span>Send email</span>
-                  <ArrowUpRight size={14} />
+                  <ArrowUpRight size={14} className="text-[#E5C98B]" />
                 </a>
 
                 <button
                   type="button"
                   onClick={handleCopyNote}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#DCD5C7] bg-white px-5 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] transition-all cursor-pointer shrink-0"
-                  title="Copy pre-filled message and email to paste into Gmail, WhatsApp, or Slack"
+                  data-magnet="0.18"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-white px-5 py-3 text-[13px] font-semibold text-[#161614] hover:border-[#161614] transition-colors cursor-pointer"
                 >
                   {copiedNote ? (
                     <Check size={14} className="text-emerald-600" />
                   ) : (
                     <Copy size={13} className="text-[#78746A]" />
                   )}
-                  <span>{copiedNote ? 'Copied!' : 'Copy email & note'}</span>
+                  <span>{copiedNote ? 'Copied!' : 'Copy brief & email'}</span>
+                </button>
+
+                {config.ownerLinkedIn && (
+                  <a
+                    href={config.ownerLinkedIn}
+                    target="_blank"
+                    rel="noreferrer"
+                    data-magnet="0.18"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-[#F3EFE6] px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-colors"
+                  >
+                    <Linkedin size={13} />
+                    <span>LinkedIn</span>
+                  </a>
+                )}
+
+                <button
+                  type="button"
+                  onClick={() => downloadCvPdf()}
+                  data-magnet="0.18"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-[#F3EFE6] px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-colors cursor-pointer"
+                >
+                  <Download size={13} />
+                  <span>CV</span>
                 </button>
               </div>
-
-              {/* Reassuring Human Footnote */}
-              <p className="text-[12px] text-[#78746A] pt-3 border-t border-[#F0EBE1]">
-                First step is always a simple 20–30 minute call to understand your goals and see if we&apos;re a good fit — no pressure, no sales pitch.
-              </p>
             </div>
-          </Reveal>
+
+            {/* Direct Email Strip */}
+            <div className="pt-4 border-t border-[#ECE6DA] flex flex-wrap items-center justify-between gap-2 text-xs text-[#6E6A61]">
+              <div className="flex items-center gap-2">
+                <span className="font-mono text-[#161614] font-medium select-all">{email}</span>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="font-mono text-[10.5px] text-[#065F46] hover:underline cursor-pointer"
+                >
+                  {copiedEmail ? '(copied)' : '(copy)'}
+                </button>
+              </div>
+              <span className="text-[11.5px]">First step: quick 20–30 min chat, no sales pitch.</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Clean Single-Line Colophon Beneath the Dialog */}
+        <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#FAF8F4]/70">
+          <div className="flex items-center gap-2.5">
+            <span className="font-brand text-base font-semibold text-[#FAF8F4]">
+              Bramastyo<span className="text-[#E5C98B]">.</span>
+            </span>
+            <span className="opacity-40">·</span>
+            <span>
+              © {new Date().getFullYear()} {config.ownerName} · Jakarta, Indonesia
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4">
+            {config.ownerGithub && (
+              <a
+                href={config.ownerGithub}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 hover:text-white transition-colors"
+              >
+                <Github size={13} />
+                <span>GitHub</span>
+              </a>
+            )}
+            <span className="inline-flex items-center gap-1.5 text-[#E5C98B]">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Remote worldwide
+            </span>
+            {onNavigate && (
+              <button
+                type="button"
+                onClick={() => onNavigate('/stats')}
+                className="font-mono text-[10.5px] text-white/45 hover:text-white transition-colors cursor-pointer"
+              >
+                stats
+              </button>
+            )}
+          </div>
         </div>
       </div>
-    </section>
+    </footer>
   );
 }

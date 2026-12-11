@@ -34,8 +34,8 @@ function canUse3D() {
       cachedCanUse3D = false;
       return false;
     }
-    const c = document.createElement('canvas');
-    cachedCanUse3D = !!c.getContext('webgl2'); // three r163+ wajib WebGL2
+    // Lightweight capability check without spinning up a throwaway WebGL2 context during parse
+    cachedCanUse3D = 'WebGL2RenderingContext' in window;
     return cachedCanUse3D;
   } catch {
     cachedCanUse3D = false;

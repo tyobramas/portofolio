@@ -81,7 +81,8 @@ export default function VibeCoderCertificatesVault({
                       setSelectedCert(cert);
                     }
                   }}
-                  className={`h-full group rounded-2xl border border-[#E5DEC9] bg-white p-4 hover:border-[#BDB4A2] hover:shadow-[0_14px_32px_-20px_rgba(20,20,19,0.14)] transition-all cursor-pointer flex ${
+                  style={{ cursor: 'zoom-in' }}
+                  className={`h-full group rounded-2xl border border-[#E5DEC9] bg-white p-4 hover:border-[#BDB4A2] hover:shadow-[0_14px_32px_-20px_rgba(20,20,19,0.14)] transition-all flex ${
                     isWide ? 'flex-col sm:flex-row gap-4' : 'flex-col justify-between gap-3'
                   } focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#065F46] focus-visible:ring-offset-2`}
                 >

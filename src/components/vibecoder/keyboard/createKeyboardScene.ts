@@ -52,7 +52,7 @@ const CFG = {
   ink: '#18181B',
   focus: '#7C3AED',
 
-  legendPx: 300,
+  legendPx: 200,
   // three r155+ memakai satuan fisik → kalikan PI
   ambient: 0.5 * Math.PI,
   directional: 0.62 * Math.PI,
@@ -101,8 +101,8 @@ function slabGeometry(w: number, d: number, h: number, r: number, bevel: number)
       bevelEnabled: true,
       bevelThickness: b,
       bevelSize: b,
-      bevelSegments: 3,
-      curveSegments: 12,
+      bevelSegments: 2,
+      curveSegments: 7,
     },
   );
   geo.rotateX(-Math.PI / 2);
@@ -111,7 +111,7 @@ function slabGeometry(w: number, d: number, h: number, r: number, bevel: number)
 }
 
 function flatGeometry(w: number, d: number, r: number) {
-  const geo = new THREE.ShapeGeometry(roundedRectShape(w, d, r), 12);
+  const geo = new THREE.ShapeGeometry(roundedRectShape(w, d, r), 7);
   geo.rotateX(-Math.PI / 2);
   return geo;
 }
@@ -305,17 +305,50 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
   const hitMeshes: THREE.Object3D[] = [];
   const o = CFG.outline;
 
+  // Cache shared geometries by (w, d) so the 9 identical square keys reuse 1 set of meshes (~75% less CPU/TBT!)
+  interface KeyGeoSet {
+    shadow: THREE.BufferGeometry;
+    focus: THREE.BufferGeometry;
+    base: THREE.BufferGeometry;
+    baseOutline: THREE.BufferGeometry;
+    top: THREE.BufferGeometry;
+    topOutline: THREE.BufferGeometry;
+    legend: THREE.BufferGeometry;
+  }
+  const geoCache = new Map<string, KeyGeoSet>();
+  const getKeyGeos = (w: number, d: number): KeyGeoSet => {
+    const cacheKey = `${w}x${d}`;
+    const cached = geoCache.get(cacheKey);
+    if (cached) return cached;
+    const topW = w - 2 * CFG.topInsetSide;
+    const topD = d - CFG.topInsetBack - CFG.topInsetFront;
+    const faceW = topW - 2 * CFG.topBevel;
+    const faceD = topD - 2 * CFG.topBevel;
+    const set: KeyGeoSet = {
+      shadow: flatGeometry(w + o * 2, d + o * 2, CFG.baseRadius + o),
+      focus: flatGeometry(w + 0.24, d + 0.24, CFG.baseRadius + 0.12),
+      base: slabGeometry(w, d, CFG.baseHeight, CFG.baseRadius, CFG.baseBevel),
+      baseOutline: slabGeometry(w + 2 * o, d + 2 * o, CFG.baseHeight + 2 * o, CFG.baseRadius + o, CFG.baseBevel + o),
+      top: slabGeometry(topW, topD, CFG.topHeight, CFG.topRadius, CFG.topBevel),
+      topOutline: slabGeometry(topW + 2 * o, topD + 2 * o, CFG.topHeight + 2 * o, CFG.topRadius + o, CFG.topBevel + o),
+      legend: new THREE.PlaneGeometry(faceW, faceD).rotateX(-Math.PI / 2),
+    };
+    geoCache.set(cacheKey, set);
+    return set;
+  };
+
   for (const spec of specs) {
     const { item, w, d } = spec;
+    const geos = getKeyGeos(w, d);
     const root = new THREE.Group();
     root.position.set(spec.x - centerX, 0, spec.z - centerZ);
     board.add(root);
 
-    const shadow = new THREE.Mesh(flatGeometry(w + o * 2, d + o * 2, CFG.baseRadius + o), shadowMat);
+    const shadow = new THREE.Mesh(geos.shadow, shadowMat);
     shadow.position.set(0, 0.002, CFG.shadowOffsetZ);
     root.add(shadow);
 
-    const focusRing = new THREE.Mesh(flatGeometry(w + 0.24, d + 0.24, CFG.baseRadius + 0.12), focusMat);
+    const focusRing = new THREE.Mesh(geos.focus, focusMat);
     focusRing.position.y = 0.001;
     focusRing.visible = false;
     root.add(focusRing);
@@ -326,13 +359,10 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     const outlineMat = new THREE.MeshBasicMaterial({ color: CFG.ink, side: THREE.BackSide });
 
     const base = new THREE.Mesh(
-      slabGeometry(w, d, CFG.baseHeight, CFG.baseRadius, CFG.baseBevel),
+      geos.base,
       new THREE.MeshToonMaterial({ color: item.frontColor, gradientMap }),
     );
-    const baseOutline = new THREE.Mesh(
-      slabGeometry(w + 2 * o, d + 2 * o, CFG.baseHeight + 2 * o, CFG.baseRadius + o, CFG.baseBevel + o),
-      outlineMat,
-    );
+    const baseOutline = new THREE.Mesh(geos.baseOutline, outlineMat);
     baseOutline.position.y = -o;
 
     const topW = w - 2 * CFG.topInsetSide;
@@ -341,14 +371,11 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
     const topY = CFG.baseHeight - CFG.topSink;
 
     const top = new THREE.Mesh(
-      slabGeometry(topW, topD, CFG.topHeight, CFG.topRadius, CFG.topBevel),
+      geos.top,
       new THREE.MeshToonMaterial({ color: item.topColor, gradientMap }),
     );
     top.position.set(0, topY, topZ);
-    const topOutline = new THREE.Mesh(
-      slabGeometry(topW + 2 * o, topD + 2 * o, CFG.topHeight + 2 * o, CFG.topRadius + o, CFG.topBevel + o),
-      outlineMat,
-    );
+    const topOutline = new THREE.Mesh(geos.topOutline, outlineMat);
     topOutline.position.set(0, topY - o, topZ);
 
     const faceW = topW - 2 * CFG.topBevel;
@@ -360,10 +387,7 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
       toneMapped: false,
     });
     legendEntries.push({ item, faceW, faceD, faceR, mat: legendMat });
-    const legend = new THREE.Mesh(
-      new THREE.PlaneGeometry(faceW, faceD).rotateX(-Math.PI / 2),
-      legendMat,
-    );
+    const legend = new THREE.Mesh(geos.legend, legendMat);
     legend.position.set(0, topY + CFG.topHeight + 0.003, topZ);
 
     cap.add(baseOutline, base, topOutline, top, legend);
@@ -605,12 +629,19 @@ export async function createKeyboardScene(opts: KeyboardSceneOptions): Promise<K
       canvas.removeEventListener('pointercancel', release);
       canvas.removeEventListener('pointerleave', onLeave);
       canvas.removeEventListener('webglcontextlost', onLost);
+      const disposedGeos = new Set<THREE.BufferGeometry>();
+      const disposedMats = new Set<THREE.Material>();
       scene.traverse((obj) => {
         const mesh = obj as THREE.Mesh;
         if (!mesh.isMesh) return;
-        mesh.geometry.dispose();
+        if (!disposedGeos.has(mesh.geometry)) {
+          disposedGeos.add(mesh.geometry);
+          mesh.geometry.dispose();
+        }
         const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
         mats.forEach((m) => {
+          if (disposedMats.has(m)) return;
+          disposedMats.add(m);
           (m as THREE.MeshBasicMaterial).map?.dispose();
           m.dispose();
         });

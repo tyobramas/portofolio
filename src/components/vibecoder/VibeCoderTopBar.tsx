@@ -165,11 +165,12 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
           <a
             href="#contact"
+            data-magnet="0.2"
             onClick={(e) => {
               e.preventDefault();
               handleNavClick('#contact');
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#161614] px-4 sm:px-5 py-2 text-[12px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.98] transition-all cursor-pointer group"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#161614] px-4 sm:px-5 py-2 text-[12px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.98] transition-colors cursor-pointer group"
           >
             <span>Get in touch</span>
             <ArrowUpRight

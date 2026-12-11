@@ -75,7 +75,7 @@ export default function TechOrbitAvatar({
   useEffect(() => {
     let animId = 0;
     let running = false;
-    let inView = true;
+    let inView = false;
     let angle = 0;
 
     const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');

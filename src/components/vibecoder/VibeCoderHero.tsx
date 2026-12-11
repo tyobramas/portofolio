@@ -1,6 +1,7 @@
 import { Download, ArrowDown } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import CinematicCloudParallax from './CinematicCloudParallax';
+import HangingIdBadge from './HangingIdBadge';
 import { downloadCvPdf } from '../../utils/downloadCv';
 import type { SystemConfig } from '../../types';
 
@@ -23,6 +24,9 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
 
       {/* ── Multi-Depth Stacked Cloud Parallax (Preserved 100%) ── */}
       <CinematicCloudParallax />
+
+      {/* ── Interactive Draggable Hanging ID Lanyard Badge (Desktop XL+) ── */}
+      <HangingIdBadge avatarUrl={config.ownerAvatar || '/images/profile-hud.webp'} />
 
       <div className="shell relative z-10 max-w-5xl mx-auto px-3 sm:px-6">
         {/* Clean, Human Hero Copy (Keyword-rich H1 for SEO without sounding robotic) */}
@@ -53,11 +57,12 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
           Click any key — or type on your keyboard — to jump to a section
         </p>
 
-        {/* Clean Human CTAs */}
+        {/* Clean Human CTAs with Magnetic Pointer Physics */}
         <div className="flex flex-wrap items-center justify-center gap-3">
           <button
             onClick={() => downloadCvPdf()}
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#161614] px-6 py-2.5 text-[13px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.98] transition-all cursor-pointer"
+            data-magnet="0.22"
+            className="inline-flex items-center justify-center gap-2 rounded-full bg-[#161614] px-6 py-2.5 text-[13px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.98] transition-colors cursor-pointer"
           >
             <Download size={14} />
             <span>Download CV</span>
@@ -65,7 +70,8 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
 
           <a
             href="#projects"
-            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D8D0C1] bg-white/85 px-6 py-2.5 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-all cursor-pointer"
+            data-magnet="0.18"
+            className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D8D0C1] bg-white/85 px-6 py-2.5 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-colors cursor-pointer"
           >
             <span>See my work</span>
             <ArrowDown size={14} className="text-[#6E6A61]" />

@@ -82,10 +82,11 @@ export default function CinematicCloudParallax() {
         }}
       >
         <img
-          src="/images/clouds/cloud_layer_mid_flip.png"
+          src="/images/clouds/cloud_layer_mid_flip.webp"
           alt=""
           className="w-full h-auto drop-shadow-[0_10px_24px_rgba(24,24,27,0.035)]"
           loading="eager"
+          decoding="async"
         />
       </div>
 
@@ -100,10 +101,11 @@ export default function CinematicCloudParallax() {
         }}
       >
         <img
-          src="/images/clouds/cloud_natural_puffy.png"
+          src="/images/clouds/cloud_natural_puffy.webp"
           alt=""
           className="w-full h-auto drop-shadow-[0_6px_16px_rgba(24,24,27,0.025)]"
           loading="eager"
+          decoding="async"
         />
       </div>
 
@@ -118,10 +120,11 @@ export default function CinematicCloudParallax() {
         }}
       >
         <img
-          src="/images/clouds/cloud_natural_sweep.png"
+          src="/images/clouds/cloud_natural_sweep.webp"
           alt=""
           className="w-full h-auto drop-shadow-[0_12px_28px_rgba(24,24,27,0.038)]"
           loading="eager"
+          decoding="async"
         />
       </div>
 
@@ -136,10 +139,11 @@ export default function CinematicCloudParallax() {
         }}
       >
         <img
-          src="/images/clouds/cloud_layer_front.png"
+          src="/images/clouds/cloud_layer_front.webp"
           alt=""
           className="w-full h-auto drop-shadow-[0_12px_26px_rgba(24,24,27,0.035)]"
           loading="eager"
+          decoding="async"
         />
       </div>
 
@@ -154,10 +158,11 @@ export default function CinematicCloudParallax() {
         }}
       >
         <img
-          src="/images/clouds/cloud_natural_lower_left.png"
+          src="/images/clouds/cloud_natural_lower_left.webp"
           alt=""
           className="w-full h-auto drop-shadow-[0_6px_14px_rgba(24,24,27,0.02)]"
-          loading="eager"
+          loading="lazy"
+          decoding="async"
         />
       </div>
 
@@ -172,10 +177,11 @@ export default function CinematicCloudParallax() {
         }}
       >
         <img
-          src="/images/clouds/cloud_left_soft_trail.png"
+          src="/images/clouds/cloud_left_soft_trail.webp"
           alt=""
           className="w-full h-auto drop-shadow-[0_4px_12px_rgba(24,24,27,0.018)]"
-          loading="eager"
+          loading="lazy"
+          decoding="async"
         />
       </div>
     </div>
