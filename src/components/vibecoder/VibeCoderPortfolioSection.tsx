@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronUp,
   Folder,
   Laptop,
@@ -22,9 +24,11 @@ interface FolderGroup {
   blurb: string;
   noteText: string;
   noteColor: string;
-  flipLayout?: boolean;
   projects: Project[];
 }
+
+const TUNNEL_START_P = 0.28;
+const TUNNEL_END_P = 0.98;
 
 function clamp01(v: number) {
   return Math.max(0, Math.min(1, v));
@@ -36,6 +40,36 @@ function mapRange(v: number, inMin: number, inMax: number) {
 
 function easeOutCubic(t: number) {
   return 1 - Math.pow(1 - t, 3);
+}
+
+/**
+ * Wide dwell-plateau curve:
+ * Each folder locks completely steady (0 blur, 100% crisp) across ~68% of its scroll segment,
+ * then smoothly eases into the next folder over the remaining ~32% transition band.
+ */
+function mapTunnelToPlateauFloatIdx(tunnelP: number, count: number): number {
+  if (count <= 1) return 0;
+  const t = clamp01(tunnelP);
+  const seg = 1 / count;
+  const transHalf = seg * 0.16;
+
+  for (let i = 0; i < count - 1; i++) {
+    const boundary = (i + 1) * seg;
+    const start = boundary - transHalf;
+    const end = boundary + transHalf;
+    if (t < start) return i;
+    if (t <= end) {
+      const u = (t - start) / (end - start);
+      const eased = u * u * (3 - 2 * u); // smoothstep
+      return i + eased;
+    }
+  }
+  return count - 1;
+}
+
+function getPlateauCenterTunnelP(idx: number, count: number): number {
+  if (count <= 1) return 0;
+  return (idx + 0.5) / count;
 }
 
 function makeWindowFilename(project: Project): string {
@@ -73,57 +107,69 @@ export default function VibeCoderPortfolioSection({
   const [mobileFolderIdx, setMobileFolderIdx] = useState(0);
   const [showFullDirectory, setShowFullDirectory] = useState(false);
 
+  // Partition 100% of ALL projects into 4 mutually exclusive folders (0 dropped, 0 duplicated)
   const folderGroups: FolderGroup[] = useMemo(() => {
-    const aiKeywords = /ai|llm|agent|lunad|rekrut|scraper|omnipipe|face/i;
+    const usedIds = new Set<string>();
+    const aiKeywords = /ai|llm|agent|lunad|rekrut|reflexo|dbram|mcp/i;
+
+    const mobileApps = projects.filter((p) => p.category === 'mobile');
+    mobileApps.forEach((p) => usedIds.add(p.id));
+
     const aiProjects = projects.filter(
       (p) =>
-        aiKeywords.test(p.title) ||
-        p.techStack?.some((t) => /ai|llm|agent|mcp|puppeteer|playwright/i.test(t))
+        !usedIds.has(p.id) &&
+        (aiKeywords.test(p.title) ||
+          p.techStack?.some((t) => /\b(ai|llm|mcp|agent|rag)\b/i.test(t)))
     );
-    const saasErp = projects.filter((p) => p.category === 'saas');
-    const mobileApps = projects.filter((p) => p.category === 'mobile');
-    const webAndApi = projects.filter((p) => p.category === 'web' || p.category === 'api');
+    aiProjects.forEach((p) => usedIds.add(p.id));
+
+    const saasErp = projects.filter((p) => !usedIds.has(p.id) && p.category === 'saas');
+    saasErp.forEach((p) => usedIds.add(p.id));
+
+    const webAndApi = projects.filter((p) => !usedIds.has(p.id));
 
     return [
       {
         id: 'saas',
         tabLabel: 'SaaS & ERP',
         heading: 'SaaS & ERP Systems',
-        blurb: 'Business platforms built for daily operations — databases, inventory, finance, and multi-branch teams.',
-        noteText: 'Real production tools used by real operations teams.',
+        blurb:
+          'Business platforms built for daily operations — finance, warehouse, HR attendance, and multi-branch teams.',
+        noteText: 'Production systems running daily business operations.',
         noteColor: 'bg-[#F3E5B8] text-[#161614]',
-        projects: saasErp.slice(0, 2),
+        projects: saasErp,
       },
       {
         id: 'ai',
         tabLabel: 'AI & Automation',
         heading: 'AI & Automation',
-        blurb: 'Practical LLM agents, document search, and automated hiring or lead pipelines that save hours every week.',
-        noteText: 'Built with guardrails so AI never breaks production.',
+        blurb:
+          'Practical LLM agents, MCP database hubs, automated hiring pipelines, and AI-assisted business workflows.',
+        noteText: 'Built with guardrails so AI stays reliable in production.',
         noteColor: 'bg-[#D6F5E3] text-[#053B2C]',
-        flipLayout: true,
-        projects: (aiProjects.length ? aiProjects : projects).slice(0, 2),
+        projects: aiProjects,
       },
       {
         id: 'mobile',
         tabLabel: 'Mobile Apps',
         heading: 'Flutter Mobile',
-        blurb: 'Single-codebase iOS & Android apps with offline sync, face liveness anti-spoofing, and live GPS tracking.',
-        noteText: 'Smooth 60fps UI that works even on weak field signal.',
+        blurb:
+          'Single-codebase iOS & Android apps with offline sync, face liveness anti-spoofing, and live GPS tracking.',
+        noteText: 'Smooth 60fps mobile UX built for real field conditions.',
         noteColor: 'bg-[#FCE7CF] text-[#3B2611]',
-        projects: mobileApps.slice(0, 2),
+        projects: mobileApps,
       },
       {
         id: 'web',
         tabLabel: 'Web & APIs',
         heading: 'Web & Data APIs',
-        blurb: 'Fast portals, customer catalogs, and high-throughput backend pipelines designed to stay reliable.',
-        noteText: 'Clean APIs & databases your team can scale.',
+        blurb:
+          'Interactive 3D dashboards and high-throughput backend scraping & data pipelines engineered for reliability.',
+        noteText: 'Fast APIs & data pipelines your team can scale.',
         noteColor: 'bg-[#E3ECFA] text-[#14233C]',
-        flipLayout: true,
-        projects: (webAndApi.length ? webAndApi : projects.slice(-2)).slice(0, 2),
+        projects: webAndApi,
       },
-    ];
+    ].filter((g) => g.projects.length > 0);
   }, [projects]);
 
   const previewImages = useMemo(
@@ -131,7 +177,7 @@ export default function VibeCoderPortfolioSection({
     [projects]
   );
 
-  // Lazy-boot REAL Three.js PBR 3D Folder when user approaches #projects (0 initial TBT cost!)
+  // Lazy-boot REAL Three.js PBR 3D Folder when user approaches #projects (0 initial TBT cost)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const desktopMq = window.matchMedia('(min-width: 1024px)');
@@ -180,7 +226,7 @@ export default function VibeCoderPortfolioSection({
     };
   }, [previewImages, projects.length]);
 
-  // Single lightweight GPU scroll choreography loop (desktop lg+ only)
+  // Single lightweight GPU scroll choreography loop with wide dwell plateaus (desktop lg+ only)
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -189,7 +235,7 @@ export default function VibeCoderPortfolioSection({
 
     let rafId = 0;
     let ticking = false;
-    let lastActiveIdx = 0;
+    let lastActiveIdx = -1;
 
     const update = () => {
       ticking = false;
@@ -200,75 +246,74 @@ export default function VibeCoderPortfolioSection({
       const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
       const p = clamp01(-rect.top / totalScrollable);
 
-      // Phase A: Closed 3D folder -> flap hinges open & sheets fan out -> portal zoom (p: 0.00 -> 0.36)
-      const openP = easeOutCubic(mapRange(p, 0.02, 0.22));
-      const zoomP = easeOutCubic(mapRange(p, 0.20, 0.36));
+      // Phase A: Closed 3D folder -> flap hinges open & sheets fan out -> portal zoom (p: 0.00 -> 0.26)
+      const openP = easeOutCubic(mapRange(p, 0.01, 0.16));
+      const zoomP = easeOutCubic(mapRange(p, 0.14, 0.26));
 
       folderSceneRef.current?.setProgress(openP, zoomP);
 
       if (headingRef.current) {
-        const hOpacity = 1 - mapRange(p, 0.02, 0.16);
+        const hOpacity = 1 - mapRange(p, 0.01, 0.12);
         headingRef.current.style.opacity = hOpacity.toFixed(3);
-        headingRef.current.style.transform = `translate3d(0, ${(-openP * 26).toFixed(1)}px, 0)`;
+        headingRef.current.style.transform = `translate3d(0, ${(-openP * 24).toFixed(1)}px, 0)`;
       }
 
       if (folderStageRef.current) {
-        const fOpacity = 1 - mapRange(p, 0.26, 0.36);
+        const fOpacity = 1 - mapRange(p, 0.19, 0.27);
         folderStageRef.current.style.opacity = fOpacity.toFixed(3);
         folderStageRef.current.style.pointerEvents = fOpacity > 0.15 ? 'auto' : 'none';
       }
 
       if (tunnelRingsRef.current) {
-        const ringOp = mapRange(p, 0.15, 0.35);
+        const ringOp = mapRange(p, 0.12, 0.26);
         tunnelRingsRef.current.style.opacity = ringOp.toFixed(3);
       }
 
-      // Phase B: Workspace fade-in + Clean 4-Folder Z-Depth Tunnel (p: 0.33 -> 1.00)
-      const wsOp = mapRange(p, 0.32, 0.40);
+      // Phase B: Workspace fade-in + Plateau-Locked 4-Folder Stage (p: 0.24 -> 0.98)
+      const wsOp = mapRange(p, 0.23, 0.29);
       if (workspaceRef.current) {
         workspaceRef.current.style.opacity = wsOp.toFixed(3);
         workspaceRef.current.style.pointerEvents = wsOp > 0.45 ? 'auto' : 'none';
       }
 
       const folderCount = folderGroups.length;
-      const tunnelP = mapRange(p, 0.38, 0.96);
-      const floatIdx = tunnelP * (folderCount - 1);
+      const tunnelP = mapRange(p, TUNNEL_START_P, TUNNEL_END_P);
+      const floatIdx = mapTunnelToPlateauFloatIdx(tunnelP, folderCount);
       const nearestIdx = Math.round(floatIdx);
       if (nearestIdx !== lastActiveIdx) {
         lastActiveIdx = nearestIdx;
         setActiveFolderIdx(nearestIdx);
       }
 
-      // Clean depth separation — ZERO muddy double-text overlap!
+      // Clean plateau-locked depth transitions (100% razor sharp during entire dwell plateau!)
       layerRefs.current.forEach((layer, idx) => {
         if (!layer) return;
-        const delta = idx - floatIdx; // 0 = active, >0 = deeper behind, <0 = passed camera
+        const delta = idx - floatIdx;
         const absD = Math.abs(delta);
         let scale = 1;
         let opacity = 1;
         let ty = 0;
-        let blurPx = 0;
 
-        if (delta >= 0) {
-          // Upcoming folder: subtle depth cue only while transitioning, fully hidden at rest so zero ghost clutter!
-          scale = Math.max(0.84, 1 - delta * 0.13);
-          opacity = absD >= 0.72 ? 0 : Math.pow(Math.max(0, 1 - delta / 0.72), 1.8);
-          ty = -delta * 20;
-          blurPx = delta > 0.12 ? Math.min(6, delta * 7) : 0;
+        if (absD < 0.005) {
+          // Locked flat dwell plateau: zero scale drift, zero blur, 100% crisp & clickable
+          scale = 1;
+          opacity = 1;
+          ty = 0;
+        } else if (delta > 0) {
+          scale = Math.max(0.92, 1 - delta * 0.08);
+          opacity = delta >= 0.7 ? 0 : Math.pow(Math.max(0, 1 - delta / 0.7), 1.5);
+          ty = delta * 18;
         } else {
-          // Outgoing folder zooming cleanly past camera
           const out = Math.abs(delta);
-          scale = 1 + out * 0.14;
-          opacity = out >= 0.55 ? 0 : Math.pow(Math.max(0, 1 - out / 0.55), 1.6);
-          ty = out * 16;
-          blurPx = out > 0.12 ? Math.min(6, out * 8) : 0;
+          scale = 1 + out * 0.07;
+          opacity = out >= 0.65 ? 0 : Math.pow(Math.max(0, 1 - out / 0.65), 1.5);
+          ty = -out * 18;
         }
 
         layer.style.transform = `translate3d(0, ${ty.toFixed(1)}px, 0) scale(${scale.toFixed(3)})`;
         layer.style.opacity = opacity.toFixed(3);
-        layer.style.filter = blurPx > 0.2 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
         layer.style.visibility = opacity < 0.01 ? 'hidden' : 'visible';
-        layer.style.pointerEvents = absD < 0.32 && wsOp > 0.5 ? 'auto' : 'none';
+        layer.style.pointerEvents = absD < 0.35 && wsOp > 0.5 ? 'auto' : 'none';
         layer.style.zIndex = String(20 - Math.round(absD * 5));
       });
     };
@@ -291,14 +336,16 @@ export default function VibeCoderPortfolioSection({
     };
   }, [folderGroups.length]);
 
+  // Exact document-coordinate jump right into the dead-center of folder `idx`'s dwell plateau
   const jumpToFolder = (idx: number) => {
     const el = sectionRef.current;
     if (!el) return;
+    const clampedIdx = Math.max(0, Math.min(folderGroups.length - 1, idx));
+    const sectionDocTop = el.getBoundingClientRect().top + window.scrollY;
     const totalScrollable = Math.max(el.offsetHeight - window.innerHeight, 1);
-    const folderCount = folderGroups.length;
-    const targetTunnelP = folderCount > 1 ? idx / (folderCount - 1) : 0;
-    const targetP = 0.38 + targetTunnelP * (0.96 - 0.38);
-    const targetY = el.offsetTop + targetP * totalScrollable;
+    const targetTunnelP = getPlateauCenterTunnelP(clampedIdx, folderGroups.length);
+    const targetP = TUNNEL_START_P + targetTunnelP * (TUNNEL_END_P - TUNNEL_START_P);
+    const targetY = sectionDocTop + targetP * totalScrollable;
     window.scrollTo({ top: targetY, behavior: 'smooth' });
   };
 
@@ -316,9 +363,9 @@ export default function VibeCoderPortfolioSection({
   return (
     <section id="projects" className="relative bg-[#073B2E] text-[#FAF8F4]">
       {/* ═══════════════════════════════════════════════════════════════════
-          DESKTOP PINNED THREE.JS 3D FOLDER -> CLEAN Z-DEPTH WORKSPACE (lg+)
+          DESKTOP PINNED THREE.JS 3D FOLDER -> DWELL-LOCKED 4-FOLDER STAGE (lg+)
           ═══════════════════════════════════════════════════════════════════ */}
-      <div ref={sectionRef} className="hidden lg:block relative h-[420vh]">
+      <div ref={sectionRef} className="hidden lg:block relative h-[520vh]">
         <div className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-center">
           {/* Subtle Architectural Blueprint Grid */}
           <div
@@ -337,21 +384,21 @@ export default function VibeCoderPortfolioSection({
             className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0"
             aria-hidden="true"
           >
-            <div className="w-[92vw] h-[74vh] mt-16 rounded-[34px] border border-[#E5C98B]/20" />
-            <div className="absolute w-[74vw] h-[58vh] mt-16 rounded-[28px] border border-[#E5C98B]/10" />
+            <div className="w-[92vw] h-[76vh] mt-14 rounded-[34px] border border-[#E5C98B]/20" />
+            <div className="absolute w-[74vw] h-[58vh] mt-14 rounded-[28px] border border-[#E5C98B]/10" />
           </div>
 
           {/* STAGE 1–3: Heading + REAL Three.js 3D Folder */}
           <div className="relative z-30 flex flex-col items-center justify-center px-6 pt-12">
             <div ref={headingRef} className="text-center mb-3 will-change-transform">
               <p className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#E5C98B] mb-2">
-                Selected work
+                Selected work · {projects.length} Shipped Projects
               </p>
               <h2 className="font-brand text-5xl xl:text-[54px] font-semibold tracking-[-0.03em] text-[#FAF8F4]">
                 Real shipped systems.
               </h2>
-              <p className="mt-2 text-sm text-[#FAF8F4]/70 max-w-md mx-auto">
-                Four folders of production projects. Scroll down to open the 3D folder — click any window to inspect full details.
+              <p className="mt-2 text-sm text-[#FAF8F4]/75 max-w-md mx-auto">
+                All {projects.length} production projects organized into {folderGroups.length} folders. Scroll down or click the 3D folder to browse.
               </p>
             </div>
 
@@ -386,11 +433,11 @@ export default function VibeCoderPortfolioSection({
             ref={workspaceRef}
             className="absolute inset-0 z-20 flex flex-col opacity-0 pointer-events-none"
           >
-            {/* Sticky Folder Breadcrumb & Category Tabs (Clean Clearance Below Solid Navbar) */}
-            <div className="pt-[88px] pb-3 px-6 xl:px-10 relative z-40">
-              <div className="shell max-w-6xl px-0 flex items-center justify-between gap-4">
+            {/* Sticky Folder Breadcrumb & Category Tabs (Exact Clearance Below Solid Navbar) */}
+            <div className="pt-[84px] pb-3 px-6 xl:px-10 relative z-40">
+              <div className="shell max-w-6xl px-0 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-[#052B21]/90 backdrop-blur-md px-3.5 py-1.5 font-mono text-[11.5px] font-medium text-[#FAF8F4]">
+                  <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-[#052B21]/95 px-3.5 py-1.5 font-mono text-[11.5px] font-medium text-[#FAF8F4]">
                     <Folder size={13} className="text-[#E5C98B]" />
                     Bramastyo / Work
                   </span>
@@ -402,170 +449,226 @@ export default function VibeCoderPortfolioSection({
                         key={group.id}
                         type="button"
                         onClick={() => jumpToFolder(idx)}
-                        className={`rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
+                        className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                           active
                             ? 'border-[#E5C98B] bg-[#E5C98B] text-[#073B2E] shadow-[0_6px_18px_-6px_rgba(229,201,139,0.5)]'
-                            : 'border-white/20 bg-[#052D23]/85 text-white/85 hover:bg-white/15 hover:text-white'
+                            : 'border-white/20 bg-[#052D23]/90 text-white/85 hover:bg-white/15 hover:text-white'
                         }`}
                       >
-                        {group.tabLabel}
+                        <span>{group.tabLabel}</span>
+                        <span
+                          className={`font-mono text-[10px] rounded px-1.5 py-0.5 tabular ${
+                            active
+                              ? 'bg-[#073B2E]/15 text-[#073B2E]'
+                              : 'bg-white/10 text-white/75'
+                          }`}
+                        >
+                          {group.projects.length}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
 
-                <a
-                  href="#all-projects-archive"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    setShowFullDirectory(true);
-                    document
-                      .getElementById('all-projects-archive')
-                      ?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#052B21]/90 px-3.5 py-1.5 text-xs font-medium text-[#FAF8F4] hover:bg-white hover:text-[#073B2E] transition-colors cursor-pointer shrink-0"
-                >
-                  <List size={13} />
-                  <span>All {projects.length} projects</span>
-                </a>
+                {/* Prev/Next + Full Index Jump */}
+                <div className="flex items-center gap-2 shrink-0">
+                  <div className="flex items-center rounded-xl border border-white/20 bg-[#052B21]/95 overflow-hidden">
+                    <button
+                      type="button"
+                      onClick={() => jumpToFolder(activeFolderIdx - 1)}
+                      disabled={activeFolderIdx <= 0}
+                      title="Previous folder"
+                      className="px-2.5 py-1.5 text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ChevronLeft size={14} />
+                    </button>
+                    <span className="font-mono text-[10.5px] text-white/60 px-1.5 tabular border-x border-white/10">
+                      {activeFolderIdx + 1}/{folderGroups.length}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => jumpToFolder(activeFolderIdx + 1)}
+                      disabled={activeFolderIdx >= folderGroups.length - 1}
+                      title="Next folder"
+                      className="px-2.5 py-1.5 text-white/80 hover:bg-white/10 hover:text-white disabled:opacity-30 disabled:cursor-not-allowed transition-colors cursor-pointer"
+                    >
+                      <ChevronRight size={14} />
+                    </button>
+                  </div>
+
+                  <a
+                    href="#all-projects-archive"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      setShowFullDirectory(true);
+                      document
+                        .getElementById('all-projects-archive')
+                        ?.scrollIntoView({ behavior: 'smooth' });
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#052B21]/95 px-3 py-1.5 text-xs font-medium text-[#FAF8F4] hover:bg-white hover:text-[#073B2E] transition-colors cursor-pointer"
+                  >
+                    <List size={13} />
+                    <span>All {projects.length}</span>
+                  </a>
+                </div>
               </div>
             </div>
 
-            {/* Clean Z-Depth Tunnel Stage (Zero Muddy Background Text Overlap!) */}
-            <div className="relative flex-1 flex items-center justify-center px-6 xl:px-10 pb-8">
-              {folderGroups.map((group, idx) => (
-                <div
-                  key={group.id}
-                  ref={(el) => {
-                    layerRefs.current[idx] = el;
-                  }}
-                  className="absolute inset-0 flex items-center justify-center px-6 xl:px-10 pb-6 will-change-transform"
-                >
-                  <div className="shell max-w-6xl px-0 grid grid-cols-12 gap-9 items-center">
-                    {/* Folder Title & Context */}
-                    <div
-                      className={`col-span-4 space-y-3.5 ${
-                        group.flipLayout ? 'order-2 text-right' : 'order-1 text-left'
-                      }`}
-                    >
-                      <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-[#E5C98B] block">
-                        Folder 0{idx + 1} / 0{folderGroups.length}
-                      </span>
-                      <h3 className="font-brand text-4xl xl:text-[44px] font-semibold leading-[1.04] tracking-[-0.025em] text-[#FAF8F4]">
-                        {group.heading}
-                      </h3>
-                      <p className="text-[14px] text-[#FAF8F4]/80 leading-relaxed">
-                        {group.blurb}
-                      </p>
+            {/* Plateau-Locked Clean Folder Stage (ALL 17 Projects Directly Browsable!) */}
+            <div className="relative flex-1 flex items-center justify-center px-6 xl:px-10 pb-6">
+              {folderGroups.map((group, idx) => {
+                const count = group.projects.length;
+                const isDense = count >= 5; // 5-6 projects -> 3x2 grid
+                const isMedium = count >= 3 && count <= 4; // 3-4 projects -> 2x2 grid
 
-                      <div className={`pt-2 inline-block ${group.flipLayout ? 'ml-auto' : ''}`}>
-                        <div
-                          className={`rounded-xl px-4 py-2.5 text-xs font-semibold shadow-[0_12px_28px_-10px_rgba(0,0,0,0.4)] max-w-[250px] text-left ${
-                            group.noteColor
-                          } ${group.flipLayout ? 'rotate-1' : '-rotate-1'}`}
-                        >
-                          {group.noteText}
+                return (
+                  <div
+                    key={group.id}
+                    ref={(el) => {
+                      layerRefs.current[idx] = el;
+                    }}
+                    className="absolute inset-0 flex items-center justify-center px-6 xl:px-10 pb-5 will-change-transform"
+                  >
+                    <div className="shell max-w-6xl px-0 grid grid-cols-12 gap-7 items-center">
+                      {/* Left Column (3-4 cols): Folder Title & Context */}
+                      <div className={`${isDense ? 'col-span-3' : 'col-span-4'} space-y-3`}>
+                        <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#E5C98B]">
+                          <span>Folder 0{idx + 1} / 0{folderGroups.length}</span>
+                          <span className="text-white/30">·</span>
+                          <span className="text-white/80">{count} projects</span>
+                        </div>
+
+                        <h3 className="font-brand text-3xl xl:text-[40px] font-semibold leading-[1.06] tracking-[-0.025em] text-[#FAF8F4]">
+                          {group.heading}
+                        </h3>
+
+                        <p className="text-[13px] text-[#FAF8F4]/80 leading-relaxed">
+                          {group.blurb}
+                        </p>
+
+                        <div className="pt-1">
+                          <div
+                            className={`inline-block rounded-xl px-3.5 py-2 text-[11.5px] font-semibold shadow-[0_12px_28px_-10px_rgba(0,0,0,0.4)] max-w-[240px] ${group.noteColor}`}
+                          >
+                            {group.noteText}
+                          </div>
                         </div>
                       </div>
-                    </div>
 
-                    {/* Clean OS-Style Project Windows */}
-                    <div
-                      className={`col-span-8 grid grid-cols-2 gap-6 items-stretch ${
-                        group.flipLayout ? 'order-1' : 'order-2'
-                      }`}
-                    >
-                      {group.projects.map((proj, pIdx) => {
-                        const leadMetric = proj.metrics?.[0];
-                        return (
-                          <article
-                            key={proj.id}
-                            role="button"
-                            tabIndex={0}
-                            data-tilt="3.2"
-                            onClick={() => onSelectProject(proj)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                onSelectProject(proj);
-                              }
-                            }}
-                            style={{ cursor: 'zoom-in' }}
-                            className={`group flex flex-col rounded-2xl border border-[#161614]/25 bg-[#FAF8F4] text-[#161614] shadow-[0_26px_54px_-18px_rgba(0,0,0,0.48)] overflow-hidden transition-shadow hover:shadow-[0_34px_64px_-16px_rgba(0,0,0,0.62)] ${
-                              pIdx === 0 ? '-rotate-[0.8deg]' : 'rotate-[0.9deg] translate-y-3'
-                            }`}
-                          >
-                            {/* Clean OS Titlebar */}
-                            <div className="flex items-center justify-between gap-2 px-3.5 py-2 border-b border-[#E5DEC9] bg-[#F2EDE3]">
-                              <span className="font-mono text-[10.5px] font-medium text-[#4A4944] truncate">
-                                {makeWindowFilename(proj)}
-                              </span>
-                              <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
-                                <span className="h-2.5 w-2.5 rounded-[3px] border border-[#161614]/25 bg-white" />
-                                <span className="h-2.5 w-2.5 rounded-[3px] border border-[#161614]/25 bg-white" />
-                                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#065F46]" />
-                              </div>
-                            </div>
-
-                            {/* Screenshot */}
-                            <div className="relative aspect-[16/10] w-full bg-[#EAE4D8] overflow-hidden">
-                              {proj.image ? (
-                                <img
-                                  src={proj.image}
-                                  alt={proj.title}
-                                  loading="lazy"
-                                  decoding="async"
-                                  className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500 ease-out"
-                                />
-                              ) : (
-                                <div className="flex h-full items-center justify-center text-[#9A9488]">
-                                  <Laptop size={24} />
-                                </div>
-                              )}
-                            </div>
-
-                            {/* Clean Case Study Caption */}
-                            <div className="p-4 flex-1 flex flex-col justify-between gap-2">
-                              <div className="space-y-1">
-                                <div className="flex items-center justify-between gap-2">
-                                  <h4 className="font-sans text-[14.5px] font-bold text-[#161614] group-hover:text-[#065F46] transition-colors truncate">
-                                    {proj.title.split('—')[0].trim()}
-                                  </h4>
-                                  <ArrowUpRight
-                                    size={14}
-                                    className="text-[#065F46] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
-                                  />
-                                </div>
-                                <p className="text-[12px] text-[#5B5850] line-clamp-2 leading-relaxed">
-                                  {proj.description}
-                                </p>
-                              </div>
-
-                              <div className="pt-2 border-t border-[#EFEAE0] flex items-center justify-between font-mono text-[10px] text-[#7D786E]">
-                                <span className="truncate">
-                                  {proj.techStack?.slice(0, 3).join(' · ')}
+                      {/* Right Column (8-9 cols): ALL Projects in This Folder! */}
+                      <div
+                        className={`${isDense ? 'col-span-9 grid-cols-3 gap-3.5' : isMedium ? 'col-span-8 grid-cols-2 gap-4' : 'col-span-8 grid-cols-2 gap-6'} grid items-stretch`}
+                      >
+                        {group.projects.map((proj) => {
+                          const leadMetric = proj.metrics?.[0];
+                          return (
+                            <article
+                              key={proj.id}
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => onSelectProject(proj)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter' || e.key === ' ') {
+                                  e.preventDefault();
+                                  onSelectProject(proj);
+                                }
+                              }}
+                              style={{ cursor: 'pointer' }}
+                              className="group flex flex-col rounded-2xl border border-[#161614]/25 bg-[#FAF8F4] text-[#161614] shadow-[0_20px_42px_-16px_rgba(0,0,0,0.48)] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_28px_54px_-14px_rgba(0,0,0,0.62)]"
+                            >
+                              {/* Clean OS Titlebar */}
+                              <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#E5DEC9] bg-[#F2EDE3]">
+                                <span className="font-mono text-[10px] font-medium text-[#4A4944] truncate">
+                                  {makeWindowFilename(proj)}
                                 </span>
-                                {leadMetric && (
-                                  <span className="text-[#065F46] font-semibold shrink-0 ml-2">
-                                    {leadMetric.value}
-                                  </span>
+                                <div className="flex items-center gap-1 shrink-0" aria-hidden="true">
+                                  <span className="h-2 w-2 rounded-[2px] border border-[#161614]/25 bg-white" />
+                                  <span className="h-2 w-2 rounded-[2px] bg-[#065F46]" />
+                                </div>
+                              </div>
+
+                              {/* Screenshot */}
+                              <div
+                                className={`relative w-full bg-[#EAE4D8] overflow-hidden ${
+                                  isDense
+                                    ? 'aspect-[16/9]'
+                                    : isMedium
+                                    ? 'aspect-[16/9]'
+                                    : 'aspect-[16/10]'
+                                }`}
+                              >
+                                {proj.image ? (
+                                  <img
+                                    src={proj.image}
+                                    alt={proj.title}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                                  />
+                                ) : (
+                                  <div className="flex h-full items-center justify-center text-[#9A9488]">
+                                    <Laptop size={22} />
+                                  </div>
                                 )}
                               </div>
-                            </div>
-                          </article>
-                        );
-                      })}
+
+                              {/* Clean Case Study Caption */}
+                              <div
+                                className={`flex-1 flex flex-col justify-between gap-1.5 ${
+                                  isDense ? 'p-2.5' : isMedium ? 'p-3' : 'p-4'
+                                }`}
+                              >
+                                <div className="space-y-0.5">
+                                  <div className="flex items-center justify-between gap-1.5">
+                                    <h4
+                                      className={`font-sans font-bold text-[#161614] group-hover:text-[#065F46] transition-colors truncate ${
+                                        isDense ? 'text-[13px]' : 'text-[14px]'
+                                      }`}
+                                    >
+                                      {proj.title.split('—')[0].trim()}
+                                    </h4>
+                                    <ArrowUpRight
+                                      size={13}
+                                      className="text-[#065F46] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                                    />
+                                  </div>
+                                  <p
+                                    className={`text-[#5B5850] leading-snug ${
+                                      isDense
+                                        ? 'text-[11px] line-clamp-1'
+                                        : 'text-[12px] line-clamp-2'
+                                    }`}
+                                  >
+                                    {proj.description}
+                                  </p>
+                                </div>
+
+                                <div className="pt-1.5 border-t border-[#EFEAE0] flex items-center justify-between font-mono text-[9.5px] text-[#7D786E]">
+                                  <span className="truncate">
+                                    {proj.techStack?.slice(0, isDense ? 2 : 3).join(' · ')}
+                                  </span>
+                                  {leadMetric && (
+                                    <span className="text-[#065F46] font-semibold shrink-0 ml-1.5">
+                                      {leadMetric.value}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+                            </article>
+                          );
+                        })}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </div>
       </div>
 
       {/* ═══════════════════════════════════════════════════════════════════
-          MOBILE / TABLET CLEAN INTERACTIVE FOLDER VIEW (< lg)
+          MOBILE / TABLET CLEAN INTERACTIVE FOLDER VIEW (< lg) — ALL 17 PROJECTS
           ═══════════════════════════════════════════════════════════════════ */}
       <div className="lg:hidden py-14 px-4 relative overflow-hidden">
         <div
@@ -581,13 +684,13 @@ export default function VibeCoderPortfolioSection({
         <div className="relative z-10 max-w-2xl mx-auto space-y-6">
           <div className="space-y-1.5">
             <p className="font-mono text-[10.5px] uppercase tracking-[0.18em] text-[#E5C98B]">
-              Selected work · 4 Folders
+              Selected work · All {projects.length} Projects
             </p>
             <h2 className="font-brand text-3xl font-semibold text-[#FAF8F4]">
               Real shipped systems.
             </h2>
             <p className="text-xs text-[#FAF8F4]/75">
-              Tap a folder to explore — tap any window for full details.
+              Tap a folder to browse all projects in that category — tap any window for full details.
             </p>
           </div>
 
@@ -597,13 +700,14 @@ export default function VibeCoderPortfolioSection({
                 key={g.id}
                 type="button"
                 onClick={() => setMobileFolderIdx(idx)}
-                className={`rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                   mobileFolderIdx === idx
                     ? 'border-[#E5C98B] bg-[#E5C98B] text-[#073B2E]'
                     : 'border-white/20 bg-white/10 text-white/85'
                 }`}
               >
-                {g.tabLabel}
+                <span>{g.tabLabel}</span>
+                <span className="font-mono text-[10px] opacity-75">({g.projects.length})</span>
               </button>
             ))}
           </div>
@@ -662,7 +766,7 @@ export default function VibeCoderPortfolioSection({
         <div className="shell max-w-6xl py-7">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs font-medium text-[#5B5850]">
-              Want to inspect all <strong className="text-[#161614]">{projects.length} shipped projects</strong> in one place?
+              Prefer a flat table? Inspect all <strong className="text-[#161614]">{projects.length} shipped projects</strong> in one list.
             </p>
             <button
               type="button"
@@ -672,8 +776,8 @@ export default function VibeCoderPortfolioSection({
             >
               <span>
                 {showFullDirectory
-                  ? 'Hide full project index'
-                  : `Open full index (${projects.length} projects)`}
+                  ? 'Hide flat index'
+                  : `Open flat index (${projects.length} projects)`}
               </span>
               {showFullDirectory ? <ChevronUp size={14} /> : <ChevronDown size={14} />}
             </button>
@@ -695,7 +799,7 @@ export default function VibeCoderPortfolioSection({
                         onSelectProject(project);
                       }
                     }}
-                    style={{ cursor: 'zoom-in' }}
+                    style={{ cursor: 'pointer' }}
                     className="group grid grid-cols-1 md:grid-cols-12 items-center gap-3 py-3 px-2 hover:bg-[#F3EFE6]/70 transition-colors rounded-lg"
                   >
                     <div className="md:col-span-6 flex items-center gap-3 min-w-0">

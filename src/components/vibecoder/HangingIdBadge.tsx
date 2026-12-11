@@ -1,12 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { getYearsOfExperienceString } from '../../utils/experience';
 
 /**
  * Interactive Draggable Hanging Identity Lanyard Badge
- * - Photorealistic V-shaped emerald grosgrain lanyard strap + brushed metal lobster clasp
- * - Emerges cleanly from the very top edge (-top-24) so it visibly hangs from above
- * - Single unified rAF double-pendulum spring controller (never freezes on click/drag!)
- * - Auto-sleeps rAF loop when settled (0% idle CPU)
+ * - Photorealistic V-shaped emerald grosgrain lanyard strap + metal lobster clasp
+ * - Clasp hook physically enters and tucks inside the recessed die-cut PVC slot
+ * - Realistic layered laminated PVC card with minimalist executive layout (Name + Title only)
+ * - Single unified rAF double-pendulum spring controller (never freezes on click/drag)
  */
 export default function HangingIdBadge({
   avatarUrl = '/images/profile-hud.webp',
@@ -17,12 +16,11 @@ export default function HangingIdBadge({
   const badgeRef = useRef<HTMLDivElement>(null);
   const wakeRef = useRef<() => void>(() => {});
   const [dragging, setDragging] = useState(false);
-  const [hasDragged, setHasDragged] = useState(false);
 
   const physRef = useRef({
-    strapAngle: 3.6,
+    strapAngle: 3.2,
     strapVel: 0,
-    badgeAngle: -2.4,
+    badgeAngle: -2.0,
     badgeVel: 0,
     pullX: 0,
     pullY: 0,
@@ -63,18 +61,17 @@ export default function HangingIdBadge({
         return;
       }
 
-      // Single unified damped double-pendulum spring
       const kStrap = 0.068;
       const dStrap = 0.905;
-      const kBadge = 0.10;
+      const kBadge = 0.1;
       const dBadge = 0.885;
 
       s.strapVel = (s.strapVel - s.strapAngle * kStrap) * dStrap;
       s.strapAngle += s.strapVel;
 
-      const targetBadge = -s.strapAngle * 0.36;
+      const targetBadge = -s.strapAngle * 0.34;
       s.badgeVel =
-        (s.badgeVel + (targetBadge - s.badgeAngle) * kBadge - s.strapVel * 0.24) * dBadge;
+        (s.badgeVel + (targetBadge - s.badgeAngle) * kBadge - s.strapVel * 0.22) * dBadge;
       s.badgeAngle += s.badgeVel;
 
       s.pullX *= 0.8;
@@ -122,7 +119,7 @@ export default function HangingIdBadge({
       const nextStrap = -dx * 0.22;
       s.strapVel = (nextStrap - s.strapAngle) * 0.45;
       s.strapAngle = nextStrap;
-      s.badgeAngle = dx * 0.12;
+      s.badgeAngle = dx * 0.11;
       wake();
     };
 
@@ -132,9 +129,8 @@ export default function HangingIdBadge({
       s.dragging = false;
       s.pointerId = -1;
       setDragging(false);
-      // Give a tiny velocity kick if user simply clicked without dragging far
       if (Math.abs(s.strapAngle) < 0.4 && Math.abs(s.strapVel) < 0.2) {
-        s.strapVel += 1.4;
+        s.strapVel += 1.3;
       }
       wake();
     };
@@ -169,14 +165,13 @@ export default function HangingIdBadge({
       // ignore if capture unavailable
     }
     setDragging(true);
-    setHasDragged(true);
     wakeRef.current();
   };
 
   const handleMouseEnter = () => {
     const s = physRef.current;
     if (s.dragging) return;
-    s.strapVel += 0.95;
+    s.strapVel += 0.9;
     wakeRef.current();
   };
 
@@ -190,7 +185,11 @@ export default function HangingIdBadge({
         ref={strapRef}
         className="flex flex-col items-center origin-[50%_0%] will-change-transform"
       >
-        {/* Photorealistic V-Shaped Emerald Grosgrain Lanyard Strap + Metal Lobster Clasp */}
+        {/*
+          Photorealistic V-Shaped Emerald Grosgrain Lanyard Strap + Metal Lobster Clasp
+          Bottom 7px is clipped right inside the recessed oval slot so the hook visibly
+          enters the punched opening and wraps behind the lower rim of the PVC card.
+        */}
         <img
           src="/images/lanyard-strap.webp"
           alt=""
@@ -199,66 +198,69 @@ export default function HangingIdBadge({
           loading="lazy"
           decoding="async"
           draggable={false}
-          className="w-[98px] h-auto relative z-20 pointer-events-none drop-shadow-[0_12px_18px_rgba(20,20,19,0.18)]"
+          style={{ clipPath: 'inset(0 0 7px 0)' }}
+          className="w-[98px] h-[268px] object-contain relative z-20 pointer-events-none drop-shadow-[0_10px_14px_rgba(20,20,19,0.2)]"
         />
 
-        {/* Swiveling Draggable ID Badge Clipped Directly Onto the Lobster Hook */}
+        {/* Swiveling Draggable Realistic Laminated PVC ID Card */}
         <div
           ref={badgeRef}
           onPointerDown={handlePointerDown}
           onMouseEnter={handleMouseEnter}
           style={{ cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }}
-          className="pointer-events-auto relative z-10 -mt-[26px] origin-[50%_7%] will-change-transform group"
+          className="pointer-events-auto relative z-10 -mt-[22px] origin-[50%_7%] will-change-transform group"
         >
-          <div className="relative w-[166px] rounded-[18px] border border-[#DBD3C3] bg-white/95 backdrop-blur-md px-3.5 pt-4 pb-3 shadow-[0_22px_40px_-16px_rgba(20,20,19,0.24),0_2px_6px_rgba(20,20,19,0.06)] transition-shadow group-hover:shadow-[0_28px_50px_-16px_rgba(6,95,70,0.3)]">
-            {/* Realistic Die-Cut Punch Slot Where the Metal Hook Clips */}
-            <div className="mx-auto mb-2.5 h-2 w-9 rounded-full bg-[#EAE4D8] border border-[#CFC6B4] shadow-inner" />
+          <div
+            className="relative w-[160px] rounded-[16px] border border-[#D4CCB9] bg-gradient-to-br from-[#FFFFFF] via-[#FDFBF7] to-[#F2ECE0] px-3.5 pt-[11px] pb-4 ring-1 ring-inset ring-white/95 shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_24px_42px_-14px_rgba(20,20,19,0.28),0_5px_12px_rgba(20,20,19,0.08)] overflow-hidden transition-shadow group-hover:shadow-[0_1px_0_#EAE3D4,0_2.5px_0_#CFC5B2,0_30px_50px_-14px_rgba(6,95,70,0.3)]"
+          >
+            {/* Laminated Glossy PVC Diagonal Specular Reflection */}
+            <div
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'linear-gradient(125deg, rgba(255,255,255,0.68) 0%, rgba(255,255,255,0.1) 34%, rgba(255,255,255,0) 48%, rgba(255,255,255,0.22) 78%, rgba(255,255,255,0) 100%)',
+              }}
+              aria-hidden="true"
+            />
 
-            {/* Top Status Micro-Header */}
-            <div className="flex items-center justify-between text-[8.5px] font-mono uppercase tracking-[0.12em] text-[#7D786E] mb-2">
-              <span className="inline-flex items-center gap-1 text-[#065F46] font-semibold">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                Live
-              </span>
-              <span>JKT · UTC+7</span>
-            </div>
+            {/* Soft Contact Shadow Cast by Clasp Hook on Top PVC Bridge */}
+            <div
+              className="pointer-events-none absolute top-0 left-1/2 -translate-x-1/2 w-8 h-3 bg-gradient-to-b from-black/15 to-transparent blur-[2px]"
+              aria-hidden="true"
+            />
 
-            {/* Portrait Window */}
-            <div className="relative mx-auto w-[96px] h-[96px] rounded-2xl border border-[#E6DFD2] bg-[#F5F1E8] overflow-hidden mb-2.5">
+            {/* Realistic Die-Cut Recessed Oval Punch Slot (Hook Enters Directly Here) */}
+            <div className="relative mx-auto mb-3.5 h-[8px] w-[34px] rounded-full bg-gradient-to-b from-[#9E9584] via-[#C6BDAB] to-[#E6DFD2] border border-[#B5AC98] shadow-[inset_0_2px_3px_rgba(20,20,19,0.35),0_1px_0_rgba(255,255,255,0.95)]" />
+
+            {/* Clean Recessed Portrait Frame */}
+            <div className="relative mx-auto w-[104px] h-[110px] rounded-[13px] border border-[#DDD6C6] bg-[#F4F0E7] shadow-[inset_0_1px_3px_rgba(20,20,19,0.12)] overflow-hidden mb-3">
               <img
                 src={avatarUrl}
-                alt="Bramastyo Kusumo ID Portrait"
-                width={96}
-                height={96}
+                alt="Bramastyo Kusumo Portrait"
+                width={104}
+                height={110}
                 loading="lazy"
                 decoding="async"
                 draggable={false}
-                className="w-full h-full object-cover object-top scale-105"
+                className="w-full h-full object-cover object-top scale-[1.04]"
+              />
+              {/* Subtle Glass Highlight Over Photo */}
+              <div
+                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/25"
+                aria-hidden="true"
               />
             </div>
 
-            {/* Identity Details */}
-            <div className="text-center space-y-0.5">
-              <p className="font-brand text-[16px] font-semibold text-[#161614] leading-tight">
+            {/* Minimalist Identity Typography: Name + Title Only */}
+            <div className="relative text-center space-y-0.5">
+              <p className="font-brand text-[17px] font-semibold tracking-[-0.02em] text-[#161614] leading-tight">
                 Bramastyo<span className="text-[#065F46]">.</span>
               </p>
-              <p className="font-mono text-[8.5px] uppercase tracking-[0.07em] text-[#5B5850]">
-                Full-Stack · Flutter · AI
+              <p className="font-sans text-[10.5px] font-medium text-[#5B5850] leading-snug">
+                Full-Stack &amp; AI Engineer
               </p>
             </div>
-
-            {/* Bottom Credential Strip */}
-            <div className="mt-2.5 pt-2 border-t border-[#EFEAE0] flex items-center justify-between font-mono text-[8.5px] text-[#78746A]">
-              <span>{getYearsOfExperienceString()} YRS</span>
-              <span className="text-[#065F46] font-semibold">REMOTE</span>
-            </div>
           </div>
-
-          {!hasDragged && (
-            <p className="mt-1.5 text-center font-mono text-[9px] uppercase tracking-[0.14em] text-[#8A857A] opacity-80 group-hover:opacity-100 transition-opacity">
-              drag badge
-            </p>
-          )}
         </div>
       </div>
     </div>
