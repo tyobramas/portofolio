@@ -1,6 +1,6 @@
 import { Download, ArrowDown } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
-import CinematicCloudParallax from './CinematicCloudParallax';
+import KineticSignalCanvas from './KineticSignalCanvas';
 import HangingIdBadge from './HangingIdBadge';
 import { downloadCvPdf } from '../../utils/downloadCv';
 import type { SystemConfig } from '../../types';
@@ -12,18 +12,8 @@ interface VibeCoderHeroProps {
 export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
   return (
     <section id="home" className="relative pt-6 pb-8 sm:pt-10 sm:pb-12 overflow-hidden">
-      {/* Subtle Paper Grain Dot Texture */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-[0.22]"
-        style={{
-          backgroundImage: 'radial-gradient(#C8BFA8 1px, transparent 1px)',
-          backgroundSize: '28px 28px',
-        }}
-        aria-hidden="true"
-      />
-
-      {/* ── Multi-Depth Stacked Cloud Parallax (Preserved 100%) ── */}
-      <CinematicCloudParallax />
+      {/* ── Kinetic Signal Oscilloscope & Acoustic Keystroke Lattice ── */}
+      <KineticSignalCanvas />
 
       {/* ── Interactive Draggable Hanging ID Lanyard Badge (Desktop XL+) ── */}
       <HangingIdBadge avatarUrl={config.ownerAvatar || '/images/profile-hud.webp'} />

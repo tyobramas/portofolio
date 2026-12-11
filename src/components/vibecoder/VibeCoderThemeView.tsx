@@ -11,6 +11,7 @@ import VibeCoderFaq from './VibeCoderFaq';
 import VibeCoderDirectEngagement from './VibeCoderDirectEngagement';
 import ProjectModal from '../ProjectModal';
 import ScrollToTopFloating from '../ScrollToTopFloating';
+import KineticCursor from './KineticCursor';
 import TechOrbitAvatar from './TechOrbitAvatar';
 import Reveal from '../Reveal';
 import { useCountUp } from '../../hooks/useCountUp';
@@ -70,6 +71,9 @@ export default function VibeCoderThemeView({
 
   return (
     <div className="min-h-screen bg-[#FAF8F4] text-[#161614] selection:bg-[#065F46]/15 selection:text-[#064E3B]">
+      {/* Kinetic Precision Companion Cursor (Desktop Fine Pointer Only) */}
+      <KineticCursor />
+
       {/* 1. Clean Editorial Navbar */}
       <VibeCoderTopBar onAdminClick={onAdminClick} onNavigate={onNavigate} />
 

@@ -169,7 +169,10 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
         </div>
 
         {/* Authentic Programmer IDE & Architecture Workspace */}
-        <div className="rounded-[20px] border border-[#052B21]/30 bg-[#062E24] text-[#FAF8F4] shadow-[0_28px_64px_-24px_rgba(7,59,46,0.42)] overflow-hidden">
+        <div
+          data-cursor-dark="true"
+          className="rounded-[20px] border border-[#052B21]/30 bg-[#062E24] text-[#FAF8F4] shadow-[0_28px_64px_-24px_rgba(7,59,46,0.42)] overflow-hidden"
+        >
           {/* 1. IDE Titlebar */}
           <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-[#04221A] border-b border-white/10">
             <div className="flex items-center gap-3 min-w-0">

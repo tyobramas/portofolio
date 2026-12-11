@@ -81,15 +81,19 @@ export default function VibeCoderKeyboard() {
     sceneRef.current?.setReducedMotion(reducedMotion);
   }, [reducedMotion]);
 
-  const flash = useCallback((id: string) => {
+  const flash = useCallback((id: string, suppressPulse = false) => {
     sceneRef.current?.press(id);
     setPressedKeyId(id);
+    if (!suppressPulse) {
+      window.dispatchEvent(new CustomEvent('bram:keypulse', { detail: { id, user: false } }));
+    }
     window.clearTimeout(pressTimerRef.current);
     pressTimerRef.current = window.setTimeout(() => setPressedKeyId(null), 160);
   }, []);
 
   const playSound = useCallback((id: string) => {
     pausedUntilRef.current = performance.now() + 6000;
+    window.dispatchEvent(new CustomEvent('bram:keypulse', { detail: { id, user: true } }));
     if (soundRef.current) playKeyThock(KEY_BY_ID[id]?.pitch ?? 1);
   }, []);
 
@@ -110,7 +114,7 @@ export default function VibeCoderKeyboard() {
   }, []);
 
   const trigger = useCallback((id: string) => {
-    flash(id);
+    flash(id, true);
     playSound(id);
     navigate(id);
   }, [flash, playSound, navigate]);
