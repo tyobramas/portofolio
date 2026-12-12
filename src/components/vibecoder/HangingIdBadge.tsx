@@ -212,72 +212,25 @@ export default function HangingIdBadge({
           style={{ cursor: dragging ? 'grabbing' : 'grab', touchAction: 'none' }}
           className="pointer-events-auto relative z-10 -mt-[24.4px] origin-[50%_7%] will-change-transform group"
         >
-          {/* Die-Cut Vinyl Sticker: "LET'S CODE!" (Tactile White Contour + Brand Gold/Emerald Palette) */}
+          {/* Precision Architectural Enamel Tag: "LET'S CODE" (Brushed Emerald & Champagne Trim) */}
           <div
-            className="pointer-events-none absolute -top-[14px] -left-[34px] z-30 -rotate-[11deg] drop-shadow-[0_6px_10px_rgba(20,20,19,0.22)] transition-transform duration-300 group-hover:-rotate-[7deg] group-hover:scale-[1.04]"
+            className="pointer-events-none absolute -top-[10px] -left-[26px] z-30 -rotate-[6deg] transition-transform duration-300 ease-out group-hover:-rotate-[2.5deg] group-hover:-translate-y-0.5"
             aria-hidden="true"
           >
-            <svg width="96" height="84" viewBox="0 0 112 98" fill="none">
-              {/* Upper-left exclamation accent marks with crisp white vinyl border */}
-              <g transform="translate(8, 2)">
-                <path
-                  d="M10 3 L17 1 L22 20 L15 22 Z"
-                  fill="#065F46"
-                  stroke="#FFFFFF"
-                  strokeWidth="6"
-                  strokeLinejoin="round"
-                  paintOrder="stroke"
-                />
-                <path
-                  d="M23 1 L30 0 L32 19 L25 20 Z"
-                  fill="#065F46"
-                  stroke="#FFFFFF"
-                  strokeWidth="6"
-                  strokeLinejoin="round"
-                  paintOrder="stroke"
-                />
-              </g>
-              {/* Die-Cut Starburst Vinyl Sticker Body */}
-              <path
-                d="M57 18 L67 27 L82 22 L83 36 L98 42 L88 54 L97 67 L81 69 L77 84 L62 77 L50 88 L43 74 L27 77 L28 62 L14 55 L25 44 L19 30 L35 31 L42 18 L51 26 Z"
-                fill="#E5C98B"
-                stroke="#FFFFFF"
-                strokeWidth="7.5"
-                strokeLinejoin="round"
-                paintOrder="stroke"
+            <div className="relative inline-flex items-center gap-1.5 rounded-full border border-[#E5C98B]/75 bg-gradient-to-br from-[#0A6C50] via-[#064E3B] to-[#043427] px-2.5 py-[5px] ring-2 ring-[#FAF8F4] shadow-[0_8px_16px_-6px_rgba(4,52,39,0.48),inset_0_1px_0_rgba(255,255,255,0.26)] overflow-hidden">
+              {/* Subtle Brushed Metallic Specular Sheen */}
+              <span
+                className="pointer-events-none absolute inset-0"
+                style={{
+                  background:
+                    'linear-gradient(115deg, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0) 45%, rgba(229,201,139,0.14) 100%)',
+                }}
               />
-              <path
-                d="M57 18 L67 27 L82 22 L83 36 L98 42 L88 54 L97 67 L81 69 L77 84 L62 77 L50 88 L43 74 L27 77 L28 62 L14 55 L25 44 L19 30 L35 31 L42 18 L51 26 Z"
-                fill="none"
-                stroke="#073B2E"
-                strokeWidth="2.2"
-                strokeLinejoin="round"
-              />
-              <text
-                x="56"
-                y="49"
-                textAnchor="middle"
-                fill="#052B21"
-                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                fontWeight="800"
-                fontSize="11.5"
-                letterSpacing="0.04em"
-              >
-                LET&apos;S
-              </text>
-              <text
-                x="56"
-                y="63"
-                textAnchor="middle"
-                fill="#052B21"
-                fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-                fontWeight="800"
-                fontSize="12"
-                letterSpacing="0.04em"
-              >
-                CODE!
-              </text>
-            </svg>
+              <span className="relative h-1.5 w-1.5 rounded-full bg-[#E5C98B] shadow-[0_0_6px_rgba(229,201,139,0.85)]" />
+              <span className="relative font-mono text-[8.5px] font-semibold uppercase tracking-[0.15em] text-[#FAF7EF] leading-none">
+                LET&apos;S CODE
+              </span>
+            </div>
           </div>
 
           <div className="relative w-[184px] rounded-[18px] border border-[#D4CCB9] bg-gradient-to-br from-[#FFFFFF] via-[#FDFBF7] to-[#F2ECE0] px-4 pt-[10.5px] pb-4 ring-1 ring-inset ring-white/95 shadow-[0_1px_0_#EAE3D4,0_3px_0_#CFC5B2,0_26px_46px_-14px_rgba(20,20,19,0.28),0_6px_14px_rgba(20,20,19,0.08)] overflow-hidden transition-shadow group-hover:shadow-[0_1px_0_#EAE3D4,0_3px_0_#CFC5B2,0_32px_54px_-14px_rgba(6,95,70,0.3)]">
@@ -294,23 +247,34 @@ export default function HangingIdBadge({
             {/* Realistic Die-Cut Circular Punch Hole (Exact Match to Clasp J-Hook at 1.163x) */}
             <div className="relative mx-auto mb-3.5 h-[17px] w-[17px] rounded-full bg-gradient-to-b from-[#CFC8B9] via-[#E4DFD4] to-[#F5F2EB] border border-[#BDB5A3] shadow-[inset_0_2px_3px_rgba(20,20,19,0.32),0_1px_0_rgba(255,255,255,0.95)]" />
 
-            {/* Clean Recessed Portrait Frame */}
-            <div className="relative mx-auto w-[118px] h-[126px] rounded-[14px] border border-[#DDD6C6] bg-[#F4F0E7] shadow-[inset_0_1px_3px_rgba(20,20,19,0.12)] overflow-hidden mb-3.5">
-              <img
-                src={avatarUrl}
-                alt="Bramastyo Kusumo Portrait"
-                width={118}
-                height={126}
-                loading="lazy"
-                decoding="async"
-                draggable={false}
-                className="w-full h-full object-cover object-top scale-[1.04]"
-              />
-              {/* Subtle Glass Highlight Over Photo */}
-              <div
-                className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-transparent via-transparent to-white/25"
-                aria-hidden="true"
-              />
+            {/* Subtle Warm Studio Framed Portrait (Gallery Double-Mat + Soft Warm Vignette) */}
+            <div className="relative mx-auto w-[124px] h-[132px] rounded-[15px] p-[4px] border border-[#D8CEBC] bg-gradient-to-b from-[#FAF7F0] to-[#ECE4D5] shadow-[inset_0_1px_2px_rgba(20,20,19,0.08),0_1px_0_rgba(255,255,255,0.92)] mb-3.5">
+              <div className="relative w-full h-full rounded-[11px] bg-[#EFE9DC] overflow-hidden ring-1 ring-inset ring-[#C8BDA8]/55">
+                <img
+                  src={avatarUrl}
+                  alt="Bramastyo Kusumo Portrait"
+                  width={116}
+                  height={124}
+                  loading="lazy"
+                  decoding="async"
+                  draggable={false}
+                  className="w-full h-full object-cover object-top scale-[1.04] contrast-[1.03] saturate-[0.94] sepia-[0.07] brightness-[0.99]"
+                />
+                {/* Warm Studio Backdrop Diffusion & Soft Editorial Vignette */}
+                <div
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      'radial-gradient(ellipse 76% 72% at 50% 44%, rgba(250,245,235,0) 44%, rgba(226,214,193,0.36) 80%, rgba(182,168,144,0.38) 100%)',
+                  }}
+                  aria-hidden="true"
+                />
+                {/* Soft Bottom Grounding Shadow + Top-Right Studio Keylight */}
+                <div
+                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#1A1815]/14 via-transparent to-[#FFFDF8]/18"
+                  aria-hidden="true"
+                />
+              </div>
             </div>
 
             {/* Minimalist Identity Typography: Name + Title Only */}

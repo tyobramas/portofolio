@@ -8,15 +8,32 @@ interface PulseWave {
   strength: number;
 }
 
+interface BlueprintTrace {
+  points: Array<{ x: number; y: number }>;
+  side: 'left' | 'right';
+}
+
+// Deterministic PRNG so architectural circuit traces stay composed across reloads
+function createSeededRandom(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 /**
  * KineticSignalCanvas
- * Out-of-the-box, ultra-lightweight architectural oscilloscope & kinetic glyph lattice
- * designed specifically for a Senior Software & AI Engineer hero:
- * - Outer left/right flanks render a calm harmonic signal wave of precision glyphs (· ─ +)
- * - Center stays completely clean for headline, bio, and 3D mechanical keyboard
- * - Reacts smoothly to cursor velocity (subtle magnetic displacement + emerald ink highlight)
- * - Reacts live to 3D Mechanical Keyboard keystrokes via `bram:keypulse` acoustic ripple waves
- * - Subtle outward parallax drift on scroll; pauses automatically when scrolled out of view
+ * Architectural Blueprint & Magnetic Vector Field engineered for a Senior Full-Stack & AI Hero:
+ * - Calm Swiss architectural drafting grid over warm ivory canvas
+ * - Spring-tracked Cursor Optical Lens: illuminates blueprint lines, reveals orthogonal
+ *   system-architecture circuit traces (X-ray reveal), and rotates nearby micro-needles
+ *   toward the pointer using magnetic compass physics
+ * - Keyboard Acoustic Radar: 3D Mechanical Keyboard presses emit crisp concentric emerald pulses
+ * - Center typography sanctuary stays ultra-legible while cursor lens glides smoothly everywhere
+ * - Auto-pauses when offscreen or hidden; honors prefers-reduced-motion
  */
 export default function KineticSignalCanvas() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -39,16 +56,77 @@ export default function KineticSignalCanvas() {
     let time = 0;
     let lastTs = 0;
     let scrollY = window.scrollY;
+    let step = 44;
+    let traces: BlueprintTrace[] = [];
 
     const pointer = {
-      x: -9999,
-      y: -9999,
+      tx: -9999,
+      ty: -9999,
+      sx: -9999,
+      sy: -9999,
       vx: 0,
       vy: 0,
       active: false,
+      energy: 0, // smooth 0..1 fade in/out for optical lens
     };
 
     const pulses: PulseWave[] = [];
+
+    const buildTraces = (w: number, h: number, gridStep: number) => {
+      const rand = createSeededRandom(20130526);
+      const next: BlueprintTrace[] = [];
+      const cols = Math.floor(w / gridStep);
+      const rows = Math.floor(h / gridStep);
+      if (cols < 8 || rows < 6) return next;
+
+      const makeTrace = (side: 'left' | 'right') => {
+        const startCol =
+          side === 'left'
+            ? 1 + Math.floor(rand() * Math.max(2, Math.floor(cols * 0.24)))
+            : Math.floor(cols * 0.72) + Math.floor(rand() * Math.max(2, Math.floor(cols * 0.22)));
+        const startRow = 1 + Math.floor(rand() * Math.max(2, rows - 2));
+
+        let c = startCol;
+        let r = startRow;
+        const pts: Array<{ x: number; y: number }> = [{ x: c * gridStep, y: r * gridStep }];
+        const segs = 3 + Math.floor(rand() * 3);
+
+        for (let s = 0; s < segs; s++) {
+          const dir = Math.floor(rand() * 3);
+          const len = 1 + Math.floor(rand() * 3);
+          if (dir === 0) {
+            // Horizontal orthogonal run
+            c += (side === 'left' ? 1 : -1) * (rand() > 0.35 ? len : -1);
+          } else if (dir === 1) {
+            // Vertical orthogonal run
+            r += rand() > 0.5 ? len : -len;
+          } else {
+            // 45-degree architectural chamfer
+            const d = rand() > 0.5 ? 1 : -1;
+            c += side === 'left' ? 1 : -1;
+            r += d;
+          }
+          c = Math.max(1, Math.min(cols - 1, c));
+          r = Math.max(1, Math.min(rows - 1, r));
+          const prev = pts[pts.length - 1];
+          const nx = c * gridStep;
+          const ny = r * gridStep;
+          if (prev.x !== nx || prev.y !== ny) {
+            pts.push({ x: nx, y: ny });
+          }
+        }
+        if (pts.length >= 2) {
+          next.push({ points: pts, side });
+        }
+      };
+
+      const countPerSide = w < 768 ? 4 : 9;
+      for (let i = 0; i < countPerSide; i++) {
+        makeTrace('left');
+        makeTrace('right');
+      }
+      return next;
+    };
 
     const resize = () => {
       const parent = canvas.parentElement;
@@ -60,18 +138,19 @@ export default function KineticSignalCanvas() {
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      step = width < 768 ? 36 : 44;
+      traces = buildTraces(width, height, step);
     };
 
     resize();
 
     const spawnKeyPulse = (strength = 1) => {
       if (reducedMotion || !inView) return;
-      // Originate from the 3D keyboard focal center (slightly below vertical midpoint)
       pulses.push({
         x: width * 0.5,
         y: height * 0.56,
-        radius: 36,
-        maxRadius: Math.hypot(width, height) * 0.62,
+        radius: 34,
+        maxRadius: Math.hypot(width, height) * 0.65,
         strength,
       });
       if (pulses.length > 5) pulses.shift();
@@ -79,8 +158,7 @@ export default function KineticSignalCanvas() {
 
     const onKeyPulse = (e: Event) => {
       const custom = e as CustomEvent<{ user?: boolean }>;
-      // User keystrokes emit a clearer acoustic ripple; idle auto-typing emits a whisper-soft pulse
-      spawnKeyPulse(custom.detail?.user ? 1.0 : 0.42);
+      spawnKeyPulse(custom.detail?.user ? 1.0 : 0.44);
     };
 
     const onPointerMove = (e: PointerEvent) => {
@@ -88,16 +166,16 @@ export default function KineticSignalCanvas() {
       const rect = canvas.getBoundingClientRect();
       const nx = e.clientX - rect.left;
       const ny = e.clientY - rect.top;
-      if (nx < -40 || nx > width + 40 || ny < -40 || ny > height + 40) {
+      if (nx < -60 || nx > width + 60 || ny < -60 || ny > height + 60) {
         pointer.active = false;
         return;
       }
-      if (pointer.active) {
-        pointer.vx = Math.max(-28, Math.min(28, (nx - pointer.x) * 0.65));
-        pointer.vy = Math.max(-28, Math.min(28, (ny - pointer.y) * 0.65));
+      if (!pointer.active && pointer.energy < 0.05) {
+        pointer.sx = nx;
+        pointer.sy = ny;
       }
-      pointer.x = nx;
-      pointer.y = ny;
+      pointer.tx = nx;
+      pointer.ty = ny;
       pointer.active = true;
     };
 
@@ -138,171 +216,351 @@ export default function KineticSignalCanvas() {
         time += dt;
       }
 
-      // Smoothly decay cursor velocity
-      pointer.vx *= 0.88;
-      pointer.vy *= 0.88;
+      // Smooth spring-follow cursor position & optical lens opacity
+      const lerpFactor = 1 - Math.pow(0.0009, dt);
+      if (pointer.active) {
+        const dx = pointer.tx - pointer.sx;
+        const dy = pointer.ty - pointer.sy;
+        pointer.vx = dx * 0.25;
+        pointer.vy = dy * 0.25;
+        pointer.sx += dx * lerpFactor;
+        pointer.sy += dy * lerpFactor;
+        pointer.energy += (1 - pointer.energy) * Math.min(1, dt * 8.5);
+      } else {
+        pointer.vx *= 0.88;
+        pointer.vy *= 0.88;
+        pointer.energy += (0 - pointer.energy) * Math.min(1, dt * 4.5);
+      }
 
-      // Advance acoustic keystroke ripple rings
+      // Advance acoustic precision radar pulses from keyboard
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
-        p.radius += dt * 440;
-        p.strength *= Math.pow(0.24, dt);
-        if (p.radius >= p.maxRadius || p.strength < 0.03) {
+        p.radius += dt * 460;
+        p.strength *= Math.pow(0.22, dt);
+        if (p.radius >= p.maxRadius || p.strength < 0.025) {
           pulses.splice(i, 1);
         }
       }
 
       ctx.clearRect(0, 0, width, height);
 
-      const scrollFade = Math.max(0, 1 - scrollY / 560);
+      const scrollFade = Math.max(0, 1 - scrollY / 580);
       if (scrollFade <= 0.01) return;
 
       const isCompact = width < 768;
-      const step = isCompact ? 30 : 28;
+      const centerX = width * 0.5;
+      const centerY = height * 0.46;
+      const lensRadius = isCompact ? 180 : 280;
+      const lensActive = pointer.energy > 0.01;
+      const parallaxY = -scrollY * 0.035;
+
+      // 1. Subtle Warm Emerald + Champagne Optical Spotlight Aura Following Cursor
+      if (lensActive && !reducedMotion) {
+        const aura = ctx.createRadialGradient(
+          pointer.sx,
+          pointer.sy,
+          6,
+          pointer.sx,
+          pointer.sy,
+          lensRadius * 1.15
+        );
+        const e = pointer.energy * scrollFade;
+        aura.addColorStop(0, `rgba(6, 95, 70, ${(0.072 * e).toFixed(4)})`);
+        aura.addColorStop(0.42, `rgba(196, 164, 100, ${(0.048 * e).toFixed(4)})`);
+        aura.addColorStop(0.75, `rgba(6, 95, 70, ${(0.016 * e).toFixed(4)})`);
+        aura.addColorStop(1, 'rgba(6, 95, 70, 0)');
+        ctx.fillStyle = aura;
+        ctx.fillRect(
+          pointer.sx - lensRadius * 1.2,
+          pointer.sy - lensRadius * 1.2,
+          lensRadius * 2.4,
+          lensRadius * 2.4
+        );
+      }
+
+      // 2. Calm Architectural Drafting Grid (Hairline Warm Stone)
       const cols = Math.ceil(width / step) + 1;
       const rows = Math.ceil(height / step) + 1;
 
-      const centerX = width * 0.5;
-      const centerY = height * 0.48;
-      // Clear calm sanctuary in the middle so headline + 3D keyboard breathe freely
-      const clearRx = isCompact ? width * 0.36 : Math.min(390, width * 0.3);
-      const clearRy = isCompact ? height * 0.36 : height * 0.38;
-
-      // Scroll-driven subtle outward parallax on left/right flanks
-      const parallaxShift = Math.min(scrollY * 0.16, 72);
-
-      // Delicate architectural oscilloscope sine-wave ribbon on outer left/right flanks
-      if (!isCompact) {
-        ctx.save();
-        const innerGap = Math.min(340, width * 0.27);
-        const yLine = Math.round(height * 0.56) + 0.5;
-        ctx.strokeStyle = `rgba(170, 160, 142, ${(0.28 * scrollFade).toFixed(3)})`;
-        ctx.lineWidth = 1;
+      ctx.save();
+      ctx.lineWidth = 0.75;
+      // Vertical drafting hairlines
+      for (let c = 1; c < cols; c++) {
+        const x = c * step + 0.5;
+        const edgeX = Math.min(x / 72, (width - x) / 72, 1);
+        if (edgeX <= 0.05) continue;
+        const distCursorX = lensActive ? Math.abs(x - pointer.sx) : 9999;
+        const cursorBoost =
+          distCursorX < lensRadius ? (1 - distCursorX / lensRadius) * pointer.energy : 0;
+        const alpha = (0.055 * edgeX + cursorBoost * 0.085) * scrollFade;
+        ctx.strokeStyle =
+          cursorBoost > 0.25
+            ? `rgba(6, 95, 70, ${alpha.toFixed(4)})`
+            : `rgba(160, 150, 132, ${alpha.toFixed(4)})`;
         ctx.beginPath();
-        ctx.moveTo(24 - parallaxShift * 0.5, yLine);
-        ctx.lineTo(Math.max(24, centerX - innerGap - parallaxShift * 0.35), yLine);
-        ctx.moveTo(Math.min(width - 24, centerX + innerGap + parallaxShift * 0.35), yLine);
-        ctx.lineTo(width - 24 + parallaxShift * 0.5, yLine);
+        ctx.moveTo(x, 12);
+        ctx.lineTo(x, height - 12);
         ctx.stroke();
+      }
 
-        // Living harmonic sine trace across the flanks (fades smoothly into center clearance)
-        const drawFlankWave = (startX: number, endX: number, sign: number) => {
-          ctx.beginPath();
-          for (let x = startX; x <= endX; x += 6) {
-            const wy =
-              centerY +
-              Math.sin(x * 0.011 - time * 1.15) * (height * 0.13) +
-              Math.cos(x * 0.023 + time * 0.72) * (height * 0.055) -
-              scrollY * 0.04;
-            const px = x + sign * parallaxShift * 0.45;
-            if (x === startX) ctx.moveTo(px, wy);
-            else ctx.lineTo(px, wy);
+      // Horizontal drafting hairlines
+      for (let r = 1; r < rows; r++) {
+        const y = r * step + 0.5 + parallaxY;
+        const edgeY = Math.min(y / 64, (height - y) / 64, 1);
+        if (edgeY <= 0.05) continue;
+        const distCursorY = lensActive ? Math.abs(y - pointer.sy) : 9999;
+        const cursorBoost =
+          distCursorY < lensRadius ? (1 - distCursorY / lensRadius) * pointer.energy : 0;
+        const alpha = (0.052 * edgeY + cursorBoost * 0.08) * scrollFade;
+        ctx.strokeStyle =
+          cursorBoost > 0.25
+            ? `rgba(6, 95, 70, ${alpha.toFixed(4)})`
+            : `rgba(160, 150, 132, ${alpha.toFixed(4)})`;
+        ctx.beginPath();
+        ctx.moveTo(16, y);
+        ctx.lineTo(width - 16, y);
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3. Orthogonal System-Architecture Blueprint Traces (Subtle Ambient + Crisp Spotlight Reveal)
+      if (!isCompact && traces.length > 0) {
+        ctx.save();
+        for (let t = 0; t < traces.length; t++) {
+          const tr = traces[t];
+          const pts = tr.points;
+          if (pts.length < 2) continue;
+
+          // Compute closest distance from trace midpoint/vertices to cursor & pulses
+          let minCursorDist = 9999;
+          let maxPulseHit = 0;
+          for (let k = 0; k < pts.length; k++) {
+            const px = pts[k].x;
+            const py = pts[k].y + parallaxY;
+            if (lensActive) {
+              const d = Math.hypot(px - pointer.sx, py - pointer.sy);
+              if (d < minCursorDist) minCursorDist = d;
+            }
+            for (let pi = 0; pi < pulses.length; pi++) {
+              const p = pulses[pi];
+              const band = Math.abs(Math.hypot(px - p.x, py - p.y) - p.radius);
+              if (band < 60) {
+                const v = (1 - band / 60) * p.strength;
+                if (v > maxPulseHit) maxPulseHit = v;
+              }
+            }
           }
-          ctx.strokeStyle = `rgba(6, 95, 70, ${(0.14 * scrollFade).toFixed(3)})`;
-          ctx.lineWidth = 1.1;
+
+          const revealCursor =
+            minCursorDist < lensRadius * 1.05
+              ? Math.pow(1 - minCursorDist / (lensRadius * 1.05), 1.45) * pointer.energy
+              : 0;
+          const energy = Math.min(1, revealCursor + maxPulseHit * 0.85);
+          const baseAlpha = 0.075 * scrollFade;
+          const activeAlpha = (baseAlpha + energy * 0.34) * scrollFade;
+
+          ctx.beginPath();
+          ctx.moveTo(pts[0].x, pts[0].y + parallaxY);
+          for (let k = 1; k < pts.length; k++) {
+            ctx.lineTo(pts[k].x, pts[k].y + parallaxY);
+          }
+          ctx.strokeStyle =
+            energy > 0.08
+              ? `rgba(6, 95, 70, ${activeAlpha.toFixed(3)})`
+              : `rgba(155, 144, 124, ${baseAlpha.toFixed(3)})`;
+          ctx.lineWidth = energy > 0.15 ? 1.15 : 0.85;
           ctx.stroke();
-        };
-        drawFlankWave(16, Math.max(24, centerX - innerGap * 0.92), -1);
-        drawFlankWave(Math.min(width - 24, centerX + innerGap * 0.92), width - 16, 1);
+
+          // Terminal hollow architectural junction nodes
+          const endPt = pts[pts.length - 1];
+          const startPt = pts[0];
+          const drawTerminal = (tx: number, ty: number) => {
+            ctx.beginPath();
+            ctx.arc(tx, ty + parallaxY, energy > 0.2 ? 2.8 : 2.1, 0, Math.PI * 2);
+            ctx.fillStyle = '#FAF8F4';
+            ctx.fill();
+            ctx.strokeStyle =
+              energy > 0.08
+                ? `rgba(6, 95, 70, ${Math.min(0.68, activeAlpha * 1.45).toFixed(3)})`
+                : `rgba(155, 144, 124, ${(baseAlpha * 1.4).toFixed(3)})`;
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          };
+          drawTerminal(startPt.x, startPt.y);
+          drawTerminal(endPt.x, endPt.y);
+        }
         ctx.restore();
       }
 
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+      // 4. Precision Magnetic Vector Field at Grid Intersections (Follows Cursor!)
+      const clearRx = isCompact ? width * 0.36 : Math.min(360, width * 0.28);
+      const clearRy = isCompact ? height * 0.34 : height * 0.35;
 
-      for (let r = 0; r < rows; r++) {
-        const baseY = r * step + step * 0.5;
-        // Soft vertical edge vignette
-        const edgeY = Math.min(baseY / 68, (height - baseY) / 68, 1);
-        if (edgeY <= 0.02) continue;
+      for (let r = 1; r < rows; r++) {
+        const baseY = r * step + parallaxY;
+        const edgeY = Math.min(baseY / 58, (height - baseY) / 58, 1);
+        if (edgeY <= 0.04) continue;
 
-        for (let c = 0; c < cols; c++) {
-          const baseX = c * step + step * 0.5;
-          const edgeX = Math.min(baseX / 44, (width - baseX) / 44, 1);
-          if (edgeX <= 0.02) continue;
+        for (let c = 1; c < cols; c++) {
+          const baseX = c * step;
+          const edgeX = Math.min(baseX / 54, (width - baseX) / 54, 1);
+          if (edgeX <= 0.04) continue;
 
-          // Elliptical center clearance mask (keeps text & keyboard ultra-crisp)
+          // Center sanctuary softness: calm when idle, softly responsive when cursor passes
           const dxC = (baseX - centerX) / clearRx;
           const dyC = (baseY - centerY) / clearRy;
           const distC = Math.hypot(dxC, dyC);
-          const centerMask = Math.max(0, Math.min(1, (distC - 0.68) / 0.58));
-          if (centerMask <= 0.03) continue;
+          const centerCalm = Math.max(0, Math.min(1, (distC - 0.52) / 0.6));
 
-          // Subtle parallax parting left/right on scroll
-          const sideSign = baseX < centerX ? -1 : 1;
-          let drawX = baseX + sideSign * parallaxShift * centerMask * 0.65;
-          let drawY = baseY - scrollY * 0.04;
+          // Cursor magnetic influence
+          let cursorInfluence = 0;
+          let angleToCursor = 0;
+          if (lensActive) {
+            const dxM = pointer.sx - baseX;
+            const dyM = pointer.sy - baseY;
+            const distM = Math.hypot(dxM, dyM);
+            if (distM < lensRadius) {
+              const t = 1 - distM / lensRadius;
+              cursorInfluence = t * t * (3 - 2 * t) * pointer.energy;
+              angleToCursor = Math.atan2(dyM, dxM);
+            }
+          }
 
-          // Multi-harmonic oscilloscope wave along X
-          const waveY =
-            centerY +
-            Math.sin(baseX * 0.011 - time * 1.15) * (height * 0.13) +
-            Math.cos(baseX * 0.023 + time * 0.72) * (height * 0.055);
-          const distToWave = Math.abs(baseY - waveY);
-          const waveEnergy = Math.exp(-(distToWave * distToWave) / (2 * 64 * 64));
-
-          // Acoustic keystroke ripple energy
-          let pulseEnergy = 0;
+          // Keyboard acoustic radar pulse influence
+          let pulseInfluence = 0;
+          let pulseAngle = 0;
           for (let i = 0; i < pulses.length; i++) {
             const p = pulses[i];
-            const distP = Math.hypot(baseX - p.x, baseY - p.y);
+            const dxP = baseX - p.x;
+            const dyP = baseY - p.y;
+            const distP = Math.hypot(dxP, dyP);
             const band = Math.abs(distP - p.radius);
-            if (band < 48) {
-              const ringVal = (1 - band / 48) * p.strength;
-              if (ringVal > pulseEnergy) pulseEnergy = ringVal;
-              // Tiny outward kinetic nudge as the acoustic ring crosses this node
-              if (distP > 1) {
-                const push = ringVal * 3.8;
-                drawX += ((baseX - p.x) / distP) * push;
-                drawY += ((baseY - p.y) / distP) * push;
+            if (band < 52) {
+              const val = (1 - band / 52) * p.strength;
+              if (val > pulseInfluence) {
+                pulseInfluence = val;
+                pulseAngle = Math.atan2(dyP, dxP);
               }
             }
           }
 
-          // Cursor kinetic wake (subtle magnetic deflection + ink highlight)
-          let cursorEnergy = 0;
-          if (pointer.active) {
-            const dxM = drawX - pointer.x;
-            const dyM = drawY - pointer.y;
-            const distM = Math.hypot(dxM, dyM);
-            const influenceR = 138;
-            if (distM < influenceR) {
-              const t = 1 - distM / influenceR;
-              const smooth = t * t * (3 - 2 * t);
-              cursorEnergy = smooth;
-              if (distM > 1) {
-                // Gentle radial breathing + directional velocity wake
-                const radialPush = smooth * 5.5;
-                drawX += (dxM / distM) * radialPush + pointer.vx * smooth * 0.24;
-                drawY += (dyM / distM) * radialPush + pointer.vy * smooth * 0.24;
-              }
+          // Keep center ultra-clean if neither cursor nor pulse is activating this node
+          const visibility = Math.max(centerCalm, cursorInfluence * 0.72, pulseInfluence * 0.55);
+          if (visibility <= 0.04) continue;
+
+          const edgeMask = edgeX * edgeY * scrollFade;
+
+          if (cursorInfluence > 0.06 || pulseInfluence > 0.08) {
+            // Magnetic Vector Needle pointing smoothly toward cursor (or radiating on keystroke)
+            const activeStrength = Math.min(1, cursorInfluence + pulseInfluence * 0.9);
+            const angle =
+              cursorInfluence >= pulseInfluence
+                ? angleToCursor + Math.sin(time * 0.9 + c * 0.4 + r * 0.4) * 0.04
+                : pulseAngle;
+
+            // Gentle magnetic pull toward cursor
+            const pull = cursorInfluence * 4.2;
+            const drawX = baseX + Math.cos(angleToCursor) * pull;
+            const drawY = baseY + Math.sin(angleToCursor) * pull;
+
+            const halfLen = 2.4 + activeStrength * 6.8;
+            const alpha = Math.min(0.78, (0.18 + activeStrength * 0.62) * edgeMask * (0.45 + 0.55 * visibility));
+
+            ctx.save();
+            ctx.translate(drawX, drawY);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(-halfLen * 0.45, 0);
+            ctx.lineTo(halfLen, 0);
+            ctx.strokeStyle =
+              activeStrength > 0.35
+                ? `rgba(6, 95, 70, ${alpha.toFixed(3)})`
+                : `rgba(116, 110, 96, ${alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.05 + activeStrength * 0.45;
+            ctx.lineCap = 'round';
+            ctx.stroke();
+
+            // Tiny precision tip dot on closest magnetic needles
+            if (activeStrength > 0.52) {
+              ctx.beginPath();
+              ctx.arc(halfLen, 0, 1.35, 0, Math.PI * 2);
+              ctx.fillStyle = `rgba(6, 95, 70, ${Math.min(0.9, alpha * 1.25).toFixed(3)})`;
+              ctx.fill();
             }
-          }
-
-          const totalEnergy = Math.min(1, waveEnergy * 0.62 + pulseEnergy * 0.95 + cursorEnergy * 0.9);
-          const alphaBase = edgeX * edgeY * centerMask * scrollFade;
-
-          if (totalEnergy > 0.52) {
-            // Active harmonic / interactive crest -> crisp emerald-ink cross tick
-            const a = Math.min(0.72, (0.32 + totalEnergy * 0.4) * alphaBase);
-            ctx.fillStyle =
-              cursorEnergy > 0.42 || pulseEnergy > 0.32
-                ? `rgba(6, 95, 70, ${a.toFixed(3)})`
-                : `rgba(98, 92, 80, ${(a * 0.85).toFixed(3)})`;
-            ctx.fillText(totalEnergy > 0.75 ? '+' : '─', drawX, drawY);
-          } else if (totalEnergy > 0.25) {
-            // Mid wave shoulder -> crisp warm horizontal dash
-            const a = Math.min(0.5, (0.2 + totalEnergy * 0.3) * alphaBase);
-            ctx.fillStyle = `rgba(130, 120, 102, ${a.toFixed(3)})`;
-            ctx.fillRect(drawX - 2.5, drawY - 0.5, 5, 1);
+            ctx.restore();
+          } else if ((c % 3 === 0 && r % 3 === 0) && centerCalm > 0.35) {
+            // Major architectural registration crosshair (+) at 3x3 intersections
+            const a = 0.26 * edgeMask * centerCalm;
+            ctx.strokeStyle = `rgba(145, 136, 120, ${a.toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(baseX - 3, baseY);
+            ctx.lineTo(baseX + 3, baseY);
+            ctx.moveTo(baseX, baseY - 3);
+            ctx.lineTo(baseX, baseY + 3);
+            ctx.stroke();
           } else {
-            // Calm baseline lattice dot
-            const a = Math.min(0.36, 0.28 * alphaBase);
-            ctx.fillStyle = `rgba(155, 145, 128, ${a.toFixed(3)})`;
-            ctx.fillRect(drawX - 0.85, drawY - 0.85, 1.7, 1.7);
+            // Subtle baseline architectural intersection dot
+            const a = 0.22 * edgeMask * centerCalm;
+            ctx.fillStyle = `rgba(155, 146, 130, ${a.toFixed(3)})`;
+            ctx.fillRect(baseX - 0.8, baseY - 0.8, 1.6, 1.6);
           }
         }
+      }
+
+      // 5. Crisp Acoustic Pulse Ring Outlines on Keyboard Press
+      for (let i = 0; i < pulses.length; i++) {
+        const p = pulses[i];
+        const a = Math.min(0.24, p.strength * 0.26) * scrollFade;
+        if (a <= 0.006) continue;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(6, 95, 70, ${a.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 6. Whisper-Thin CAD Optical Reticle & Coordinate Micro-Readout on Cursor Lens
+      if (lensActive && !isCompact && !reducedMotion) {
+        const e = pointer.energy * scrollFade;
+        const reticleR = 46;
+        ctx.save();
+        ctx.translate(pointer.sx, pointer.sy);
+
+        // Delicate architectural dashed ring
+        ctx.beginPath();
+        ctx.setLineDash([3, 7]);
+        ctx.arc(0, 0, reticleR, time * 0.25, time * 0.25 + Math.PI * 2);
+        ctx.strokeStyle = `rgba(6, 95, 70, ${(0.16 * e).toFixed(3)})`;
+        ctx.lineWidth = 0.85;
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // 4 tiny cardinal ticks on reticle
+        ctx.strokeStyle = `rgba(6, 95, 70, ${(0.28 * e).toFixed(3)})`;
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.moveTo(-reticleR - 4, 0);
+        ctx.lineTo(-reticleR + 3, 0);
+        ctx.moveTo(reticleR - 3, 0);
+        ctx.lineTo(reticleR + 4, 0);
+        ctx.moveTo(0, -reticleR - 4);
+        ctx.lineTo(0, -reticleR + 3);
+        ctx.moveTo(0, reticleR - 3);
+        ctx.lineTo(0, reticleR + 4);
+        ctx.stroke();
+
+        // Subtle live CAD coordinate stamp offset below-right
+        ctx.font = '500 9px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = `rgba(6, 95, 70, ${(0.34 * e).toFixed(3)})`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        const coordX = String(Math.max(0, Math.round(pointer.sx))).padStart(4, '0');
+        const coordY = String(Math.max(0, Math.round(pointer.sy))).padStart(4, '0');
+        ctx.fillText(`X:${coordX} Y:${coordY}`, reticleR * 0.72, reticleR * 0.72);
+        ctx.restore();
       }
     };
 
