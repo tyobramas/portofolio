@@ -44,8 +44,8 @@ export const SCENE_3D_CONFIG = {
   camera: {
     /** True isometric azimuth (45°) & slightly refined elevation for tall architectural clarity */
     position: [15.5, 13.6, 15.5] as const,
-    lookAt: [0.58, 0.02, 0.0] as const,
-    paddingFactor: 1.08,
+    lookAt: [0.56, 0.02, 0.0] as const,
+    paddingFactor: 1.03,
   },
 
   colors: {

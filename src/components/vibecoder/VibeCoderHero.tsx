@@ -69,17 +69,17 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
         <div className="hero-composition-grid">
           {/* 1. LEFT (Desktop 32%) / MIDDLE-LEFT (Mobile 57%): Three.js 3D Isometric Architecture */}
           <div className="hero-area-arch">
-            <div className="w-full max-w-[380px] min-[1200px]:max-w-[540px]">
+            <div className="w-full max-w-[380px] min-[1200px]:max-w-[560px] 2xl:max-w-[600px] min-[1200px]:translate-y-2">
               <ArchitectureCanvas3D />
             </div>
           </div>
 
           {/* 2. CENTER TOP (Desktop 48%) / TOP (Mobile): Headline, Description & Primary CTA */}
           <div className="hero-area-copy">
-            <div className="w-full max-w-[700px]">
+            <div className="w-full max-w-[590px] 2xl:max-w-[640px] min-[1200px]:mx-auto">
               <h1
                 style={{ fontFamily: 'var(--hero-font-display)' }}
-                className="text-[clamp(2.15rem,8vw,3.95rem)] min-[1200px]:text-[clamp(3rem,4.3vw,4.35rem)] font-bold tracking-[-0.036em] leading-[1.03] text-[var(--hero-text-primary)]"
+                className="text-[clamp(2.15rem,8vw,3.95rem)] min-[1200px]:text-[clamp(3rem,4.2vw,4.3rem)] font-bold tracking-[-0.036em] leading-[1.03] text-[var(--hero-text-primary)]"
               >
                 <span className="block">From interface</span>
                 <span className="block">to infrastructure.</span>
@@ -87,7 +87,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
 
               <p
                 style={{ fontFamily: 'var(--hero-font-sans)' }}
-                className="mt-3.5 min-[1200px]:mt-4 text-[clamp(0.94rem,3.4vw,1.15rem)] min-[1200px]:text-[clamp(1.02rem,1.25vw,1.22rem)] font-normal leading-relaxed text-[var(--hero-text-secondary)]"
+                className="mt-3.5 min-[1200px]:mt-4 text-[clamp(0.94rem,3.4vw,1.15rem)] min-[1200px]:text-[clamp(1.02rem,1.22vw,1.2rem)] font-normal leading-relaxed text-[var(--hero-text-secondary)]"
               >
                 Full-stack web, Flutter and AI development since 2013.
               </p>
@@ -111,11 +111,13 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
 
           {/* 3. CENTER BOTTOM (Desktop 48%) / BOTTOM (Mobile): Interactive 3D Keyboard */}
           <div className="hero-area-kb">
-            <div className="w-full max-w-[740px] mx-auto min-[1200px]:mx-0">
-              <VibeCoderKeyboard onHoverKey={setHoveredKey} />
+            <div className="w-full max-w-[590px] 2xl:max-w-[640px] mx-auto">
+              <div className="min-[1200px]:-ml-[50px] 2xl:-ml-[58px]">
+                <VibeCoderKeyboard onHoverKey={setHoveredKey} />
+              </div>
               <p
                 style={{ fontFamily: 'var(--hero-font-mono)' }}
-                className="mt-0.5 min-h-[20px] flex items-center justify-center min-[1200px]:justify-start text-center min-[1200px]:text-left text-[10.5px] sm:text-[11px] tracking-[0.01em] px-2"
+                className="mt-0.5 min-h-[20px] flex items-center justify-center min-[1200px]:justify-start text-center min-[1200px]:text-left text-[10.5px] sm:text-[11px] tracking-[0.01em] px-2 min-[1200px]:px-0"
               >
                 {hoveredKey ? (
                   <span className="inline-flex items-center gap-1.5 font-medium text-[#F7F3E8]">
