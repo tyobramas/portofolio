@@ -36,16 +36,16 @@ export const SCENE_3D_CONFIG = {
   },
 
   elevations: {
-    interface: 2.48,
+    interface: 2.95,
     api: 0.0,
-    data: -2.48,
+    data: -2.95,
   },
 
   camera: {
-    /** Classic isometric azimuth (45°) & refined elevation showing thick beveled plate edges & top relief */
-    position: [15.5, 13.8, 15.5] as const,
-    lookAt: [0.54, 0.06, 0.0] as const,
-    paddingFactor: 1.04,
+    /** Shallower ~22.3° isometric elevation so API gateway & Data platters are fully unobstructed */
+    position: [16.5, 9.6, 16.5] as const,
+    lookAt: [0.54, 0.04, 0.0] as const,
+    paddingFactor: 1.03,
   },
 
   colors: {
