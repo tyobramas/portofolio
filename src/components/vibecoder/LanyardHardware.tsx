@@ -74,32 +74,33 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
           <stop offset="100%" stopColor="#03170F" stopOpacity="0.52" />
         </linearGradient>
 
-        {/* Brushed chrome metallic gradients */}
+        {/* High-contrast mirror liquid-chrome metallic gradients (matching real cast zinc/chrome hardware) */}
         <linearGradient id={metalHorizId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#353B39" />
-          <stop offset="16%" stopColor="#A6AEAB" />
-          <stop offset="32%" stopColor="#EEF2F0" />
-          <stop offset="48%" stopColor="#6D7572" />
-          <stop offset="68%" stopColor="#CFD6D3" />
-          <stop offset="86%" stopColor="#58605D" />
-          <stop offset="100%" stopColor="#262B29" />
+          <stop offset="0%" stopColor="#262C2A" />
+          <stop offset="12%" stopColor="#C8D0CE" />
+          <stop offset="26%" stopColor="#FFFFFF" />
+          <stop offset="42%" stopColor="#89928F" />
+          <stop offset="56%" stopColor="#EEF3F1" />
+          <stop offset="72%" stopColor="#FFFFFF" />
+          <stop offset="86%" stopColor="#6C7572" />
+          <stop offset="100%" stopColor="#212624" />
         </linearGradient>
 
         <linearGradient id={metalVertId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#DCE2DF" />
-          <stop offset="28%" stopColor="#7A827F" />
-          <stop offset="58%" stopColor="#F2F5F4" />
-          <stop offset="84%" stopColor="#4F5654" />
-          <stop offset="100%" stopColor="#2A2F2D" />
+          <stop offset="0%" stopColor="#F5F8F7" />
+          <stop offset="24%" stopColor="#9DA6A3" />
+          <stop offset="52%" stopColor="#FFFFFF" />
+          <stop offset="78%" stopColor="#5D6663" />
+          <stop offset="100%" stopColor="#222826" />
         </linearGradient>
 
-        <linearGradient id={metalBodyId} x1="0.1" y1="0" x2="0.95" y2="1">
-          <stop offset="0%" stopColor="#E6ECEA" />
-          <stop offset="24%" stopColor="#9DA6A3" />
-          <stop offset="48%" stopColor="#F4F7F6" />
-          <stop offset="72%" stopColor="#666E6B" />
-          <stop offset="92%" stopColor="#A8B0AD" />
-          <stop offset="100%" stopColor="#383E3C" />
+        <linearGradient id={metalBodyId} x1="0.08" y1="0" x2="0.92" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="22%" stopColor="#DFE5E3" />
+          <stop offset="46%" stopColor="#FAFDFC" />
+          <stop offset="70%" stopColor="#A5AEAB" />
+          <stop offset="88%" stopColor="#E6ECEA" />
+          <stop offset="100%" stopColor="#464E4B" />
         </linearGradient>
       </defs>
 
@@ -154,30 +155,40 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         />
       </g>
 
-      {/* ══ 3. BRUSHED CHROME CLOSED D-RING (top bar tucked cleanly inside folded fabric cuff) ══ */}
+      {/* ══ 3. POLISHED LIQUID-CHROME D-RING (straight top bar tucked cleanly inside folded fabric cuff) ══ */}
       <g>
-        {/* Closed D-ring silhouette: horizontal top bar at y=256 + smooth lower arc into swivel */}
+        {/* Outer cast dark contour */}
         <path
-          d="M 50 256 L 90 256 C 95 256, 97 262, 94 270 C 90 278, 81 283, 70 283.5 C 59 283, 50 278, 46 270 C 43 262, 45 256, 50 256 Z"
+          d="M 48.5 256 L 91.5 256 C 95.5 256, 97.5 260.5, 95 268.5 C 91.8 277.8, 82.5 283.5, 70 284 C 57.5 283.5, 48.2 277.8, 45 268.5 C 42.5 260.5, 44.5 256, 48.5 256 Z"
           fill="none"
-          stroke="#1D2220"
-          strokeWidth="7.2"
+          stroke="#202624"
+          strokeWidth="7.4"
           strokeLinejoin="round"
         />
+        {/* Primary mirror chrome tube */}
         <path
-          d="M 50 256 L 90 256 C 95 256, 97 262, 94 270 C 90 278, 81 283, 70 283.5 C 59 283, 50 278, 46 270 C 43 262, 45 256, 50 256 Z"
+          d="M 48.5 256 L 91.5 256 C 95.5 256, 97.5 260.5, 95 268.5 C 91.8 277.8, 82.5 283.5, 70 284 C 57.5 283.5, 48.2 277.8, 45 268.5 C 42.5 260.5, 44.5 256, 48.5 256 Z"
           fill="none"
           stroke={`url(#${metalHorizId})`}
-          strokeWidth="5.0"
+          strokeWidth="5.4"
           strokeLinejoin="round"
         />
-        {/* Crisp metallic specular highlight along outer D-ring curve */}
+        {/* Inner dark metallic bevel reflection (signature look of real polished chrome D-ring) */}
         <path
-          d="M 48.5 262 C 47.5 270, 54 279, 70 281.2 C 86 279, 92.5 270, 91.5 262"
+          d="M 47.2 263 C 46.2 271.5, 54.5 280.5, 70 282 C 85.5 280.5, 93.8 271.5, 92.8 263"
+          fill="none"
+          stroke="#2B3230"
+          strokeWidth="1.6"
+          strokeOpacity="0.65"
+          strokeLinecap="round"
+        />
+        {/* Razor-bright specular highlight along chrome outer rim */}
+        <path
+          d="M 46.2 261.5 C 45.2 271, 54 281.2, 70 283 C 86 281.2, 94.8 271, 93.8 261.5"
           fill="none"
           stroke="#FFFFFF"
-          strokeWidth="1.05"
-          strokeOpacity="0.68"
+          strokeWidth="1.15"
+          strokeOpacity="0.92"
           strokeLinecap="round"
         />
       </g>
@@ -259,59 +270,54 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         />
       </g>
 
-      {/* ══ 5. SWIVEL BARREL & COLLAR ══ */}
+      {/* ══ 5. COMPACT SINGLE POLISHED SWIVEL COLLAR (matching real cast swivel boss) ══ */}
       <g>
-        {/* Top swivel cap */}
         <rect
-          x="62"
-          y="277"
-          width="16"
-          height="6"
-          rx="2.5"
+          x="61.5"
+          y="279.5"
+          width="17"
+          height="9.5"
+          rx="3"
           fill={`url(#${metalHorizId})`}
-          stroke="#252A28"
-          strokeWidth="0.9"
+          stroke="#242A28"
+          strokeWidth="0.95"
         />
-        {/* Swivel neck */}
+        {/* Clean vertical specular shine on swivel cylinder */}
         <rect
-          x="60"
-          y="283"
-          width="20"
-          height="8"
-          rx="2.5"
-          fill={`url(#${metalHorizId})`}
-          stroke="#252A28"
-          strokeWidth="0.9"
+          x="65"
+          y="280.6"
+          width="3.2"
+          height="7.3"
+          rx="1"
+          fill="#FFFFFF"
+          fillOpacity="0.82"
         />
+        {/* Dark precision swivel seam line at base of collar */}
         <line
-          x1="61"
-          y1="286.5"
-          x2="79"
-          y2="286.5"
-          stroke="#FFFFFF"
-          strokeWidth="0.8"
-          strokeOpacity="0.55"
-        />
-        {/* Recessed swivel ring joint */}
-        <rect
-          x="63"
-          y="291"
-          width="14"
-          height="4.5"
-          rx="1.5"
-          fill={`url(#${metalVertId})`}
-          stroke="#222725"
-          strokeWidth="0.8"
+          x1="63"
+          y1="289"
+          x2="77"
+          y2="289"
+          stroke="#191E1C"
+          strokeWidth="1.15"
         />
       </g>
 
-      {/* ══ 6. BACK LOCKING SPINE (z-0, sits directly behind the card bridge inside punch hole) ══ */}
+      {/* ══ 6. BACK RIGHT ARC OF CLOSED CLASP RING (z-0, threads BEHIND the card bridge into punch hole) ══ */}
       <g>
         <path
-          d="M 66.5 322 L 73.5 322 L 73.5 344 C 73.5 346.5, 72 348, 70 348 C 68 348, 66.5 346.5, 66.5 344 Z"
-          fill={`url(#${metalBodyId})`}
-          stroke="#232826"
-          strokeWidth="0.9"
+          d="M 76 320 C 81 329, 80.5 342, 73 347.5"
+          fill="none"
+          stroke="#202624"
+          strokeWidth="6.0"
+          strokeLinecap="round"
+        />
+        <path
+          d="M 76 320 C 81 329, 80.5 342, 73 347.5"
+          fill="none"
+          stroke={`url(#${metalBodyId})`}
+          strokeWidth="4.0"
+          strokeLinecap="round"
         />
       </g>
     </svg>
@@ -320,9 +326,11 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
 
 /**
  * LanyardFrontHook (Layer 3 — z-20, IN FRONT OF PVC ID Card)
- * Unified single-piece cast brushed-chrome lobster clasp housing & curved J-hook arm
- * (viewBox 140x68 spanning strap y=292..360 so the clasp body flows seamlessly into
- * the J-hook with zero seam/cap overlap, seating cleanly inside punch hole cx=70, cy=57.5).
+ * Realistic cast mirror-chrome tapered swivel lobster clasp matching the real
+ * hardware silhouette (narrow swivel neck -> flat-polished widening body with
+ * left 3D chamfer wall & teardrop thumb trigger -> seamless curved chrome
+ * lobster ring threading cleanly into punch hole cx=70, cy=65.5, r=10.5).
+ * Spans strap y=284..360 (viewBox 140x76).
  */
 export function LanyardFrontHook({
   width,
@@ -334,16 +342,16 @@ export function LanyardFrontHook({
   topPx: number;
 }) {
   const uid = useId().replace(/:/g, '');
-  const metalHorizId = `hook-ch-${uid}`;
-  const metalVertId = `hook-cv-${uid}`;
-  const metalBodyId = `hook-cb-${uid}`;
-  const hookMetalId = `hook-arm-${uid}`;
+  const chromeFaceId = `clasp-face-${uid}`;
+  const chromeSideId = `clasp-side-${uid}`;
+  const chromeTabId = `clasp-tab-${uid}`;
+  const chromeHookId = `clasp-hook-${uid}`;
 
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 140 68"
+      viewBox="0 0 140 76"
       fill="none"
       aria-hidden="true"
       style={{
@@ -355,112 +363,146 @@ export function LanyardFrontHook({
       className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-20 block overflow-visible"
     >
       <defs>
-        <linearGradient id={metalHorizId} x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0%" stopColor="#353B39" />
-          <stop offset="22%" stopColor="#B8C0BD" />
-          <stop offset="44%" stopColor="#F2F5F4" />
-          <stop offset="68%" stopColor="#727A77" />
-          <stop offset="88%" stopColor="#C8D0CD" />
-          <stop offset="100%" stopColor="#2A2F2D" />
+        {/* Flat-polished high-gloss front chrome face */}
+        <linearGradient id={chromeFaceId} x1="0.05" y1="0" x2="0.95" y2="0.9">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="18%" stopColor="#E4EAE8" />
+          <stop offset="44%" stopColor="#F8FBFA" />
+          <stop offset="68%" stopColor="#C9D1CE" />
+          <stop offset="86%" stopColor="#F2F6F4" />
+          <stop offset="100%" stopColor="#7C8582" />
         </linearGradient>
 
-        <linearGradient id={metalVertId} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#DCE2DF" />
-          <stop offset="32%" stopColor="#7C8582" />
-          <stop offset="62%" stopColor="#F2F5F4" />
-          <stop offset="100%" stopColor="#323836" />
+        {/* Sculpted 3D cast left side-wall bevel */}
+        <linearGradient id={chromeSideId} x1="0" y1="0" x2="1" y2="0.6">
+          <stop offset="0%" stopColor="#4F5855" />
+          <stop offset="35%" stopColor="#BCC4C1" />
+          <stop offset="68%" stopColor="#68726F" />
+          <stop offset="100%" stopColor="#2C3230" />
         </linearGradient>
 
-        <linearGradient id={metalBodyId} x1="0.1" y1="0" x2="0.95" y2="1">
-          <stop offset="0%" stopColor="#E6ECEA" />
-          <stop offset="24%" stopColor="#9DA6A3" />
-          <stop offset="48%" stopColor="#F4F7F6" />
-          <stop offset="72%" stopColor="#666E6B" />
-          <stop offset="92%" stopColor="#A8B0AD" />
-          <stop offset="100%" stopColor="#383E3C" />
+        {/* Rounded teardrop thumb-release trigger */}
+        <linearGradient id={chromeTabId} x1="0" y1="0" x2="0.8" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="45%" stopColor="#DDE3E1" />
+          <stop offset="85%" stopColor="#8A9390" />
+          <stop offset="100%" stopColor="#3B4240" />
         </linearGradient>
 
-        <linearGradient id={hookMetalId} x1="0.1" y1="0" x2="0.95" y2="1">
-          <stop offset="0%" stopColor="#E6ECEA" />
-          <stop offset="28%" stopColor="#949D9A" />
-          <stop offset="56%" stopColor="#F5F8F7" />
-          <stop offset="82%" stopColor="#5D6663" />
-          <stop offset="100%" stopColor="#2F3533" />
+        {/* Liquid-chrome curved hook ring */}
+        <linearGradient id={chromeHookId} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="26%" stopColor="#B8C1BE" />
+          <stop offset="52%" stopColor="#FAFCFB" />
+          <stop offset="78%" stopColor="#67706D" />
+          <stop offset="100%" stopColor="#262C2A" />
         </linearGradient>
       </defs>
 
-      {/* Thumb-release trigger lever cleanly above card top edge (y=35) */}
+      {/* ── 1. ROUNDED TEARDROP THUMB-TRIGGER PADDLE (right side, cleanly above card edge y=43) ── */}
       <path
-        d="M 78.5 18 L 89.5 19.5 C 92.5 20.2, 92.8 24.4, 89.5 25.2 L 78.5 26 Z"
-        fill={`url(#${metalVertId})`}
-        stroke="#252A28"
+        d="M 79.5 27.5 C 84.8 27.8, 88.8 31.2, 88.2 35.2 C 87.6 38.4, 83.6 39.8, 79 39.5 Z"
+        fill={`url(#${chromeTabId})`}
+        stroke="#2B3230"
         strokeWidth="0.95"
         strokeLinejoin="round"
       />
-
-      {/* Curved J-hook arm emerging seamlessly from beneath the clasp housing contour (drawn first so housing shoulder blends over its root with zero round-cap artifact!) */}
       <path
-        d="M 63.5 26 C 58.2 35.5, 59.4 51.2, 67.6 55.8 C 71.8 58.0, 75.8 55.6, 76.4 51.4"
+        d="M 81 29.2 C 84.8 29.8, 87 32.2, 86.6 34.8"
         fill="none"
-        stroke="#222725"
+        stroke="#FFFFFF"
+        strokeWidth="1.0"
+        strokeOpacity="0.85"
+        strokeLinecap="round"
+      />
+
+      {/* ── 2. SEAMLESS FRONT CURVED LIQUID-CHROME HOOK ARCH (threads over card bridge y=43..55 into punch hole center y=65.5) ── */}
+      <path
+        d="M 61.5 36.5 C 57.6 45.5, 58.6 59.5, 67.6 64.2 C 72.2 66.4, 76.2 63.8, 76.8 59.2"
+        fill="none"
+        stroke="#202624"
         strokeWidth="6.4"
         strokeLinecap="round"
       />
       <path
-        d="M 63.5 26 C 58.2 35.5, 59.4 51.2, 67.6 55.8 C 71.8 58.0, 75.8 55.6, 76.4 51.4"
+        d="M 61.5 36.5 C 57.6 45.5, 58.6 59.5, 67.6 64.2 C 72.2 66.4, 76.2 63.8, 76.8 59.2"
         fill="none"
-        stroke={`url(#${hookMetalId})`}
-        strokeWidth="4.4"
+        stroke={`url(#${chromeHookId})`}
+        strokeWidth="4.6"
         strokeLinecap="round"
       />
-      {/* Continuous clean chrome specular highlight along the J-hook */}
+      {/* Crisp inner dark reflection line along curved chrome ring */}
       <path
-        d="M 62.6 29.5 C 58.8 38.5, 60.4 50.2, 67.8 54.4 C 71.4 56.2, 74.6 54.6, 75.3 51.7"
+        d="M 62.6 41 C 60.2 48.5, 61.4 58.2, 68.2 62.2 C 71.5 64, 74.5 62.5, 75.2 59.6"
+        fill="none"
+        stroke="#2B3230"
+        strokeWidth="0.9"
+        strokeOpacity="0.55"
+        strokeLinecap="round"
+      />
+      {/* Razor-bright specular highlight along outer curve of chrome ring */}
+      <path
+        d="M 60.6 39 C 58.0 47.2, 59.6 58.4, 67.8 62.8 C 71.4 64.6, 74.8 63.0, 75.6 59.8"
         fill="none"
         stroke="#FFFFFF"
-        strokeWidth="0.95"
-        strokeOpacity="0.8"
+        strokeWidth="1.1"
+        strokeOpacity="0.92"
         strokeLinecap="round"
       />
 
-      {/* Main sculpted lobster-clasp housing sitting seamlessly over the J-hook root & flush above card edge */}
+      {/* ── 3. CAST 3D LEFT SIDE WALL & SPRING SLOT GROOVE (matches real lobster clasp side profile) ── */}
       <path
-        d="M 62.5 3 L 77.5 3 L 82 26 C 82.6 30.8, 79.8 34.4, 75.2 34.8 L 66.2 34.8 C 63.2 34.6, 61.6 32.8, 60.4 29.6 L 59.5 24.5 C 58.6 20.5, 59 17.5, 60 13.5 Z"
-        fill={`url(#${metalBodyId})`}
-        stroke="#232826"
-        strokeWidth="1.0"
+        d="M 63.2 5.2 L 66.4 5.2 L 61.5 37.5 L 58.2 35.8 C 57.6 34.5, 57.6 32.5, 58.0 30.2 Z"
+        fill={`url(#${chromeSideId})`}
+        stroke="#252B29"
+        strokeWidth="0.9"
         strokeLinejoin="round"
       />
-      {/* Smooth metallic fillet bridging the clasp left cheek directly into the hook arm (zero seam) */}
+      {/* Dark recessed spring-trigger slot along left cast wall */}
       <path
-        d="M 60.5 25.5 C 60.8 29.5, 62.5 33.2, 65.8 33.6 L 63.2 34.8 C 60.6 33.6, 59.4 30.2, 59.8 26.2 Z"
-        fill={`url(#${metalBodyId})`}
-      />
-      {/* Inner clasp highlight bevel */}
-      <path
-        d="M 64.5 5 L 75 5 L 79 25.5"
-        fill="none"
-        stroke="#FFFFFF"
-        strokeWidth="1"
-        strokeOpacity="0.65"
+        d="M 61.6 13.5 L 59.5 27.5"
+        stroke="#171C1A"
+        strokeWidth="1.6"
         strokeLinecap="round"
       />
-      {/* Machined center pivot rivet */}
-      <circle
-        cx="70"
-        cy="21"
-        r="3.9"
-        fill="#4A524F"
-        stroke="#1E2321"
-        strokeWidth="0.9"
+
+      {/* ── 4. SMOOTH FLAT-POLISHED TAPERED FRONT CHROME BODY (narrow swivel neck -> wider sculpted base) ── */}
+      <path
+        d="M 65.5 5.2 L 76.8 5.2 C 78.6 14.5, 81.2 26.5, 81.8 34.2 C 82.2 38.8, 79.4 42.2, 74.8 42.6 L 65.6 42.6 C 62.6 42.4, 60.8 40.2, 60.8 36.8 C 61.5 27.5, 63.6 15.0, 65.5 5.2 Z"
+        fill={`url(#${chromeFaceId})`}
+        stroke="#272D2B"
+        strokeWidth="0.95"
+        strokeLinejoin="round"
       />
-      <circle
-        cx="70"
-        cy="21"
-        r="2.2"
-        fill={`url(#${metalHorizId})`}
-        stroke="#EBF0EE"
-        strokeWidth="0.6"
+
+      {/* Smooth metallic shoulder fillet seamlessly blending body left cheek into front hook arm */}
+      <path
+        d="M 61.2 35.2 C 61.4 39.0, 63.0 41.6, 66.2 42.0 L 63.0 42.6 C 60.4 41.5, 59.4 38.4, 60.0 35.0 Z"
+        fill={`url(#${chromeFaceId})`}
+      />
+
+      {/* Crisp vertical liquid-chrome edge specular highlights on flat front face */}
+      <path
+        d="M 66.8 6.8 L 62.8 35.8"
+        stroke="#FFFFFF"
+        strokeWidth="1.15"
+        strokeOpacity="0.9"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 75.5 6.8 C 77.2 15.8, 79.6 27.0, 80.1 34.2"
+        stroke="#FFFFFF"
+        strokeWidth="1.05"
+        strokeOpacity="0.78"
+        strokeLinecap="round"
+      />
+      {/* Subtle bottom studio reflection band */}
+      <path
+        d="M 64.5 40.4 L 76.2 40.4"
+        stroke="#6B7471"
+        strokeWidth="0.9"
+        strokeOpacity="0.45"
+        strokeLinecap="round"
       />
     </svg>
   );

@@ -283,10 +283,10 @@ export default function HangingIdBadge({
     }
   };
 
-  // Responsive proportional dimensions derived from procedural SVG viewBox (140x360 strap, 140x68 clasp+hook)
+  // Responsive proportional dimensions derived from procedural SVG viewBox (140x360 strap, 140x76 cast lobster clasp+hook)
   const strapW = compact ? 92 : 140;
   const strapH = Math.round(strapW * (360 / 140));
-  const hookH = Math.round(strapW * (68 / 140));
+  const hookH = Math.round(strapW * (76 / 140));
   const cardOverlap = -(strapW * (33 / 140)); // aligns card punch hole directly over hook center (y=349.5)
   const holeSize = Math.round(strapW * 0.148);
   const cardTopPad = Math.round(strapW * 0.088);
