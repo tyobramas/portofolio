@@ -8,15 +8,22 @@
 
 .vibe-stage-wrapper {
   width: 100%;
-  max-width: 900px;
+  max-width: 680px;
   margin: 0 auto;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
   position: relative;
   background: transparent;
-  padding: 6px 4px 18px;
+  padding: 2px 0 8px;
   user-select: none;
+}
+
+@media (min-width: 1200px) {
+  .vibe-stage-wrapper {
+    align-items: flex-start;
+  }
 }
 
 /* ── Sound Toggle & Hint Bar ── */
@@ -62,20 +69,20 @@
   color: #52525B;
 }
 
-/* ── Main Mechanical Keyboard Layout (Tightly Packed, Micro-Gap) ── */
+/* ── Main Mechanical Keyboard Layout (Container-Aware Proportional Scaling) ── */
 .vibe-keyboard-layout {
-  --gap: clamp(3px, 0.5vw, 6px); /* Real mechanical switch micro-gap */
-  --depth: clamp(8px, 1.4vw, 14px); /* 3D front skirt height */
-  --stroke: clamp(2px, 0.3vw, 2.6px);
-  --radius: clamp(10px, 1.9vw, 18px); /* Real squircle keycap profile */
-  --key-w: clamp(38px, 7.6vw, 88px);
-  --key-h: clamp(42px, 8.0vw, 94px);
+  --gap: clamp(2.5px, 0.75cqi, 5.5px); /* Real mechanical switch micro-gap */
+  --depth: clamp(6px, 1.8cqi, 13px); /* 3D front skirt height */
+  --stroke: clamp(1.5px, 0.35cqi, 2.4px);
+  --radius: clamp(8px, 2.2cqi, 16px); /* Real squircle keycap profile */
+  --key-w: clamp(31px, 12.1cqi, 74px);
+  --key-h: calc(var(--key-w) * 1.07);
 
   display: flex;
   align-items: stretch;
   justify-content: center;
   gap: var(--gap);
-  padding: 4px;
+  padding: 2px;
   isolation: isolate;
 }
 
@@ -290,7 +297,7 @@ a.vibe-btn {
 /* Panggung: CSS keyboard & canvas ditumpuk di area yang sama → 0 layout shift */
 .vibe-kb-stage {
   position: relative;
-  padding: 8px 10px 16px;
+  padding: 4px 6px 10px;
 }
 
 .vibe-kb-canvas {

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Download, Menu, X } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
 import { downloadCvPdf } from '../../utils/downloadCv';
 
 interface VibeCoderTopBarProps {
@@ -8,10 +8,10 @@ interface VibeCoderTopBarProps {
 }
 
 const NAV_LINKS = [
-  { id: 'about', label: 'About', href: '#about' },
   { id: 'projects', label: 'Work', href: '#projects' },
-  { id: 'expertise', label: 'Stack', href: '#expertise' },
   { id: 'career', label: 'Experience', href: '#career' },
+  { id: 'expertise', label: 'Stack', href: '#expertise' },
+  { id: 'about', label: 'About', href: '#about' },
   { id: 'certificates', label: 'Certifications', href: '#certificates' },
 ];
 
@@ -19,6 +19,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
   const clickCountRef = useRef(0);
   const progressRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [overHero, setOverHero] = useState(true);
   const [activeSection, setActiveSection] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -27,7 +28,15 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
     const updateOnScroll = () => {
       const scrollTop = window.scrollY;
-      setScrolled(scrollTop > 24);
+      setScrolled(scrollTop > 18);
+
+      const heroEl = document.getElementById('home');
+      if (heroEl) {
+        const heroRect = heroEl.getBoundingClientRect();
+        setOverHero(heroRect.bottom > 68);
+      } else {
+        setOverHero(scrollTop < 480);
+      }
 
       const el = progressRef.current;
       if (el) {
@@ -56,8 +65,12 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
     updateOnScroll();
-    return () => window.removeEventListener('scroll', onScroll);
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
   }, []);
 
   useEffect(() => {
@@ -95,38 +108,36 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#E4DDD0] shadow-[0_8px_24px_-14px_rgba(20,20,19,0.18)]'
-          : 'bg-[#FAF8F4]/90 backdrop-blur-md border-b border-[#E6DFD2]/60'
+      data-cursor-dark={overHero ? 'true' : undefined}
+      className={`sticky top-0 z-50 transition-colors duration-300 ${
+        overHero
+          ? scrolled
+            ? 'bg-[#063D2B]/94 backdrop-blur-md'
+            : 'bg-[#063D2B]'
+          : 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#E4DDD0] shadow-[0_8px_24px_-14px_rgba(20,20,19,0.14)]'
       }`}
     >
-      <div className="shell flex h-16 sm:h-[70px] items-center justify-between gap-4">
-        {/* 1. Refined Editorial Wordmark (Fraunces serif, 3x click for Admin Console) */}
-        <div className="flex items-center gap-3.5 shrink-0">
-          <button
-            onClick={handleLogoClick}
-            title="Klik 3x untuk konsol admin"
-            className="text-left focus:outline-none group cursor-pointer"
+      <div className="mx-auto flex h-16 sm:h-[72px] w-full max-w-[1440px] items-center justify-between gap-2 min-[380px]:gap-4 px-3.5 min-[380px]:px-[var(--hero-gutter)]">
+        {/* 1. Crisp Wordmark (3x click for Admin Console) */}
+        <button
+          type="button"
+          onClick={handleLogoClick}
+          title="Klik 3x untuk konsol admin"
+          className="text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF812D] rounded-sm group cursor-pointer shrink-0"
+        >
+          <span
+            style={{ fontFamily: 'var(--hero-font-display)' }}
+            className={`text-[18.5px] min-[360px]:text-[21px] sm:text-[23px] font-bold tracking-[-0.03em] transition-colors leading-none ${
+              overHero ? 'text-[#F7F3E8]' : 'text-[#161614]'
+            }`}
           >
-            <span className="font-brand text-[21px] sm:text-[24px] font-semibold tracking-[-0.03em] text-[#161614] group-hover:text-[#065F46] transition-colors leading-none">
-              Bramastyo<span className="text-[#065F46]">.</span>
-            </span>
-          </button>
+            Bramastyo
+            <span className={overHero ? 'text-[#24A86B]' : 'text-[#065F46]'}>.</span>
+          </span>
+        </button>
 
-          <button
-            type="button"
-            onClick={() => handleNavClick('#contact')}
-            className="hidden sm:inline-flex items-center gap-1.5 text-[11.5px] font-medium text-[#5B5850] hover:text-[#161614] transition-colors cursor-pointer pl-3.5 border-l border-[#E2DACB]"
-          >
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-            <span className="hidden xl:inline">Open for new projects &amp; remote roles</span>
-            <span className="xl:hidden">Available</span>
-          </button>
-        </div>
-
-        {/* 2. Clean Editorial Text Navigation (Semantic <a> anchors for search crawlability & sitelinks) */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7">
+        {/* 2. Clean Centered Navigation Links */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7 xl:gap-8">
           {NAV_LINKS.map((item) => {
             const isActive = activeSection === item.id;
             return (
@@ -137,45 +148,62 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
                   e.preventDefault();
                   handleNavClick(item.href);
                 }}
-                className={`relative py-1 text-[13px] font-medium transition-colors cursor-pointer ${
-                  isActive ? 'text-[#161614]' : 'text-[#6B6860] hover:text-[#161614]'
+                style={{ fontFamily: 'var(--hero-font-sans)' }}
+                className={`relative py-1 text-[13.5px] font-medium tracking-[-0.005em] transition-colors cursor-pointer ${
+                  overHero
+                    ? isActive
+                      ? 'text-[#F7F3E8]'
+                      : 'text-[#E4E8DD]/80 hover:text-[#F7F3E8]'
+                    : isActive
+                      ? 'text-[#161614]'
+                      : 'text-[#6B6860] hover:text-[#161614]'
                 }`}
               >
                 {item.label}
                 <span
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] rounded-full bg-[#161614] transition-transform duration-200 origin-left ${
-                    isActive ? 'scale-x-100' : 'scale-x-0'
-                  }`}
+                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] rounded-full transition-transform duration-200 origin-left ${
+                    overHero ? 'bg-[#F7F3E8]' : 'bg-[#161614]'
+                  } ${isActive ? 'scale-x-100' : 'scale-x-0'}`}
                 />
               </a>
             );
           })}
         </nav>
 
-        {/* 3. Right Actions: Quiet Resume link + Clear Human CTA + Mobile Toggle */}
-        <div className="flex items-center gap-3 shrink-0">
+        {/* 3. Right Actions: Resume + Get in touch + Mobile Toggle */}
+        <div className="flex items-center gap-2 min-[380px]:gap-3.5 sm:gap-5 shrink-0">
           <button
             type="button"
             onClick={() => downloadCvPdf()}
-            className="hidden md:inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#57544D] hover:text-[#161614] transition-colors cursor-pointer"
+            style={{ fontFamily: 'var(--hero-font-sans)' }}
+            className={`hidden md:inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors cursor-pointer ${
+              overHero
+                ? 'text-[#E4E8DD]/90 hover:text-[#F7F3E8]'
+                : 'text-[#57544D] hover:text-[#161614]'
+            }`}
           >
-            <Download size={13} />
             <span>Resume</span>
+            <ArrowDown size={14} className="opacity-85" />
           </button>
 
           <a
             href="#contact"
-            data-magnet="0.2"
+            data-magnet="0.18"
             onClick={(e) => {
               e.preventDefault();
               handleNavClick('#contact');
             }}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#161614] px-4 sm:px-5 py-2 text-[12px] font-medium text-[#FAF8F4] hover:bg-[#065F46] active:scale-[0.98] transition-colors cursor-pointer group"
+            style={{ fontFamily: 'var(--hero-font-sans)' }}
+            className={`inline-flex items-center gap-1 min-[380px]:gap-1.5 rounded-full px-3 py-1.5 text-[11.5px] min-[380px]:px-4 min-[380px]:py-2 min-[380px]:text-[13px] sm:px-5 sm:py-2.5 font-semibold tracking-[-0.01em] active:scale-[0.98] transition-colors cursor-pointer group whitespace-nowrap ${
+              overHero
+                ? 'bg-[#F7F3E8] text-[#171A17] hover:bg-white'
+                : 'bg-[#161614] text-[#FAF8F4] hover:bg-[#065F46]'
+            }`}
           >
             <span>Get in touch</span>
             <ArrowUpRight
-              size={14}
-              className="opacity-75 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+              size={13}
+              className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
             />
           </a>
 
@@ -184,57 +212,80 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={mobileMenuOpen}
-            className="lg:hidden flex h-9 w-9 items-center justify-center rounded-full border border-[#DFD8CA] bg-white/90 text-[#161614] hover:border-[#161614] transition-colors cursor-pointer"
+            className={`lg:hidden flex h-8 w-8 min-[380px]:h-9 min-[380px]:w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+              overHero
+                ? 'border-[#E8E5D5]/25 bg-[#043524]/70 text-[#F7F3E8] hover:border-[#E8E5D5]/60'
+                : 'border-[#DFD8CA] bg-white/90 text-[#161614] hover:border-[#161614]'
+            }`}
           >
-            {mobileMenuOpen ? <X size={16} /> : <Menu size={16} />}
+            {mobileMenuOpen ? <X size={15} /> : <Menu size={15} />}
           </button>
         </div>
       </div>
 
-      {/* Subtle Scroll Progress Line */}
-      <div className="pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] overflow-hidden" aria-hidden="true">
+      {/* Subtle Scroll Progress Line (visible only when scrolled below top) */}
+      <div
+        className={`pointer-events-none absolute bottom-0 left-0 right-0 h-[1.5px] overflow-hidden transition-opacity duration-300 ${
+          scrolled ? 'opacity-100' : 'opacity-0'
+        }`}
+        aria-hidden="true"
+      >
         <div
           ref={progressRef}
-          className="h-full w-full origin-left bg-[#065F46]/70 will-change-transform"
+          className={`h-full w-full origin-left will-change-transform ${
+            overHero ? 'bg-[#24A86B]/75' : 'bg-[#065F46]/70'
+          }`}
           style={{ transform: 'scaleX(0)' }}
         />
       </div>
 
-      {/* Clean Mobile Menu */}
+      {/* Responsive Mobile Navigation Drawer */}
       {mobileMenuOpen && (
-        <div className="lg:hidden border-t border-[#E6DFD2] bg-[#FAF8F4] px-4 py-4 shadow-[0_20px_40px_-18px_rgba(20,20,19,0.18)] animate-fadeIn">
-          <div className="shell px-0 space-y-1">
+        <div
+          className={`lg:hidden px-4 py-4 shadow-[0_20px_40px_-18px_rgba(0,0,0,0.28)] animate-fadeIn border-t ${
+            overHero
+              ? 'border-[#E8E5D5]/12 bg-[#043524] text-[#F7F3E8]'
+              : 'border-[#E6DFD2] bg-[#FAF8F4] text-[#161614]'
+          }`}
+        >
+          <div className="mx-auto max-w-[1440px] space-y-1">
             {NAV_LINKS.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 onClick={() => handleNavClick(item.href)}
-                className={`w-full flex items-center justify-between rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
-                  activeSection === item.id
-                    ? 'bg-[#EFEAE0] text-[#161614]'
-                    : 'text-[#4A4944] hover:bg-[#F3EFE6]'
+                className={`w-full flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
+                  overHero
+                    ? activeSection === item.id
+                      ? 'bg-[#063D2B] text-[#F7F3E8]'
+                      : 'text-[#E4E8DD]/85 hover:bg-[#063D2B]/70'
+                    : activeSection === item.id
+                      ? 'bg-[#EFEAE0] text-[#161614]'
+                      : 'text-[#4A4944] hover:bg-[#F3EFE6]'
                 }`}
               >
                 <span>{item.label}</span>
-                <ArrowUpRight size={14} className="text-[#8A857A]" />
+                <ArrowUpRight size={14} className="opacity-60" />
               </button>
             ))}
 
-            <div className="pt-2 mt-2 border-t border-[#EAE4D8] flex items-center justify-between px-3.5">
-              <span className="inline-flex items-center gap-2 text-xs text-[#5B5850]">
-                <span className="h-1.5 w-1.5 rounded-full bg-emerald-600" />
-                Open for projects &amp; remote
-              </span>
+            <div
+              className={`pt-2.5 mt-2 border-t flex items-center justify-end px-3.5 ${
+                overHero ? 'border-[#E8E5D5]/12' : 'border-[#EAE4D8]'
+              }`}
+            >
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   downloadCvPdf();
                 }}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#065F46] cursor-pointer"
+                className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
+                  overHero ? 'text-[#F7F3E8]' : 'text-[#065F46]'
+                }`}
               >
-                <Download size={13} />
-                <span>Download CV</span>
+                <span>Download Resume</span>
+                <ArrowDown size={13} />
               </button>
             </div>
           </div>

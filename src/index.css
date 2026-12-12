@@ -14,6 +14,24 @@
 :root {
   --accent-cyan: #00D6FF;
   --accent-cyan-bright: #96F0FF;
+
+  /* ─── Forest Green Editorial Hero Design Tokens ─── */
+  --hero-background: #063D2B;
+  --hero-background-deep: #043524;
+  --hero-text-primary: #F7F3E8;
+  --hero-text-secondary: #E4E8DD;
+  --hero-text-muted: #B6C7BD;
+  --hero-accent-green: #128653;
+  --hero-accent-green-bright: #24A86B;
+  --hero-accent-orange: #FF812D;
+  --hero-line: #E8E5D5;
+  --hero-card-background: #F8F4EA;
+  --hero-card-text: #171A17;
+  --hero-card-muted: #5C615B;
+  --hero-font-display: 'Inter Tight', 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --hero-font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --hero-font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  --hero-gutter: clamp(1rem, 3vw, 2.75rem);
 }
 
 @layer base {
@@ -122,6 +140,78 @@
     max-width: 1200px;
     margin-inline: auto;
     padding-inline: clamp(1rem, 3vw, 2.5rem);
+  }
+
+  /* ─── Responsive Forest-Green Hero Intrinsic Grid (Single-Instance Components) ─── */
+  .hero-composition-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 56fr) minmax(0, 44fr);
+    grid-template-areas:
+      "copy copy"
+      "arch badge"
+      "kb kb";
+    column-gap: clamp(0.5rem, 2.6vw, 2rem);
+    row-gap: clamp(1.25rem, 3.2vw, 2rem);
+    align-items: center;
+  }
+
+  .hero-area-copy {
+    grid-area: copy;
+    min-width: 0;
+  }
+
+  .hero-area-arch {
+    grid-area: arch;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .hero-area-badge {
+    grid-area: badge;
+    min-width: 0;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+  }
+
+  .hero-area-kb {
+    grid-area: kb;
+    min-width: 0;
+    width: 100%;
+  }
+
+  @media (min-width: 1200px) {
+    .hero-composition-grid {
+      grid-template-columns: minmax(0, 31fr) minmax(0, 49fr) minmax(0, 20fr);
+      grid-template-rows: auto auto;
+      grid-template-areas:
+        "arch copy badge"
+        "arch kb badge";
+      column-gap: clamp(1.25rem, 2.4vw, 2.75rem);
+      row-gap: clamp(1.25rem, 2.2vh, 2rem);
+      align-items: end;
+    }
+
+    .hero-area-arch {
+      align-self: stretch;
+      align-items: flex-end;
+    }
+
+    .hero-area-copy {
+      align-self: end;
+      padding-top: clamp(1.5rem, 3.5vh, 3rem);
+    }
+
+    .hero-area-badge {
+      align-self: stretch;
+      align-items: flex-start;
+    }
+
+    .hero-area-kb {
+      align-self: end;
+    }
   }
 
   .gold-text-gradient {
