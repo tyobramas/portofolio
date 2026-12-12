@@ -136,7 +136,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
           {/* 4. RIGHT (Desktop 20%) / MIDDLE-RIGHT (Mobile 43%): Procedural Woven Lanyard & ID Card */}
           <div className="hero-area-badge">
             {isDesktop ? (
-              <div className="-mt-[228px] xl:-mt-[220px] 2xl:-mt-[212px] flex justify-end w-full">
+              <div className="-mt-[115px] xl:-mt-[108px] 2xl:-mt-[100px] flex justify-end w-full">
                 <HangingIdBadge avatarUrl={avatarUrl} email={email} />
               </div>
             ) : (
@@ -148,7 +148,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
                     'linear-gradient(to bottom, transparent 0%, black 16%, black 100%)',
                 }}
               >
-                <div className="-mt-[146px] sm:-mt-[138px] w-full flex justify-center">
+                <div className="-mt-[96px] sm:-mt-[88px] w-full flex justify-center">
                   <HangingIdBadge avatarUrl={avatarUrl} email={email} compact />
                 </div>
               </div>

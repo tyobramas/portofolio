@@ -103,51 +103,51 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         </linearGradient>
       </defs>
 
-      {/* ══ 1. BACK LEFT RIBBON (extends well above y=0 behind navbar) ══ */}
+      {/* ══ 1. BACK LEFT RIBBON (flares cleanly into V above stitched neck cuff) ══ */}
       <g>
         <path
-          d="M -4 -180 L 34 -180 L 82 222 L 49 224 Z"
+          d="M -30 -120 L 12 -120 L 80 208 L 50 212 Z"
           fill={`url(#${weaveBackId})`}
         />
         <path
-          d="M -4 -180 L 34 -180 L 82 222 L 49 224 Z"
+          d="M -30 -120 L 12 -120 L 80 208 L 50 212 Z"
           fill={`url(#${shadowClipId})`}
         />
         {/* Crisp woven selvage borders */}
         <path
-          d="M -3 -180 L 50 224 M 33 -180 L 81 222"
+          d="M -29 -120 L 50.5 212 M 11 -120 L 79.5 208"
           stroke="#052318"
           strokeWidth="1.2"
           strokeOpacity="0.65"
         />
       </g>
 
-      {/* Subtle cast shadow of front ribbon onto back ribbon */}
+      {/* Subtle cast shadow of front ribbon onto back ribbon at V crossing */}
       <path
-        d="M 60 112 L 82 110 L 76 218 L 52 218 Z"
+        d="M 59 156 L 81 154 L 77 210 L 52 210 Z"
         fill="#02170F"
         fillOpacity="0.38"
       />
 
-      {/* ══ 2. FRONT RIGHT OVERLAPPING RIBBON (extends behind navbar) ══ */}
+      {/* ══ 2. FRONT RIGHT OVERLAPPING RIBBON (forms crisp V-shape from behind navbar) ══ */}
       <g>
         <path
-          d="M 106 -180 L 144 -180 L 89 224 L 51 222 Z"
+          d="M 128 -120 L 170 -120 L 90 212 L 60 208 Z"
           fill={`url(#${weaveFrontId})`}
         />
         <path
-          d="M 106 -180 L 144 -180 L 89 224 L 51 222 Z"
+          d="M 128 -120 L 170 -120 L 90 212 L 60 208 Z"
           fill={`url(#${shadowClipId})`}
         />
         {/* Crisp woven selvage edges + subtle left highlight */}
         <path
-          d="M 107 -180 L 52 222"
+          d="M 129 -120 L 60.5 208"
           stroke="#2A9870"
           strokeWidth="0.85"
           strokeOpacity="0.45"
         />
         <path
-          d="M 143 -180 L 88 224"
+          d="M 169 -120 L 89.5 212"
           stroke="#041E14"
           strokeWidth="1.25"
           strokeOpacity="0.72"
