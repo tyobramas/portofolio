@@ -154,33 +154,61 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         />
       </g>
 
-      {/* ══ 3. FOLDED NECK CUFF & REINFORCED X-BOX STITCHING ══ */}
+      {/* ══ 3. BRUSHED CHROME CLOSED D-RING (top bar tucked cleanly inside folded fabric cuff) ══ */}
       <g>
-        <rect
-          x="50"
-          y="204"
-          width="40"
-          height="56"
-          rx="2.5"
+        {/* Closed D-ring silhouette: horizontal top bar at y=256 + smooth lower arc into swivel */}
+        <path
+          d="M 50 256 L 90 256 C 95 256, 97 262, 94 270 C 90 278, 81 283, 70 283.5 C 59 283, 50 278, 46 270 C 43 262, 45 256, 50 256 Z"
+          fill="none"
+          stroke="#1D2220"
+          strokeWidth="7.2"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M 50 256 L 90 256 C 95 256, 97 262, 94 270 C 90 278, 81 283, 70 283.5 C 59 283, 50 278, 46 270 C 43 262, 45 256, 50 256 Z"
+          fill="none"
+          stroke={`url(#${metalHorizId})`}
+          strokeWidth="5.0"
+          strokeLinejoin="round"
+        />
+        {/* Crisp metallic specular highlight along outer D-ring curve */}
+        <path
+          d="M 48.5 262 C 47.5 270, 54 279, 70 281.2 C 86 279, 92.5 270, 91.5 262"
+          fill="none"
+          stroke="#FFFFFF"
+          strokeWidth="1.05"
+          strokeOpacity="0.68"
+          strokeLinecap="round"
+        />
+      </g>
+
+      {/* ══ 4. FOLDED NECK CUFF WRAPPED AROUND D-RING BAR + REINFORCED X-BOX STITCHING ══ */}
+      <g>
+        {/* Fabric loop wrapping seamlessly around the D-ring horizontal top bar */}
+        <path
+          d="M 50 206 Q 50 204 52 204 L 88 204 Q 90 204 90 206 L 90 256 Q 90 261.5 84.5 261.5 L 55.5 261.5 Q 50 261.5 50 256 Z"
           fill={`url(#${weaveFrontId})`}
         />
-        <rect
-          x="50"
-          y="204"
-          width="40"
-          height="56"
-          rx="2.5"
+        <path
+          d="M 50 206 Q 50 204 52 204 L 88 204 Q 90 204 90 206 L 90 256 Q 90 261.5 84.5 261.5 L 55.5 261.5 Q 50 261.5 50 256 Z"
           fill={`url(#${shadowClipId})`}
         />
-        {/* Bottom crease darkening where fabric wraps around D-ring */}
-        <rect
-          x="50"
-          y="246"
-          width="40"
-          height="14"
-          rx="2"
+        {/* Cylindrical bottom fold shading where grosgrain wraps tightly under the steel bar */}
+        <path
+          d="M 50 247 L 90 247 L 90 256 Q 90 261.5 84.5 261.5 L 55.5 261.5 Q 50 261.5 50 256 Z"
           fill="#031A11"
-          fillOpacity="0.42"
+          fillOpacity="0.46"
+        />
+        {/* Subtle caught light along the rounded wrap ridge over the D-ring bar */}
+        <line
+          x1="54"
+          y1="252.5"
+          x2="86"
+          y2="252.5"
+          stroke="#31A87B"
+          strokeWidth="1.1"
+          strokeOpacity="0.32"
+          strokeLinecap="round"
         />
         {/* Top folded seam line */}
         <line
@@ -231,33 +259,6 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         />
       </g>
 
-      {/* ══ 4. BRUSHED CHROME D-RING LOOP ══ */}
-      <g>
-        <path
-          d="M 48 256 C 42 260, 44 282, 70 284 C 96 282, 98 260, 92 256"
-          fill="none"
-          stroke="#1D2220"
-          strokeWidth="7.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M 48 256 C 42 260, 44 282, 70 284 C 96 282, 98 260, 92 256"
-          fill="none"
-          stroke={`url(#${metalHorizId})`}
-          strokeWidth="5.4"
-          strokeLinecap="round"
-        />
-        {/* Crisp upper specular rim on D-ring */}
-        <path
-          d="M 49 258 C 46 266, 51 278, 70 281.5 C 89 278, 94 266, 91 258"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="1"
-          strokeOpacity="0.65"
-          strokeLinecap="round"
-        />
-      </g>
-
       {/* ══ 5. SWIVEL BARREL & COLLAR ══ */}
       <g>
         {/* Top swivel cap */}
@@ -304,49 +305,13 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         />
       </g>
 
-      {/* ══ 6. SCULPTED LOBSTER CLASP HOUSING & BACK SPINE ══ */}
+      {/* ══ 6. BACK LOCKING SPINE (z-0, sits directly behind the card bridge inside punch hole) ══ */}
       <g>
-        {/* Thumb-release trigger lever on right side */}
         <path
-          d="M 79 316 L 91 318 C 94 318.8, 94.5 323.2, 91 324.2 L 79 325 Z"
-          fill={`url(#${metalVertId})`}
-          stroke="#252A28"
-          strokeWidth="0.9"
-          strokeLinejoin="round"
-        />
-        {/* Main sculpted clasp body */}
-        <path
-          d="M 62 295 L 78 295 L 84 323 C 85 329, 83 334, 79 338 L 76 341 L 76 352 C 76 356, 73 358, 70 358 C 67 358, 64 356, 64 352 L 64 338 L 57 325 C 56 322, 57 318, 58 314 Z"
+          d="M 66.5 322 L 73.5 322 L 73.5 344 C 73.5 346.5, 72 348, 70 348 C 68 348, 66.5 346.5, 66.5 344 Z"
           fill={`url(#${metalBodyId})`}
           stroke="#232826"
-          strokeWidth="1.05"
-          strokeLinejoin="round"
-        />
-        {/* Inner clasp highlight bevel */}
-        <path
-          d="M 64 297 L 75 297 L 80 322"
-          fill="none"
-          stroke="#FFFFFF"
-          strokeWidth="1"
-          strokeOpacity="0.6"
-          strokeLinecap="round"
-        />
-        {/* Machined center pivot rivet */}
-        <circle
-          cx="70"
-          cy="315"
-          r="4.2"
-          fill="#4A524F"
-          stroke="#1E2321"
           strokeWidth="0.9"
-        />
-        <circle
-          cx="70"
-          cy="315"
-          r="2.4"
-          fill={`url(#${metalHorizId})`}
-          stroke="#EBF0EE"
-          strokeWidth="0.6"
         />
       </g>
     </svg>
@@ -355,8 +320,9 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
 
 /**
  * LanyardFrontHook (Layer 3 — z-20, IN FRONT OF PVC ID Card)
- * Only the curved front metallic hook arm that loops over the card's top bridge
- * and enters cleanly into the recessed circular punch hole.
+ * Unified single-piece cast brushed-chrome lobster clasp housing & curved J-hook arm
+ * (viewBox 140x68 spanning strap y=292..360 so the clasp body flows seamlessly into
+ * the J-hook with zero seam/cap overlap, seating cleanly inside punch hole cx=70, cy=57.5).
  */
 export function LanyardFrontHook({
   width,
@@ -368,65 +334,133 @@ export function LanyardFrontHook({
   topPx: number;
 }) {
   const uid = useId().replace(/:/g, '');
-  const hookMetalId = `hook-metal-${uid}`;
+  const metalHorizId = `hook-ch-${uid}`;
+  const metalVertId = `hook-cv-${uid}`;
+  const metalBodyId = `hook-cb-${uid}`;
+  const hookMetalId = `hook-arm-${uid}`;
 
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 140 44"
+      viewBox="0 0 140 68"
       fill="none"
       aria-hidden="true"
       style={{
         top: `${topPx}px`,
         width: `${width}px`,
         height: `${height}px`,
-        filter: 'drop-shadow(0 2px 3px rgba(10, 14, 12, 0.34))',
+        filter: 'drop-shadow(0 2px 3.5px rgba(8, 14, 11, 0.34))',
       }}
       className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-20 block overflow-visible"
     >
       <defs>
-        <linearGradient id={hookMetalId} x1="0" y1="0" x2="1" y2="1">
+        <linearGradient id={metalHorizId} x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stopColor="#353B39" />
+          <stop offset="22%" stopColor="#B8C0BD" />
+          <stop offset="44%" stopColor="#F2F5F4" />
+          <stop offset="68%" stopColor="#727A77" />
+          <stop offset="88%" stopColor="#C8D0CD" />
+          <stop offset="100%" stopColor="#2A2F2D" />
+        </linearGradient>
+
+        <linearGradient id={metalVertId} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#DCE2DF" />
-          <stop offset="28%" stopColor="#7C8582" />
-          <stop offset="56%" stopColor="#F4F7F6" />
-          <stop offset="82%" stopColor="#565E5B" />
-          <stop offset="100%" stopColor="#2B302E" />
+          <stop offset="32%" stopColor="#7C8582" />
+          <stop offset="62%" stopColor="#F2F5F4" />
+          <stop offset="100%" stopColor="#323836" />
+        </linearGradient>
+
+        <linearGradient id={metalBodyId} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#E6ECEA" />
+          <stop offset="24%" stopColor="#9DA6A3" />
+          <stop offset="48%" stopColor="#F4F7F6" />
+          <stop offset="72%" stopColor="#666E6B" />
+          <stop offset="92%" stopColor="#A8B0AD" />
+          <stop offset="100%" stopColor="#383E3C" />
+        </linearGradient>
+
+        <linearGradient id={hookMetalId} x1="0.1" y1="0" x2="0.95" y2="1">
+          <stop offset="0%" stopColor="#E6ECEA" />
+          <stop offset="28%" stopColor="#949D9A" />
+          <stop offset="56%" stopColor="#F5F8F7" />
+          <stop offset="82%" stopColor="#5D6663" />
+          <stop offset="100%" stopColor="#2F3533" />
         </linearGradient>
       </defs>
 
-      {/* Curved metallic J-hook arm sweeping into the circular punch hole */}
+      {/* Thumb-release trigger lever cleanly above card top edge (y=35) */}
       <path
-        d="M 58 2 C 52 14, 54 31, 65 36 C 72 39, 80 36.5, 83 31"
+        d="M 78.5 18 L 89.5 19.5 C 92.5 20.2, 92.8 24.4, 89.5 25.2 L 78.5 26 Z"
+        fill={`url(#${metalVertId})`}
+        stroke="#252A28"
+        strokeWidth="0.95"
+        strokeLinejoin="round"
+      />
+
+      {/* Curved J-hook arm emerging seamlessly from beneath the clasp housing contour (drawn first so housing shoulder blends over its root with zero round-cap artifact!) */}
+      <path
+        d="M 63.5 26 C 58.2 35.5, 59.4 51.2, 67.6 55.8 C 71.8 58.0, 75.8 55.6, 76.4 51.4"
         fill="none"
         stroke="#222725"
-        strokeWidth="7.4"
+        strokeWidth="6.4"
         strokeLinecap="round"
       />
       <path
-        d="M 58 2 C 52 14, 54 31, 65 36 C 72 39, 80 36.5, 83 31"
+        d="M 63.5 26 C 58.2 35.5, 59.4 51.2, 67.6 55.8 C 71.8 58.0, 75.8 55.6, 76.4 51.4"
         fill="none"
         stroke={`url(#${hookMetalId})`}
-        strokeWidth="5.2"
+        strokeWidth="4.4"
         strokeLinecap="round"
       />
-      {/* Bright chrome specular ridge */}
+      {/* Continuous clean chrome specular highlight along the J-hook */}
       <path
-        d="M 57.5 4 C 53 15, 55.5 29.5, 65.5 34.5 C 71.5 37.2, 78 35.5, 81.2 31.5"
+        d="M 62.6 29.5 C 58.8 38.5, 60.4 50.2, 67.8 54.4 C 71.4 56.2, 74.6 54.6, 75.3 51.7"
         fill="none"
         stroke="#FFFFFF"
-        strokeWidth="1.05"
-        strokeOpacity="0.72"
+        strokeWidth="0.95"
+        strokeOpacity="0.8"
         strokeLinecap="round"
       />
-      {/* Subtle spring-gate seam detail on left curve */}
-      <line
-        x1="52.5"
-        y1="14"
-        x2="58.5"
-        y2="16.5"
-        stroke="#1C211F"
-        strokeWidth="1.2"
+
+      {/* Main sculpted lobster-clasp housing sitting seamlessly over the J-hook root & flush above card edge */}
+      <path
+        d="M 62.5 3 L 77.5 3 L 82 26 C 82.6 30.8, 79.8 34.4, 75.2 34.8 L 66.2 34.8 C 63.2 34.6, 61.6 32.8, 60.4 29.6 L 59.5 24.5 C 58.6 20.5, 59 17.5, 60 13.5 Z"
+        fill={`url(#${metalBodyId})`}
+        stroke="#232826"
+        strokeWidth="1.0"
+        strokeLinejoin="round"
+      />
+      {/* Smooth metallic fillet bridging the clasp left cheek directly into the hook arm (zero seam) */}
+      <path
+        d="M 60.5 25.5 C 60.8 29.5, 62.5 33.2, 65.8 33.6 L 63.2 34.8 C 60.6 33.6, 59.4 30.2, 59.8 26.2 Z"
+        fill={`url(#${metalBodyId})`}
+      />
+      {/* Inner clasp highlight bevel */}
+      <path
+        d="M 64.5 5 L 75 5 L 79 25.5"
+        fill="none"
+        stroke="#FFFFFF"
+        strokeWidth="1"
+        strokeOpacity="0.65"
+        strokeLinecap="round"
+      />
+      {/* Machined center pivot rivet */}
+      <circle
+        cx="70"
+        cy="21"
+        r="3.9"
+        fill="#4A524F"
+        stroke="#1E2321"
+        strokeWidth="0.9"
+      />
+      <circle
+        cx="70"
+        cy="21"
+        r="2.2"
+        fill={`url(#${metalHorizId})`}
+        stroke="#EBF0EE"
+        strokeWidth="0.6"
       />
     </svg>
   );
