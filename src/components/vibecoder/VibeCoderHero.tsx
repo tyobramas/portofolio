@@ -3,6 +3,7 @@ import { ArrowUpRight } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import HangingIdBadge from './HangingIdBadge';
 import ArchitectureCanvas3D from './architecture/ArchitectureCanvas3D';
+import HeroAmbientBlueprint from './HeroAmbientBlueprint';
 import type { Project, SystemConfig } from '../../types';
 import type { KeyItem } from './keyboard/keyData';
 
@@ -61,7 +62,10 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
       }}
       className="relative w-full overflow-x-clip text-[var(--hero-text-primary)]"
     >
-      <div className="hero-shell pt-4 pb-10 sm:pt-6 sm:pb-12 min-[1200px]:pt-2 min-[1200px]:pb-14">
+      {/* Soft Studio Spotlight + Magnetic Blueprint Micro-Grid (Desktop Fine Pointer) */}
+      <HeroAmbientBlueprint />
+
+      <div className="hero-shell relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-12 min-[1200px]:pt-2 min-[1200px]:pb-14">
         <div className="hero-composition-grid">
           {/* 1. LEFT (Desktop 32%) / MIDDLE-LEFT (Mobile 57%): Three.js 3D Isometric Architecture */}
           <div className="hero-area-arch">
