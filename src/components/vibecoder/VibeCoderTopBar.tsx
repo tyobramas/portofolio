@@ -108,11 +108,11 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
   return (
     <header
-      className={`sticky top-0 z-50 transition-colors duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         overHero
-          ? scrolled
-            ? 'bg-[#063D2B]/95 backdrop-blur-md'
-            : 'bg-[#063D2B]'
+          ? scrolled || mobileMenuOpen
+            ? 'bg-[#063D2B]/90 backdrop-blur-md border-b border-[#E8E5D5]/10 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.4)]'
+            : 'bg-transparent border-b border-transparent'
           : 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#E4DDD0] shadow-[0_8px_24px_-14px_rgba(20,20,19,0.14)]'
       }`}
     >
@@ -189,7 +189,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
         </div>
 
         {/* 3. Right Actions: Resume + Get in touch + Mobile Toggle */}
-        <div className="flex items-center gap-2 min-[380px]:gap-3.5 sm:gap-5 shrink-0">
+        <div className="flex items-center gap-2 min-[380px]:gap-3.5 sm:gap-6 lg:gap-7 shrink-0">
           <button
             type="button"
             onClick={() => downloadCvPdf()}

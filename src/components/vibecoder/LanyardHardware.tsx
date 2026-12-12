@@ -103,19 +103,19 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         </linearGradient>
       </defs>
 
-      {/* ══ 1. BACK LEFT RIBBON (flares cleanly into V above stitched neck cuff) ══ */}
+      {/* ══ 1. BACK LEFT RIBBON (flares cleanly into V behind Get in touch, clearing Resume) ══ */}
       <g>
         <path
-          d="M -30 -120 L 12 -120 L 80 208 L 50 212 Z"
+          d="M -18 -120 L 20 -120 L 79 208 L 50 212 Z"
           fill={`url(#${weaveBackId})`}
         />
         <path
-          d="M -30 -120 L 12 -120 L 80 208 L 50 212 Z"
+          d="M -18 -120 L 20 -120 L 79 208 L 50 212 Z"
           fill={`url(#${shadowClipId})`}
         />
         {/* Crisp woven selvage borders */}
         <path
-          d="M -29 -120 L 50.5 212 M 11 -120 L 79.5 208"
+          d="M -17 -120 L 50.5 212 M 19 -120 L 78.5 208"
           stroke="#052318"
           strokeWidth="1.2"
           strokeOpacity="0.65"
@@ -129,25 +129,25 @@ export function LanyardStrapAndClasp({ width, height }: LanyardSvgProps) {
         fillOpacity="0.38"
       />
 
-      {/* ══ 2. FRONT RIGHT OVERLAPPING RIBBON (forms crisp V-shape from behind navbar) ══ */}
+      {/* ══ 2. FRONT RIGHT OVERLAPPING RIBBON (forms crisp V-shape up to viewport top edge) ══ */}
       <g>
         <path
-          d="M 128 -120 L 170 -120 L 90 212 L 60 208 Z"
+          d="M 120 -120 L 158 -120 L 90 212 L 61 208 Z"
           fill={`url(#${weaveFrontId})`}
         />
         <path
-          d="M 128 -120 L 170 -120 L 90 212 L 60 208 Z"
+          d="M 120 -120 L 158 -120 L 90 212 L 61 208 Z"
           fill={`url(#${shadowClipId})`}
         />
         {/* Crisp woven selvage edges + subtle left highlight */}
         <path
-          d="M 129 -120 L 60.5 208"
+          d="M 121 -120 L 61.5 208"
           stroke="#2A9870"
           strokeWidth="0.85"
           strokeOpacity="0.45"
         />
         <path
-          d="M 169 -120 L 89.5 212"
+          d="M 157 -120 L 89.5 212"
           stroke="#041E14"
           strokeWidth="1.25"
           strokeOpacity="0.72"

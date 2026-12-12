@@ -65,7 +65,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
       {/* Soft Studio Spotlight + Magnetic Blueprint Micro-Grid (Desktop Fine Pointer) */}
       <HeroAmbientBlueprint />
 
-      <div className="hero-shell relative z-10 pt-4 pb-10 sm:pt-6 sm:pb-12 min-[1200px]:pt-2 min-[1200px]:pb-14">
+      <div className="hero-shell relative z-10 pt-[76px] pb-10 sm:pt-[86px] sm:pb-12 min-[1200px]:pt-[76px] min-[1200px]:pb-14">
         <div className="hero-composition-grid">
           {/* 1. LEFT (Desktop 32%) / MIDDLE-LEFT (Mobile 57%): Three.js 3D Isometric Architecture */}
           <div className="hero-area-arch">
@@ -136,7 +136,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
           {/* 4. RIGHT (Desktop 20%) / MIDDLE-RIGHT (Mobile 43%): Procedural Woven Lanyard & ID Card */}
           <div className="hero-area-badge">
             {isDesktop ? (
-              <div className="-mt-[115px] xl:-mt-[108px] 2xl:-mt-[100px] flex justify-end w-full">
+              <div className="-mt-[138px] xl:-mt-[132px] 2xl:-mt-[126px] flex justify-end w-full">
                 <HangingIdBadge avatarUrl={avatarUrl} email={email} />
               </div>
             ) : (
