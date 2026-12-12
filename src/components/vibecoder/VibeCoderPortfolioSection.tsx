@@ -135,7 +135,7 @@ export default function VibeCoderPortfolioSection({
         blurb:
           'Business platforms built for daily operations — finance, warehouse, HR attendance, and multi-branch teams.',
         noteText: 'Production systems running daily business operations.',
-        noteColor: 'bg-[#F3E5B8] text-[#161614]',
+        noteColor: 'bg-[#F7F3E8] text-[#171A17] border border-[#DFD8C8]',
         projects: saasErp,
       },
       {
@@ -145,7 +145,7 @@ export default function VibeCoderPortfolioSection({
         blurb:
           'Practical LLM agents, MCP database hubs, automated hiring pipelines, and AI-assisted business workflows.',
         noteText: 'Built with guardrails so AI stays reliable in production.',
-        noteColor: 'bg-[#D6F5E3] text-[#053B2C]',
+        noteColor: 'bg-[#F7F3E8] text-[#171A17] border border-[#DFD8C8]',
         projects: aiProjects,
       },
       {
@@ -155,7 +155,7 @@ export default function VibeCoderPortfolioSection({
         blurb:
           'Single-codebase iOS & Android apps with offline sync, face liveness anti-spoofing, and live GPS tracking.',
         noteText: 'Smooth 60fps mobile UX built for real field conditions.',
-        noteColor: 'bg-[#FCE7CF] text-[#3B2611]',
+        noteColor: 'bg-[#F7F3E8] text-[#171A17] border border-[#DFD8C8]',
         projects: mobileApps,
       },
       {
@@ -165,7 +165,7 @@ export default function VibeCoderPortfolioSection({
         blurb:
           'Interactive 3D dashboards and high-throughput backend scraping & data pipelines engineered for reliability.',
         noteText: 'Fast APIs & data pipelines your team can scale.',
-        noteColor: 'bg-[#E3ECFA] text-[#14233C]',
+        noteColor: 'bg-[#F7F3E8] text-[#171A17] border border-[#DFD8C8]',
         projects: webAndApi,
       },
     ].filter((g) => g.projects.length > 0);
@@ -360,7 +360,7 @@ export default function VibeCoderPortfolioSection({
   };
 
   return (
-    <section id="projects" className="relative bg-[#073B2E] text-[#FAF8F4]">
+    <section id="projects" className="relative bg-[#063D2B] text-[#F7F3E8]">
       {/* ═══════════════════════════════════════════════════════════════════
           DESKTOP PINNED THREE.JS 3D FOLDER -> DWELL-LOCKED 4-FOLDER STAGE (lg+)
           ═══════════════════════════════════════════════════════════════════ */}
@@ -436,7 +436,7 @@ export default function VibeCoderPortfolioSection({
             <div className="pt-[84px] pb-3 px-6 xl:px-10 relative z-40">
               <div className="shell max-w-6xl px-0 flex items-center justify-between gap-3">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-[#052B21]/95 px-3.5 py-1.5 font-mono text-[11.5px] font-medium text-[#FAF8F4]">
+                  <span className="inline-flex items-center gap-2 rounded-xl border border-[#E8E5D5]/20 bg-[#043524]/95 px-3.5 py-1.5 font-mono text-[11.5px] font-medium text-[#F7F3E8]">
                     <Laptop size={13} className="text-[#E5C98B]" />
                     Bramastyo / Work
                   </span>
@@ -450,8 +450,8 @@ export default function VibeCoderPortfolioSection({
                         onClick={() => jumpToFolder(idx)}
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-1.5 text-xs font-semibold transition-all cursor-pointer ${
                           active
-                            ? 'border-[#E5C98B] bg-[#E5C98B] text-[#073B2E] shadow-[0_6px_18px_-6px_rgba(229,201,139,0.5)]'
-                            : 'border-white/20 bg-[#052D23]/90 text-white/85 hover:bg-white/15 hover:text-white'
+                            ? 'border-[#F7F3E8] bg-[#F7F3E8] text-[#171A17] shadow-[0_6px_18px_-6px_rgba(0,0,0,0.35)]'
+                            : 'border-[#E8E5D5]/20 bg-[#043524]/90 text-[#E4E8DD]/85 hover:bg-white/15 hover:text-white'
                         }`}
                       >
                         <span>{group.tabLabel}</span>
@@ -471,7 +471,7 @@ export default function VibeCoderPortfolioSection({
 
                 {/* Prev/Next + Full Index Jump */}
                 <div className="flex items-center gap-2 shrink-0">
-                  <div className="flex items-center rounded-xl border border-white/20 bg-[#052B21]/95 overflow-hidden">
+                  <div className="flex items-center rounded-xl border border-[#E8E5D5]/20 bg-[#043524]/95 overflow-hidden">
                     <button
                       type="button"
                       onClick={() => jumpToFolder(activeFolderIdx - 1)}
@@ -504,7 +504,7 @@ export default function VibeCoderPortfolioSection({
                         .getElementById('all-projects-archive')
                         ?.scrollIntoView({ behavior: 'smooth' });
                     }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-white/20 bg-[#052B21]/95 px-3 py-1.5 text-xs font-medium text-[#FAF8F4] hover:bg-white hover:text-[#073B2E] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#E8E5D5]/20 bg-[#043524]/95 px-3 py-1.5 text-xs font-medium text-[#F7F3E8] hover:bg-[#F7F3E8] hover:text-[#171A17] transition-colors cursor-pointer"
                   >
                     <List size={13} />
                     <span>All {projects.length}</span>
@@ -701,7 +701,7 @@ export default function VibeCoderPortfolioSection({
                 onClick={() => setMobileFolderIdx(idx)}
                 className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer ${
                   mobileFolderIdx === idx
-                    ? 'border-[#E5C98B] bg-[#E5C98B] text-[#073B2E]'
+                    ? 'border-[#F7F3E8] bg-[#F7F3E8] text-[#171A17]'
                     : 'border-white/20 bg-white/10 text-white/85'
                 }`}
               >
@@ -770,7 +770,6 @@ export default function VibeCoderPortfolioSection({
             <button
               type="button"
               onClick={() => setShowFullDirectory((prev) => !prev)}
-              data-magnet="0.16"
               className="inline-flex items-center gap-2 rounded-full border border-[#D8D0C1] bg-white px-4 py-2 text-xs font-semibold text-[#161614] hover:border-[#065F46] hover:text-[#065F46] transition-colors cursor-pointer self-start sm:self-auto"
             >
               <span>

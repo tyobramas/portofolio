@@ -82,57 +82,34 @@ export default function VibeCoderDirectEngagement({
     setTimeout(() => setCopiedNote(false), 2200);
   };
 
-  const marqueeText =
-    'LET’S BUILD SOMETHING THAT SHIPS · WEB · FLUTTER · PRACTICAL AI · REMOTE WORLDWIDE · ';
-
   return (
     <footer
       id="contact"
-      className="relative overflow-hidden bg-[#064E3B] text-[#FAF8F4] pt-16 sm:pt-24 pb-10 border-t border-[#0A644C]"
+      style={{
+        background:
+          'linear-gradient(180deg, var(--hero-background) 0%, #053A28 60%, var(--hero-background-deep) 100%)',
+      }}
+      className="relative overflow-hidden text-[#F7F3E8] pt-16 sm:pt-24 pb-10 border-t border-[#E8E5D5]/15"
     >
-      {/* Blueprint Grid Overlay */}
+      {/* Calm Architectural Blueprint Micro-Grid Bookending the Hero */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.14]"
+        className="pointer-events-none absolute inset-0 opacity-[0.12]"
         style={{
-          backgroundImage:
-            'linear-gradient(to right, rgba(243,234,214,0.35) 1px, transparent 1px), linear-gradient(to bottom, rgba(243,234,214,0.35) 1px, transparent 1px)',
+          backgroundImage: 'radial-gradient(rgba(232, 229, 213, 0.78) 1px, transparent 1px)',
           backgroundSize: '36px 36px',
         }}
         aria-hidden="true"
       />
 
-      {/* Dual-Track Tilted Kinetic Background Marquee (Pure CSS GPU Animation) */}
-      <div
-        className="pointer-events-none absolute inset-x-[-10%] top-1/2 -translate-y-1/2 -rotate-[4deg] space-y-3 select-none opacity-85"
-        aria-hidden="true"
-      >
-        <div className="flex whitespace-nowrap animate-marquee-left">
-          <span
-            className="font-brand text-6xl sm:text-8xl font-semibold tracking-[-0.03em] text-transparent"
-            style={{ WebkitTextStroke: '1.5px rgba(229, 201, 139, 0.28)' }}
-          >
-            {marqueeText}
-            {marqueeText}
-          </span>
-        </div>
-        <div className="flex whitespace-nowrap animate-marquee-right">
-          <span className="font-brand text-6xl sm:text-8xl font-semibold tracking-[-0.03em] text-[#043629]/60">
-            {marqueeText}
-            {marqueeText}
-          </span>
-        </div>
-      </div>
-
-      {/* Centered 3D-Tilting OS Closing Window (work-with-bramastyo.app) */}
+      {/* Centered Architectural Closing Window (work-with-bramastyo.app) */}
       <div className="shell relative z-10 max-w-3xl px-4">
         <div
-          data-tilt="3.2"
-          className="rounded-[24px] border-2 border-[#161614]/30 bg-[#FAF8F4] text-[#161614] shadow-[0_32px_70px_-20px_rgba(0,0,0,0.52),0_10px_0_0_rgba(4,54,41,0.55)] overflow-hidden"
+          className="rounded-[24px] border border-[#E8E5D5]/20 bg-[#FAF8F4] text-[#161614] shadow-[0_32px_70px_-20px_rgba(0,0,0,0.48)] overflow-hidden"
         >
           {/* OS Dialog Titlebar */}
           <div className="flex items-center justify-between px-4 sm:px-5 py-2.5 bg-[#161614] text-[#FAF8F4]">
             <div className="flex items-center gap-2.5 min-w-0">
-              <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
+              <span className="h-2 w-2 rounded-full bg-[#24A86B] shrink-0" />
               <span className="font-mono text-[11px] font-medium tracking-wide truncate">
                 work-with-bramastyo.app
               </span>
@@ -144,7 +121,7 @@ export default function VibeCoderDirectEngagement({
               <div className="flex items-center gap-1" aria-hidden="true">
                 <span className="h-2.5 w-2.5 rounded-[3px] border border-white/30" />
                 <span className="h-2.5 w-2.5 rounded-[3px] border border-white/30" />
-                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#E5C98B]" />
+                <span className="h-2.5 w-2.5 rounded-[3px] bg-[#FF812D]" />
               </div>
             </div>
           </div>
@@ -232,26 +209,24 @@ export default function VibeCoderDirectEngagement({
                 className="w-full rounded-xl border border-[#DFD8CA] bg-white px-4 py-2.5 text-[13px] text-[#161614] placeholder:text-[#9A9488] focus:border-[#065F46] focus:outline-none transition-colors"
               />
 
-              {/* Magnetic Conversion CTAs */}
+              {/* Direct Conversion CTAs */}
               <div className="flex flex-wrap items-center gap-2.5 pt-1">
                 <a
                   href={mailtoHref}
-                  data-magnet="0.24"
-                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full bg-[#161614] px-6 py-3 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#065F46] transition-colors cursor-pointer"
+                  className="inline-flex flex-1 sm:flex-initial items-center justify-center gap-2 rounded-full bg-[#161614] px-6 py-3 text-[13px] font-semibold text-[#FAF8F4] hover:bg-[#063D2B] transition-colors cursor-pointer"
                 >
-                  <Mail size={14} className="text-[#E5C98B]" />
+                  <Mail size={14} className="text-[#F7F3E8]" />
                   <span>Send email</span>
-                  <ArrowUpRight size={14} className="text-[#E5C98B]" />
+                  <ArrowUpRight size={14} className="text-[#F7F3E8]" />
                 </a>
 
                 <button
                   type="button"
                   onClick={handleCopyNote}
-                  data-magnet="0.18"
                   className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-white px-5 py-3 text-[13px] font-semibold text-[#161614] hover:border-[#161614] transition-colors cursor-pointer"
                 >
                   {copiedNote ? (
-                    <Check size={14} className="text-emerald-600" />
+                    <Check size={14} className="text-[#128653]" />
                   ) : (
                     <Copy size={13} className="text-[#78746A]" />
                   )}
@@ -263,7 +238,6 @@ export default function VibeCoderDirectEngagement({
                     href={config.ownerLinkedIn}
                     target="_blank"
                     rel="noreferrer"
-                    data-magnet="0.18"
                     className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-[#F3EFE6] px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-colors"
                   >
                     <Linkedin size={13} />
@@ -274,7 +248,6 @@ export default function VibeCoderDirectEngagement({
                 <button
                   type="button"
                   onClick={() => downloadCvPdf()}
-                  data-magnet="0.18"
                   className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-[#F3EFE6] px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-colors cursor-pointer"
                 >
                   <Download size={13} />
@@ -303,8 +276,8 @@ export default function VibeCoderDirectEngagement({
         {/* Clean Single-Line Colophon Beneath the Dialog */}
         <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#FAF8F4]/70">
           <div className="flex items-center gap-2.5">
-            <span className="font-brand text-base font-semibold text-[#FAF8F4]">
-              Bramastyo<span className="text-[#E5C98B]">.</span>
+            <span className="font-brand text-base font-bold tracking-[-0.02em] text-[#F7F3E8]">
+              Bramastyo<span className="text-[#24A86B]">.</span>
             </span>
             <span className="opacity-40">·</span>
             <span>
@@ -324,8 +297,8 @@ export default function VibeCoderDirectEngagement({
                 <span>GitHub</span>
               </a>
             )}
-            <span className="inline-flex items-center gap-1.5 text-[#E5C98B]">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span className="inline-flex items-center gap-1.5 text-[#E4E8DD]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#24A86B]" />
               Remote worldwide
             </span>
             {onNavigate && (

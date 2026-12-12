@@ -260,7 +260,7 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
                               : entry.isEducation
                               ? 'border-[#D8D0C1] bg-[#F4F0E8] text-[#5B5850]'
                               : entry.lane === 1
-                              ? 'border-[#E5C98B] bg-[#FAF4E4] text-[#7A5B1A]'
+                              ? 'border-[#063D2B]/20 bg-[#EDF3F0] text-[#063D2B]'
                               : 'border-[#E5DEC9] bg-[#FAF8F4] text-[#6E6A61]'
                           }`}
                         >
@@ -294,7 +294,7 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
             {/* Dossier Top Bar */}
             <div className="flex items-center justify-between gap-3 px-5 sm:px-7 py-3.5 bg-[#F6F2EA] border-b border-[#E8E1D4]">
               <div className="flex items-center gap-2 font-mono text-[11px] min-w-0">
-                <span className="rounded-md bg-[#073B2E] px-2 py-0.5 text-[#E5C98B] font-semibold shrink-0">
+                <span className="rounded-md bg-[#063D2B] px-2 py-0.5 text-[#F7F3E8] font-semibold shrink-0">
                   {active.branchName}
                 </span>
                 <span className="text-[#78746A] truncate">{ms.period}</span>

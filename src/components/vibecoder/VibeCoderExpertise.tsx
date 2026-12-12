@@ -38,7 +38,7 @@ const MODULE_DEFS: StackModuleDef[] = [
     label: 'AI & Autonomous LLMs',
     shortLabel: 'AI & LLMs',
     summary: 'RAG pipelines, multi-agent orchestration, MCP hubs, and production automation.',
-    icon: <BrainCircuit size={15} className="text-[#E5C98B]" />,
+    icon: <BrainCircuit size={15} className="text-[#FF812D]" />,
     accentIcons: ['/images/tech/python.svg'],
     match: (s) => s.category === 'ai',
   },
@@ -49,7 +49,7 @@ const MODULE_DEFS: StackModuleDef[] = [
     label: 'Frontend & 3D Web',
     shortLabel: 'Frontend & 3D',
     summary: 'Responsive React, Next.js, TypeScript interfaces and WebGL / Three.js visuals.',
-    icon: <Globe size={15} className="text-[#E5C98B]" />,
+    icon: <Globe size={15} className="text-[#F7F3E8]" />,
     accentIcons: ['/images/tech/react.svg'],
     match: (s) => s.category === 'frontend',
   },
@@ -60,7 +60,7 @@ const MODULE_DEFS: StackModuleDef[] = [
     label: 'Backend & ERP APIs',
     shortLabel: 'Backend & APIs',
     summary: 'Modular ERP suites, high-concurrency REST APIs, and enterprise Laravel / Node services.',
-    icon: <Server size={15} className="text-[#E5C98B]" />,
+    icon: <Server size={15} className="text-[#F7F3E8]" />,
     accentIcons: ['/images/tech/laravel.svg', '/images/tech/nodejs.svg'],
     match: (s) => s.category === 'backend',
   },
@@ -71,7 +71,7 @@ const MODULE_DEFS: StackModuleDef[] = [
     label: 'Cross-Platform Mobile',
     shortLabel: 'Flutter Mobile',
     summary: 'Offline-first Flutter apps for iOS & Android with biometrics, face liveness, and GPS.',
-    icon: <Smartphone size={15} className="text-[#E5C98B]" />,
+    icon: <Smartphone size={15} className="text-[#F7F3E8]" />,
     accentIcons: ['/images/tech/flutter.svg'],
     match: (s) => s.category === 'mobile',
   },
@@ -82,7 +82,7 @@ const MODULE_DEFS: StackModuleDef[] = [
     label: 'Databases & Caching',
     shortLabel: 'Databases',
     summary: 'Relational schema design, query optimization, indexing, and Redis caching layers.',
-    icon: <Database size={15} className="text-[#E5C98B]" />,
+    icon: <Database size={15} className="text-[#F7F3E8]" />,
     accentIcons: ['/images/tech/postgresql.svg'],
     match: (s) => s.category === 'database',
   },
@@ -93,7 +93,7 @@ const MODULE_DEFS: StackModuleDef[] = [
     label: 'Cloud, DevOps & Tooling',
     shortLabel: 'Cloud & DevOps',
     summary: 'Dockerized deployments, AWS infrastructure, CI/CD automation, and developer workflows.',
-    icon: <CloudCog size={15} className="text-[#E5C98B]" />,
+    icon: <CloudCog size={15} className="text-[#F7F3E8]" />,
     accentIcons: [],
     match: (s) => s.category === 'devops' || s.category === 'tools',
   },
@@ -174,10 +174,10 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
           className="rounded-[20px] border border-[#052B21]/30 bg-[#062E24] text-[#FAF8F4] shadow-[0_28px_64px_-24px_rgba(7,59,46,0.42)] overflow-hidden"
         >
           {/* 1. IDE Titlebar */}
-          <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-[#04221A] border-b border-white/10">
+          <div className="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 bg-[#032A1C] border-b border-white/10">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#E5C98B]/80" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#FF812D]" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
                 <span className="h-2.5 w-2.5 rounded-full bg-white/25" />
               </div>
@@ -187,7 +187,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
             </div>
 
             <div className="hidden sm:flex items-center gap-3 font-mono text-[10.5px] text-white/60 shrink-0 tabular">
-              <span className="inline-flex items-center gap-1 text-[#E5C98B]">
+              <span className="inline-flex items-center gap-1 text-[#24A86B]">
                 <GitBranch size={11} />
                 main
               </span>
@@ -197,7 +197,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
           </div>
 
           {/* 2. Editor Tabs + Real Filter / Sort Controls */}
-          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#05271E] border-b border-white/10 px-2 sm:px-3">
+          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#043524] border-b border-white/10 px-2 sm:px-3">
             <div className="flex items-center overflow-x-auto no-scrollbar">
               {modules.map((mod) => {
                 const isActive = mod.id === activeModule.id;
@@ -208,16 +208,16 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                     onClick={() => setSelectedId(mod.id)}
                     className={`relative flex items-center gap-2 px-3.5 py-2.5 font-mono text-[11px] whitespace-nowrap border-r border-white/10 transition-colors cursor-pointer ${
                       isActive
-                        ? 'bg-[#073B2E] text-[#FAF8F4] font-semibold'
+                        ? 'bg-[#063D2B] text-[#F7F3E8] font-semibold'
                         : 'text-white/55 hover:text-white/85 hover:bg-white/5'
                     }`}
                   >
                     {isActive && (
-                      <span className="absolute top-0 inset-x-0 h-[2px] bg-[#E5C98B]" />
+                      <span className="absolute top-0 inset-x-0 h-[2px] bg-[#FF812D]" />
                     )}
                     <FileCode2
                       size={12}
-                      className={isActive ? 'text-[#E5C98B]' : 'text-white/40'}
+                      className={isActive ? 'text-[#FF812D]' : 'text-white/40'}
                     />
                     <span>{mod.fileName}</span>
                   </button>
@@ -234,7 +234,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                 }
                 className="rounded-md border border-white/15 bg-white/5 px-2.5 py-1 text-white/80 hover:bg-white/10 hover:text-white transition-colors cursor-pointer"
               >
-                Sort: <span className="text-[#E5C98B]">{sortBy === 'proficiency' ? 'Proficiency' : 'Years'}</span>
+                Sort: <span className="text-[#F7F3E8] font-semibold">{sortBy === 'proficiency' ? 'Proficiency' : 'Years'}</span>
               </button>
               <button
                 type="button"
@@ -242,7 +242,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                 aria-pressed={expertOnly}
                 className={`rounded-md border px-2.5 py-1 transition-colors cursor-pointer ${
                   expertOnly
-                    ? 'border-[#E5C98B] bg-[#E5C98B] text-[#04221A] font-semibold'
+                    ? 'border-[#F7F3E8] bg-[#F7F3E8] text-[#171A17] font-semibold'
                     : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10 hover:text-white'
                 }`}
               >
@@ -254,7 +254,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
           {/* 3. Main IDE Split Body: Left Explorer Sidebar + Right Code & Metrics Inspector */}
           <div className="grid grid-cols-1 lg:grid-cols-12 min-h-[430px]">
             {/* LEFT SIDEBAR (4 cols): Project Explorer Tree */}
-            <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#05281F] p-4 sm:p-5 flex flex-col justify-between gap-5">
+            <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#043524] p-4 sm:p-5 flex flex-col justify-between gap-5">
               <div>
                 <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-white/45 mb-3 px-1">
                   <span>Explorer · src/stack</span>
@@ -272,12 +272,12 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                         aria-pressed={isActive}
                         className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer ${
                           isActive
-                            ? 'bg-[#0A4A3A] text-[#FAF8F4] ring-1 ring-[#E5C98B]/40'
+                            ? 'bg-[#074833] text-[#F7F3E8] ring-1 ring-[#FF812D]/45'
                             : 'text-white/75 hover:bg-white/5 hover:text-white'
                         }`}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#04221A] border border-white/10">
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#032A1C] border border-white/10">
                             {mod.accentIcons.length > 0 ? (
                               <img
                                 src={mod.accentIcons[0]}
@@ -306,7 +306,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                           <span
                             className={`rounded-md px-1.5 py-0.5 ${
                               isActive
-                                ? 'bg-[#E5C98B] text-[#04221A] font-bold'
+                                ? 'bg-[#F7F3E8] text-[#171A17] font-bold'
                                 : 'bg-white/10 text-white/70'
                             }`}
                           >
@@ -324,7 +324,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
               </div>
 
               {/* Real Computed Sidebar Summary */}
-              <div className="rounded-xl border border-white/10 bg-[#04221A]/80 p-3.5 space-y-2.5">
+              <div className="rounded-xl border border-white/10 bg-[#032A1C]/80 p-3.5 space-y-2.5">
                 <div className="flex items-center justify-between font-mono text-[10.5px] text-white/65 tabular">
                   <span>Verified tools</span>
                   <strong className="text-[#FAF8F4]">{skills.length} total</strong>
@@ -344,9 +344,9 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
             </aside>
 
             {/* RIGHT MAIN EDITOR PANE (8 cols): Spec Metrics + Live Typed Manifest */}
-            <div className="lg:col-span-8 bg-[#073B2E] flex flex-col justify-between">
+            <div className="lg:col-span-8 bg-[#063D2B] flex flex-col justify-between">
               {/* Editor Breadcrumb Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 bg-[#063328] border-b border-white/10 font-mono text-[11px] text-white/60">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-5 py-2.5 bg-[#053526] border-b border-white/10 font-mono text-[11px] text-white/60">
                 <div className="flex items-center gap-1.5 truncate">
                   <span>src</span>
                   <ChevronRight size={11} className="text-white/35" />
@@ -377,18 +377,18 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                       {activeModule.summary}
                     </p>
                   </div>
-                  <span className="font-mono text-[10.5px] rounded-lg border border-[#E5C98B]/30 bg-[#052B21] px-2.5 py-1 text-[#E5C98B] shrink-0 self-start tabular">
+                  <span className="font-mono text-[10.5px] rounded-lg border border-[#E5C98B]/30 bg-[#043524] px-2.5 py-1 text-[#E5C98B] shrink-0 self-start tabular">
                     {displayedSkills.length} / {activeModule.skills.length} active
                   </span>
                 </div>
 
                 {/* Line-Numbered Precision Skill Grid */}
-                <div className="rounded-2xl border border-white/10 bg-[#04221A]/75 overflow-hidden">
+                <div className="rounded-2xl border border-white/10 bg-[#032A1C]/75 overflow-hidden">
                   <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:gap-px bg-white/10">
                     {displayedSkills.map((skill, idx) => (
                       <div
                         key={skill.id}
-                        className="bg-[#05271E] px-4 py-3 flex flex-col justify-center gap-1.5 hover:bg-[#073428] transition-colors"
+                        className="bg-[#043524] px-4 py-3 flex flex-col justify-center gap-1.5 hover:bg-[#073428] transition-colors"
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
@@ -426,7 +426,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                 </div>
 
                 {/* Live Computed TypeScript Module Manifest */}
-                <div className="rounded-xl border border-white/10 bg-[#04221A] p-4 font-mono text-[11px] leading-[1.65] overflow-x-auto">
+                <div className="rounded-xl border border-white/10 bg-[#032A1C] p-4 font-mono text-[11px] leading-[1.65] overflow-x-auto">
                   <div className="flex items-center gap-2 text-[10px] text-white/45 uppercase tracking-[0.14em] mb-2">
                     <Terminal size={11} className="text-[#E5C98B]" />
                     <span>Live module export</span>
@@ -475,7 +475,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
               </div>
 
               {/* Bottom IDE Status Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2 bg-[#04221A] border-t border-white/10 font-mono text-[10px] text-white/55 tabular">
+              <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-2 bg-[#032A1C] border-t border-white/10 font-mono text-[10px] text-white/55 tabular">
                 <div className="flex items-center gap-3">
                   <span className="text-[#E5C98B] font-semibold">
                     Layer {activeIdx + 1} / {modules.length}

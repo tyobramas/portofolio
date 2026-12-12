@@ -70,9 +70,9 @@ export default function VibeCoderCertificatesVault({
     setFoilPos((prev) => ({ ...prev, active: false }));
   };
 
-  // Compute subtle 3D tilt from foilPos
-  const tiltX = foilPos.active ? ((50 - foilPos.y) / 50) * 5.2 : 0;
-  const tiltY = foilPos.active ? ((foilPos.x - 50) / 50) * 6.0 : 0;
+  // Compute calm matte lift (no aggressive 3D trading-card tilt)
+  const tiltX = 0;
+  const tiltY = 0;
 
   return (
     <section
@@ -94,7 +94,7 @@ export default function VibeCoderCertificatesVault({
 
             <div className="inline-flex items-center gap-2 self-start md:self-auto rounded-full border border-[#DFD8CA] bg-white px-3.5 py-1.5 font-mono text-[11px] text-[#5B5850]">
               <ShieldCheck size={13} className="text-[#065F46]" />
-              <span>{total} official credentials · Hover to inspect foil</span>
+              <span>{total} official credentials · Click to inspect</span>
             </div>
           </div>
         </Reveal>
@@ -172,14 +172,13 @@ export default function VibeCoderCertificatesVault({
                         </div>
                       )}
 
-                      {/* Holographic Champagne-Emerald Foil Sheen on Hover (Front Card Only) */}
+                      {/* Restrained Warm Matte Paper Sheen on Hover (Zero Holographic Rainbow) */}
                       {isFront && (
                         <div
                           className="pointer-events-none absolute inset-0 transition-opacity duration-300"
                           style={{
                             opacity: foilPos.active ? 1 : 0,
-                            background: `radial-gradient(circle 220px at ${foilPos.x}% ${foilPos.y}%, rgba(229,201,139,0.28), rgba(110,231,183,0.12) 45%, rgba(255,255,255,0) 72%)`,
-                            mixBlendMode: 'overlay',
+                            background: `radial-gradient(circle 240px at ${foilPos.x}% ${foilPos.y}%, rgba(255,255,255,0.22), rgba(247,243,232,0.06) 50%, rgba(255,255,255,0) 75%)`,
                           }}
                           aria-hidden="true"
                         />
@@ -199,7 +198,7 @@ export default function VibeCoderCertificatesVault({
 
                       {/* Verified Foil Seal Chip */}
                       {isFront && (
-                        <div className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#E5C98B]/60 bg-[#073B2E]/90 backdrop-blur-md px-2.5 py-1 font-mono text-[9.5px] font-semibold text-[#E5C98B] shadow-md">
+                        <div className="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-full border border-[#E8E5D5]/30 bg-[#063D2B]/90 backdrop-blur-md px-2.5 py-1 font-mono text-[9.5px] font-semibold text-[#F7F3E8] shadow-md">
                           <Award size={11} />
                           <span>{cert.hours || 'Verified'}</span>
                         </div>

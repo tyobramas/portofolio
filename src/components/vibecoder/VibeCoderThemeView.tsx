@@ -11,10 +11,9 @@ import VibeCoderFaq from './VibeCoderFaq';
 import VibeCoderDirectEngagement from './VibeCoderDirectEngagement';
 import ProjectModal from '../ProjectModal';
 import ScrollToTopFloating from '../ScrollToTopFloating';
-import TechOrbitAvatar from './TechOrbitAvatar';
+import EngineeringSnapshotPanel from './EngineeringSnapshotPanel';
 import Reveal from '../Reveal';
 import { useCountUp } from '../../hooks/useCountUp';
-import { usePointerPhysics } from '../../utils/pointerPhysics';
 import { getYearsOfExperienceString } from '../../utils/experience';
 import type { AdminStore, Project } from '../../types';
 
@@ -63,7 +62,6 @@ export default function VibeCoderThemeView({
   onAdminClick,
   onNavigate,
 }: VibeCoderThemeViewProps) {
-  usePointerPhysics();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
 
   const { config, projects = [], skills = [], certificates = [], milestones = [] } = store;
@@ -73,7 +71,7 @@ export default function VibeCoderThemeView({
       {/* 1. Clean Editorial Navbar */}
       <VibeCoderTopBar onAdminClick={onAdminClick} onNavigate={onNavigate} />
 
-      <main className="relative">
+      <main className="relative overflow-x-clip">
         {/* 2. Hero with Realistic 3D Mechanical Keyboard + Polaroid Stack + Hanging Badge */}
         <VibeCoderHero
           config={config}
@@ -145,13 +143,11 @@ export default function VibeCoderThemeView({
                 </ul>
               </Reveal>
 
-              {/* Profile Card with 3D Orbiting Tech Icons */}
-              <Reveal className="lg:col-span-5 flex justify-center w-full" variant="fade-left" delay={80}>
-                <TechOrbitAvatar
-                  avatarUrl={config.ownerAvatar || '/images/profile-hud.webp'}
-                  ownerName={config.ownerName}
-                  ownerSubtitle={config.ownerSubtitle}
+              {/* Architectural Builder Snapshot (Zero Duplicate Portrait / Zero Rainbow Orbit) */}
+              <Reveal className="lg:col-span-5 flex justify-center lg:justify-end w-full" variant="fade-left" delay={80}>
+                <EngineeringSnapshotPanel
                   ownerLocation={config.ownerLocation}
+                  yearsLabel={`${getYearsOfExperienceString()} Years`}
                 />
               </Reveal>
             </div>
