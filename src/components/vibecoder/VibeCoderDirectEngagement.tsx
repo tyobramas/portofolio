@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowUpRight, Check, Copy, Download, Github, Linkedin, Mail } from 'lucide-react';
 import { downloadCvPdf } from '../../utils/downloadCv';
+import { getCompactThumbUrl } from '../../utils/imageThumb';
 import type { SystemConfig } from '../../types';
 
 interface VibeCoderDirectEngagementProps {
@@ -142,7 +143,7 @@ export default function VibeCoderDirectEngagement({
               <div className="hidden sm:block shrink-0">
                 <div className="h-14 w-14 rounded-2xl border border-[#DFD7C8] bg-[#F2EDE3] overflow-hidden shadow-sm">
                   <img
-                    src={config.ownerAvatar || '/images/profile-hud.webp'}
+                    src={getCompactThumbUrl(config.ownerAvatar || '/images/profile-hud.webp')}
                     alt={config.ownerName}
                     width={56}
                     height={56}
@@ -201,6 +202,8 @@ export default function VibeCoderDirectEngagement({
               </div>
 
               <input
+                id="engagement-project-note"
+                name="projectNote"
                 type="text"
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
@@ -305,7 +308,7 @@ export default function VibeCoderDirectEngagement({
               <button
                 type="button"
                 onClick={() => onNavigate('/stats')}
-                className="font-mono text-[10.5px] text-white/45 hover:text-white transition-colors cursor-pointer"
+                className="font-mono text-[10.5px] text-white/70 hover:text-white transition-colors cursor-pointer"
               >
                 stats
               </button>

@@ -43,7 +43,7 @@ function QuietStatItem({
         {displayValue}
       </span>
       <span className="mt-1.5 block text-[13px] font-semibold text-[#2E2D29]">{label}</span>
-      <span className="mt-0.5 block text-[11.5px] text-[#78746A]">{detail}</span>
+      <span className="mt-0.5 block text-[11.5px] text-[#615E56]">{detail}</span>
     </div>
   );
 }

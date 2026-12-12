@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import type { Project } from '../../types';
 import type { LaptopSceneHandle } from './laptop/createLaptopScene';
+import { getCompactThumbUrl } from '../../utils/imageThumb';
 
 interface VibeCoderPortfolioSectionProps {
   projects: Project[];
@@ -533,7 +534,7 @@ export default function VibeCoderPortfolioSection({
                       <div className={`${isDense ? 'col-span-3' : 'col-span-4'} space-y-3`}>
                         <div className="flex items-center gap-2 font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#E5C98B]">
                           <span>Folder 0{idx + 1} / 0{folderGroups.length}</span>
-                          <span className="text-white/30">·</span>
+                          <span className="text-white/60">·</span>
                           <span className="text-white/80">{count} projects</span>
                         </div>
 
@@ -561,7 +562,7 @@ export default function VibeCoderPortfolioSection({
                         {group.projects.map((proj) => {
                           const leadMetric = proj.metrics?.[0];
                           return (
-                            <article
+                            <div
                               key={proj.id}
                               role="button"
                               tabIndex={0}
@@ -573,7 +574,7 @@ export default function VibeCoderPortfolioSection({
                                 }
                               }}
                               style={{ cursor: 'pointer' }}
-                              className="group flex flex-col rounded-2xl border border-[#161614]/25 bg-[#FAF8F4] text-[#161614] shadow-[0_20px_42px_-16px_rgba(0,0,0,0.48)] overflow-hidden transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_28px_54px_-14px_rgba(0,0,0,0.62)]"
+                              className="group flex flex-col rounded-2xl border border-[#161614]/25 bg-[#FAF8F4] text-[#161614] shadow-[0_20px_42px_-16px_rgba(0,0,0,0.48)] overflow-hidden transition-transform duration-200 hover:-translate-y-1"
                             >
                               {/* Clean OS Titlebar */}
                               <div className="flex items-center justify-between gap-2 px-3 py-1.5 border-b border-[#E5DEC9] bg-[#F2EDE3]">
@@ -598,8 +599,16 @@ export default function VibeCoderPortfolioSection({
                               >
                                 {proj.image ? (
                                   <img
-                                    src={proj.image}
+                                    src={getCompactThumbUrl(proj.image) || proj.image}
+                                    srcSet={
+                                      getCompactThumbUrl(proj.image) && getCompactThumbUrl(proj.image) !== proj.image
+                                        ? `${getCompactThumbUrl(proj.image)} 480w, ${proj.image} 960w`
+                                        : undefined
+                                    }
+                                    sizes="(max-width: 1280px) 280px, 340px"
                                     alt={proj.title}
+                                    width={480}
+                                    height={270}
                                     loading="lazy"
                                     decoding="async"
                                     className="w-full h-full object-cover object-top group-hover:scale-[1.04] transition-transform duration-500 ease-out"
@@ -653,7 +662,7 @@ export default function VibeCoderPortfolioSection({
                                   )}
                                 </div>
                               </div>
-                            </article>
+                            </div>
                           );
                         })}
                       </div>
@@ -713,7 +722,7 @@ export default function VibeCoderPortfolioSection({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             {folderGroups[mobileFolderIdx]?.projects.map((proj) => (
-              <article
+              <div
                 key={proj.id}
                 role="button"
                 tabIndex={0}
@@ -738,8 +747,16 @@ export default function VibeCoderPortfolioSection({
                 {proj.image && (
                   <div className="aspect-[16/10] bg-[#EAE4D8] overflow-hidden">
                     <img
-                      src={proj.image}
+                      src={getCompactThumbUrl(proj.image) || proj.image}
+                      srcSet={
+                        getCompactThumbUrl(proj.image) && getCompactThumbUrl(proj.image) !== proj.image
+                          ? `${getCompactThumbUrl(proj.image)} 480w, ${proj.image} 960w`
+                          : undefined
+                      }
+                      sizes="(max-width: 640px) 92vw, 45vw"
                       alt={proj.title}
+                      width={480}
+                      height={300}
                       loading="lazy"
                       decoding="async"
                       className="w-full h-full object-cover object-top"
@@ -752,7 +769,7 @@ export default function VibeCoderPortfolioSection({
                   </h3>
                   <p className="text-xs text-[#5B5850] line-clamp-2">{proj.description}</p>
                 </div>
-              </article>
+              </div>
             ))}
           </div>
         </div>
@@ -807,8 +824,10 @@ export default function VibeCoderPortfolioSection({
                       <div className="h-10 w-16 shrink-0 rounded-lg border border-[#E5DEC9] bg-[#F2EDE3] overflow-hidden">
                         {project.image ? (
                           <img
-                            src={project.image}
+                            src={getCompactThumbUrl(project.image) || project.image}
                             alt={project.title}
+                            width={64}
+                            height={40}
                             loading="lazy"
                             decoding="async"
                             className="h-full w-full object-cover object-top"

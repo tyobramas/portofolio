@@ -1,0 +1,15 @@
+{
+  "entries": [
+    {
+      "identifier": "urn:air:bramkoes.my.id:portfolio:llms",
+      "displayName": "Bramastyo Kusumo Engineering Portfolio",
+      "description": "Senior Full-Stack Web, Flutter Mobile, and Practical AI Developer portfolio, shipped projects, technical stack, certifications, and direct contact information.",
+      "type": "application/agent-skills+md",
+      "url": "https://bramkoes.my.id/llms.txt",
+      "representativeQueries": [
+        "Bramastyo Kusumo full-stack Flutter AI developer portfolio",
+        "hire senior remote full-stack Laravel React Flutter engineer Indonesia"
+      ]
+    }
+  ]
+}

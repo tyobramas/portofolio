@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import Reveal from '../Reveal';
 import type { Certificate } from '../../types';
+import { getCompactThumbUrl } from '../../utils/imageThumb';
 
 interface VibeCoderCertificatesVaultProps {
   certificates: Certificate[];
@@ -159,8 +160,16 @@ export default function VibeCoderCertificatesVault({
                     <div className="relative rounded-[13px] border border-[#E8E1D4] bg-[#F7F4EC] overflow-hidden aspect-[16/11]">
                       {cert.image ? (
                         <img
-                          src={cert.image}
+                          src={getCompactThumbUrl(cert.image) || cert.image}
+                          srcSet={
+                            getCompactThumbUrl(cert.image) && getCompactThumbUrl(cert.image) !== cert.image
+                              ? `${getCompactThumbUrl(cert.image)} 400w, ${cert.image} 960w`
+                              : undefined
+                          }
+                          sizes="(max-width: 1024px) 90vw, 520px"
                           alt={cert.title}
+                          width={520}
+                          height={358}
                           loading="lazy"
                           decoding="async"
                           draggable={false}
@@ -210,7 +219,7 @@ export default function VibeCoderCertificatesVault({
                       <span className="font-semibold text-[#161614] truncate">
                         {cert.issuer}
                       </span>
-                      <span className="font-mono text-[10px] text-[#78746A] shrink-0">
+                      <span className="font-mono text-[10px] text-[#615E56] shrink-0">
                         {cert.issueDate}
                       </span>
                     </div>
@@ -263,7 +272,7 @@ export default function VibeCoderCertificatesVault({
                   <ShieldCheck size={14} className="shrink-0" />
                   <span className="truncate">{activeCert.issuer}</span>
                 </span>
-                <span className="font-mono text-[10.5px] text-[#78746A] shrink-0">
+                <span className="font-mono text-[10.5px] text-[#615E56] shrink-0">
                   {activeCert.issueDate}
                 </span>
               </div>
@@ -311,7 +320,7 @@ export default function VibeCoderCertificatesVault({
                     )}
                   </button>
                 ) : (
-                  <span className="font-mono text-[10.5px] text-[#8A857A]">
+                  <span className="font-mono text-[10.5px] text-[#615E56]">
                     Verified credential
                   </span>
                 )}
@@ -341,7 +350,7 @@ export default function VibeCoderCertificatesVault({
                     onClick={() => setActiveIdx(idx)}
                     aria-label={`Select ${cert.title}`}
                     aria-pressed={isSelected}
-                    className={`group relative rounded-xl border overflow-hidden aspect-[16/11] bg-white transition-all cursor-pointer ${
+                    className={`group relative rounded-xl border overflow-hidden aspect-[16/11] bg-white transition-transform cursor-pointer ${
                       isSelected
                         ? 'border-[#065F46] ring-2 ring-[#065F46]/30 -translate-y-0.5 shadow-md'
                         : 'border-[#DDD6C6] opacity-75 hover:opacity-100 hover:border-[#9E9686]'
@@ -349,8 +358,10 @@ export default function VibeCoderCertificatesVault({
                   >
                     {cert.image ? (
                       <img
-                        src={cert.image}
-                        alt={cert.title}
+                        src={getCompactThumbUrl(cert.image) || cert.image}
+                        alt=""
+                        width={120}
+                        height={82}
                         loading="lazy"
                         decoding="async"
                         className="h-full w-full object-cover object-center"
@@ -361,6 +372,7 @@ export default function VibeCoderCertificatesVault({
                       </div>
                     )}
                     <span
+                      aria-hidden="true"
                       className={`absolute bottom-1 right-1 rounded px-1 font-mono text-[8px] font-bold ${
                         isSelected
                           ? 'bg-[#065F46] text-[#FAF8F4]'

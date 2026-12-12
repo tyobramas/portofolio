@@ -148,10 +148,7 @@
     0 10px 16px rgba(20, 20, 19, 0.16);
 
   transform: translateY(0);
-  transition:
-    transform 60ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    box-shadow 60ms ease,
-    filter 120ms ease;
+  transition: transform 60ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* ── Scooped Concave Top Dish Face ── */
@@ -309,7 +306,6 @@ a.vibe-btn {
   opacity: 0;
   pointer-events: none;
   touch-action: pan-y; /* tetap bisa scroll di HP */
-  transition: opacity 180ms ease;
 }
 
 .vibe-kb-stage.is-3d .vibe-kb-canvas {

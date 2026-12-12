@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ArchitectureScene3DHandle, ProjectedLabelCoords } from './createArchitectureScene';
-import ArchitectureScene from './ArchitectureScene';
+
+const ArchitectureSceneFallback = lazy(() => import('./ArchitectureScene'));
 
 let cachedWebGL2Support: boolean | null = null;
 
@@ -57,15 +58,31 @@ export default function ArchitectureCanvas3D() {
     if (!container || !canvas) return;
 
     let cancelled = false;
+    let bootRaf = 0;
+    let lastW = 0;
+    let lastH = 0;
+    const lastPts = {
+      i: { x: -999, y: -999 },
+      a: { x: -999, y: -999 },
+      d: { x: -999, y: -999 },
+    };
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
 
     const updateLabelNode = (
       pt: { x: number; y: number },
+      cache: { x: number; y: number },
       w: number,
+      sizeChanged: boolean,
       lineEl: SVGLineElement | null,
       dotEl: SVGCircleElement | null,
       textEl: SVGTextElement | null
     ) => {
+      if (!sizeChanged && Math.abs(pt.x - cache.x) < 0.25 && Math.abs(pt.y - cache.y) < 0.25) {
+        return;
+      }
+      cache.x = pt.x;
+      cache.y = pt.y;
+
       const compact = w < 260;
       const dx = compact ? 14 : Math.min(28, w * 0.065);
       const dy = compact ? -10 : -18;
@@ -85,35 +102,46 @@ export default function ArchitectureCanvas3D() {
       if (textEl) {
         textEl.setAttribute('x', (endX + 6).toFixed(1));
         textEl.setAttribute('y', (endY + 4).toFixed(1));
-        textEl.style.fontSize = compact ? '11px' : w < 360 ? '13px' : '15px';
+        if (sizeChanged) {
+          textEl.style.fontSize = compact ? '11px' : w < 360 ? '13px' : '15px';
+        }
       }
     };
 
     const handleLabelsUpdate = (coords: ProjectedLabelCoords, w: number, h: number) => {
-      if (labelSvgRef.current) {
-        labelSvgRef.current.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      const sizeChanged = w !== lastW || h !== lastH;
+      if (sizeChanged) {
+        lastW = w;
+        lastH = h;
+        if (labelSvgRef.current) {
+          labelSvgRef.current.setAttribute('viewBox', `0 0 ${w} ${h}`);
+        }
       }
-      updateLabelNode(coords.interface, w, lineIRef.current, dotIRef.current, textIRef.current);
-      updateLabelNode(coords.api, w, lineARef.current, dotARef.current, textARef.current);
-      updateLabelNode(coords.data, w, lineDRef.current, dotDRef.current, textDRef.current);
+      updateLabelNode(coords.interface, lastPts.i, w, sizeChanged, lineIRef.current, dotIRef.current, textIRef.current);
+      updateLabelNode(coords.api, lastPts.a, w, sizeChanged, lineARef.current, dotARef.current, textARef.current);
+      updateLabelNode(coords.data, lastPts.d, w, sizeChanged, lineDRef.current, dotDRef.current, textDRef.current);
     };
 
-    import('./createArchitectureScene')
-      .then(({ createArchitectureScene }) => {
-        if (cancelled) return;
-        const handle = createArchitectureScene({
-          canvas,
-          container,
-          reducedMotion: mq.matches,
-          onLabelsUpdate: handleLabelsUpdate,
-          onContextLost: () => setUseSvgFallback(true),
+    // Yield one animation frame so initial hero paint completes before WebGL2 compilation
+    bootRaf = requestAnimationFrame(() => {
+      if (cancelled) return;
+      import('./createArchitectureScene')
+        .then(({ createArchitectureScene }) => {
+          if (cancelled) return;
+          const handle = createArchitectureScene({
+            canvas,
+            container,
+            reducedMotion: mq.matches,
+            onLabelsUpdate: handleLabelsUpdate,
+            onContextLost: () => setUseSvgFallback(true),
+          });
+          sceneHandleRef.current = handle;
+          setReady3D(true);
+        })
+        .catch(() => {
+          if (!cancelled) setUseSvgFallback(true);
         });
-        sceneHandleRef.current = handle;
-        setReady3D(true);
-      })
-      .catch(() => {
-        if (!cancelled) setUseSvgFallback(true);
-      });
+    });
 
     const onReducedChange = () => {
       sceneHandleRef.current?.setReducedMotion(mq.matches);
@@ -122,6 +150,7 @@ export default function ArchitectureCanvas3D() {
 
     return () => {
       cancelled = true;
+      cancelAnimationFrame(bootRaf);
       mq.removeEventListener('change', onReducedChange);
       sceneHandleRef.current?.dispose();
       sceneHandleRef.current = null;
@@ -129,7 +158,11 @@ export default function ArchitectureCanvas3D() {
   }, [useSvgFallback]);
 
   if (useSvgFallback) {
-    return <ArchitectureScene pointerTargetRef={fallbackPointerRef} />;
+    return (
+      <Suspense fallback={<div className="relative w-full aspect-[4/4.8] min-h-[220px]" />}>
+        <ArchitectureSceneFallback pointerTargetRef={fallbackPointerRef} />
+      </Suspense>
+    );
   }
 
   return (

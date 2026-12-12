@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, RotateCw } from 'lucide-react';
 import { LanyardFrontHook, LanyardStrapAndClasp } from './LanyardHardware';
+import { getCompactThumbUrl } from '../../utils/imageThumb';
 
 interface HangingIdBadgeProps {
   avatarUrl?: string;
@@ -311,8 +312,8 @@ export default function HangingIdBadge({
           aria-pressed={flipped}
           aria-label={
             flipped
-              ? 'Contact card showing email address. Press Enter or click to flip back to front.'
-              : 'Identity card. Press Enter or click to flip for contact information.'
+              ? "Let's connect. Flip to front"
+              : 'Full-stack Engineer — Available for remote work — Flip for contact'
           }
           onPointerDown={handlePointerDown}
           onClick={handleTouchClick}
@@ -380,7 +381,13 @@ export default function HangingIdBadge({
               >
                 <div className="relative w-full h-full rounded-[9px] bg-[#EFEAE0] overflow-hidden">
                   <img
-                    src={avatarUrl}
+                    src={getCompactThumbUrl(avatarUrl) || avatarUrl}
+                    srcSet={
+                      getCompactThumbUrl(avatarUrl) && getCompactThumbUrl(avatarUrl) !== avatarUrl
+                        ? `${getCompactThumbUrl(avatarUrl)} 320w, ${avatarUrl} 960w`
+                        : undefined
+                    }
+                    sizes="160px"
                     alt="Portrait of Full-stack Engineer"
                     width={154}
                     height={164}
@@ -493,7 +500,7 @@ export default function HangingIdBadge({
                       data-no-flip="true"
                       onClick={(e) => e.stopPropagation()}
                       style={{ fontFamily: 'var(--hero-font-mono)' }}
-                      className={`min-w-0 font-medium tracking-[-0.03em] text-[#171A17] hover:text-[#128653] transition-colors ${
+                      className={`min-w-0 inline-flex items-center min-h-[26px] py-1 font-medium tracking-[-0.03em] text-[#171A17] hover:text-[#128653] transition-colors ${
                         compact
                           ? 'text-[7.5px] sm:text-[8.5px] break-all leading-tight'
                           : 'text-[9.2px] 2xl:text-[10px] whitespace-nowrap'
@@ -513,7 +520,7 @@ export default function HangingIdBadge({
                         copied
                           ? 'border-[#128653] bg-[#128653] text-white'
                           : 'border-[#DDD5C4] bg-[#F8F4EA] text-[#171A17] hover:border-[#128653] hover:text-[#128653]'
-                      } ${compact ? 'h-5 w-5' : 'h-6 w-6'}`}
+                      } h-6 w-6`}
                     >
                       {copied ? <Check size={compact ? 10 : 12} /> : <Copy size={compact ? 10 : 12} />}
                     </button>

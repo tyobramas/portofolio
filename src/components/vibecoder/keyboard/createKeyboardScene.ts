@@ -400,14 +400,14 @@ export async function createKeyboardScene(
   const { canvas, container, rows, enterKey } = opts;
   let reducedMotion = opts.reducedMotion;
 
-  const primaryFontSpec = '800 40px "Plus Jakarta Sans"';
+  const primaryFontSpec = '700 40px "Inter Tight"';
   let needsDeferredFontRefresh = false;
   if (document.fonts && !document.fonts.check(primaryFontSpec)) {
     needsDeferredFontRefresh = true;
     try {
       await Promise.race([
         document.fonts.load(primaryFontSpec),
-        new Promise((resolve) => window.setTimeout(resolve, 150)),
+        new Promise((resolve) => window.setTimeout(resolve, 120)),
       ]);
       if (document.fonts.check(primaryFontSpec)) {
         needsDeferredFontRefresh = false;
@@ -423,8 +423,19 @@ export async function createKeyboardScene(
     alpha: true,
     powerPreference: 'high-performance',
   });
+  let softwareGl = false;
+  try {
+    const gl = renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (ext) {
+      const rStr = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+      softwareGl = /SwiftShader|llvmpipe|Software|Microsoft Basic Render|Mesa OffScreen/i.test(rStr);
+    }
+  } catch {
+    softwareGl = false;
+  }
   const coarse = window.matchMedia('(pointer: coarse)').matches;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
+  renderer.setPixelRatio(softwareGl ? 1 : Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -803,25 +814,47 @@ export async function createKeyboardScene(
 
   let raf = 0;
   let running = false;
+  let inView = true;
   let last = 0;
+  let lastRenderTs = 0;
+  const minFrameMs = softwareGl ? 65 : 0;
+
   const loop = (t: number) => {
-    raf = requestAnimationFrame(loop);
-    const dt = Math.min(Math.max((t - last) / 1000, 0), 1 / 30);
+    if (!inView || document.hidden) {
+      running = false;
+      return;
+    }
+    if (minFrameMs > 0 && lastRenderTs && t - lastRenderTs < minFrameMs) {
+      raf = requestAnimationFrame(loop);
+      return;
+    }
+    const dt = Math.min(Math.max((t - last) / 1000, 0), 1 / 24);
     last = t;
+    lastRenderTs = t;
     const a = stepSprings(dt, t);
     const b = stepTilt(dt);
     if (a || b || dirty) {
       renderer.render(scene, camera);
       dirty = false;
+      raf = requestAnimationFrame(loop);
+    } else {
+      // Auto-sleep when all keycap springs & board tilt have settled (0% idle CPU)
+      running = false;
     }
   };
-  const start = () => {
-    if (running) return;
+  const wake = () => {
+    if (running || !inView || document.hidden) return;
     running = true;
     last = performance.now();
     raf = requestAnimationFrame(loop);
   };
+  const start = () => {
+    inView = true;
+    dirty = true;
+    wake();
+  };
   const stop = () => {
+    inView = false;
     running = false;
     cancelAnimationFrame(raf);
   };
@@ -857,12 +890,14 @@ export async function createKeyboardScene(
     }
     canvas.style.cursor = id ? 'pointer' : '';
     opts.onHoverChange?.(id);
+    wake();
   };
   const release = () => {
     if (!heldId) return;
     const k = keys.get(heldId);
     if (k) k.held = false;
     heldId = null;
+    wake();
   };
 
   const onMove = (e: PointerEvent) => {
@@ -870,6 +905,7 @@ export async function createKeyboardScene(
     toNdc(e);
     setHover(pick());
     tiltTarget.set(ndc.x, ndc.y);
+    wake();
   };
   const onDown = (e: PointerEvent) => {
     if (e.button !== 0) return;
@@ -881,6 +917,7 @@ export async function createKeyboardScene(
     heldId = id;
     k.held = true;
     k.flashUntil = performance.now() + 90;
+    wake();
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch {
@@ -899,6 +936,7 @@ export async function createKeyboardScene(
   const onLeave = () => {
     setHover(null);
     tiltTarget.set(0, 0);
+    wake();
   };
   const onLost = (e: Event) => {
     e.preventDefault();
@@ -946,7 +984,10 @@ export async function createKeyboardScene(
   return {
     press(id) {
       const k = keys.get(id);
-      if (k) k.flashUntil = performance.now() + 140;
+      if (k) {
+        k.flashUntil = performance.now() + 140;
+        wake();
+      }
     },
     setFocused(id) {
       keys.forEach((k, kid) => {
@@ -955,10 +996,12 @@ export async function createKeyboardScene(
         k.focusRing.visible = f;
       });
       dirty = true;
+      wake();
     },
     setReducedMotion(value) {
       reducedMotion = value;
       dirty = true;
+      wake();
     },
     dispose() {
       if (disposed) return;

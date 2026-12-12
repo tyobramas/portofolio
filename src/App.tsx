@@ -182,22 +182,40 @@ function PortfolioApp() {
   }, [isAdminRoute, isStatsRoute, isScraperRoute]);
 
   useEffect(() => {
-    // Non-blocking, lazy-loaded visitor tracking so Firebase stays out of the initial critical bundle
+    // Non-blocking, interaction-deferred visitor tracking so Firebase stays completely out of the initial critical load
+    let triggered = false;
+    let fallbackTimer = 0;
+
+    const cleanupListeners = () => {
+      window.removeEventListener('pointerdown', onFirstInteraction);
+      window.removeEventListener('keydown', onFirstInteraction);
+      window.removeEventListener('scroll', onFirstInteraction);
+      window.removeEventListener('touchstart', onFirstInteraction);
+    };
+
     const run = () => {
+      if (triggered) return;
+      triggered = true;
+      window.clearTimeout(fallbackTimer);
+      cleanupListeners();
       import('./services/visitorTracker')
         .then(({ trackVisitor }) => trackVisitor(currentPath))
         .catch(() => {});
     };
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-      cancelIdleCallback?: (id: number) => void;
+
+    const onFirstInteraction = () => run();
+
+    window.addEventListener('pointerdown', onFirstInteraction, { once: true, passive: true });
+    window.addEventListener('keydown', onFirstInteraction, { once: true, passive: true });
+    window.addEventListener('scroll', onFirstInteraction, { once: true, passive: true });
+    window.addEventListener('touchstart', onFirstInteraction, { once: true, passive: true });
+    // Fallback timer ensures passive visitors are still counted after initial paint settles
+    fallbackTimer = window.setTimeout(run, 8000);
+
+    return () => {
+      window.clearTimeout(fallbackTimer);
+      cleanupListeners();
     };
-    if (typeof w.requestIdleCallback === 'function') {
-      const id = w.requestIdleCallback(run, { timeout: 2000 });
-      return () => w.cancelIdleCallback?.(id);
-    }
-    const timer = window.setTimeout(run, 300);
-    return () => window.clearTimeout(timer);
   }, [currentPath]);
 
   useEffect(() => {

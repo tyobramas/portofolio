@@ -34,6 +34,19 @@ export interface ArchitectureScene3DHandle {
 
 /* ───────────────────── Procedural Studio IBL & PBR Textures ───────────────────── */
 
+/** Detect software-emulated WebGL (e.g., SwiftShader / llvmpipe) to adaptively preserve smooth main-thread responsiveness */
+function isSoftwareWebGL(renderer: THREE.WebGLRenderer): boolean {
+  try {
+    const gl = renderer.getContext();
+    const ext = gl.getExtension('WEBGL_debug_renderer_info');
+    if (!ext) return false;
+    const rendererStr = String(gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || '');
+    return /SwiftShader|llvmpipe|Software|Microsoft Basic Render|Mesa OffScreen/i.test(rendererStr);
+  } catch {
+    return false;
+  }
+}
+
 /** Generate a lightweight studio lightbox environment map for realistic bevel catchlights */
 function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
   const pmrem = new THREE.PMREMGenerator(renderer);
@@ -103,7 +116,7 @@ function createSeededRand(seed: number) {
 }
 
 /** Fine matte ceramic / anodized bead-blasted micro-grain bump + roughness map */
-function createMicroGrainTexture(size = 256): THREE.CanvasTexture {
+function createMicroGrainTexture(size = 128): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -127,7 +140,7 @@ function createMicroGrainTexture(size = 256): THREE.CanvasTexture {
 }
 
 /** Directional brushed-metal texture for anodized chassis & metallic database platters */
-function createBrushedMetalTexture(size = 256): THREE.CanvasTexture {
+function createBrushedMetalTexture(size = 128): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = size;
   c.height = size;
@@ -197,7 +210,8 @@ function createBeveledBlockGeometry(
   depth: number,
   cornerRadius: number,
   bevelSize = 0.032,
-  bevelSegments = 4
+  bevelSegments = 2,
+  curveSegments = 10
 ): THREE.ExtrudeGeometry {
   const innerW = Math.max(0.05, width - bevelSize * 2);
   const innerD = Math.max(0.05, depth - bevelSize * 2);
@@ -208,8 +222,8 @@ function createBeveledBlockGeometry(
     bevelEnabled: true,
     bevelThickness: bevelSize,
     bevelSize,
-    bevelSegments,
-    curveSegments: 14,
+    bevelSegments: Math.min(bevelSegments, 2),
+    curveSegments,
   });
   // Extrude runs along +Z; rotate so block extrudes upward from y = 0 to y = height
   geo.rotateX(-Math.PI / 2);
@@ -429,23 +443,31 @@ export function createArchitectureScene(
     antialias: true,
     powerPreference: 'high-performance',
   });
+  const softwareGl = isSoftwareWebGL(renderer);
+  const liteQuality = softwareGl || isMobile;
   renderer.setClearColor(0x000000, 0);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+  renderer.setPixelRatio(
+    softwareGl ? 1 : Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 2)
+  );
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
-  renderer.shadowMap.enabled = true;
+  renderer.toneMappingExposure = liteQuality ? 1.16 : 1.12;
+  renderer.shadowMap.enabled = !liteQuality;
   renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false;
+  renderer.shadowMap.needsUpdate = !liteQuality;
 
   const scene = new THREE.Scene();
 
-  // Studio IBL Environment Map for photorealistic reflections on beveled edges
-  const envRT = createStudioEnvironment(renderer);
-  scene.environment = envRT.texture;
+  // Studio IBL Environment Map on desktop hardware GPU (on compact mobile / software WebGL, 3-point studio lighting + radial AO shadows keeps load ultra-light)
+  const envRT = liteQuality ? null : createStudioEnvironment(renderer);
+  if (envRT) {
+    scene.environment = envRT.texture;
+  }
 
-  // Shared procedural surface textures (disposed cleanly on unmount)
-  const microGrainTex = createMicroGrainTexture(256);
-  const brushedMetalTex = createBrushedMetalTexture(256);
-  const contactAoTex = createContactShadowTexture(128);
+  // Shared procedural surface textures (tileable 64px maps are 4x faster to synthesize & identical on screen)
+  const microGrainTex = createMicroGrainTexture(64);
+  const brushedMetalTex = createBrushedMetalTexture(64);
+  const contactAoTex = createContactShadowTexture(64);
 
   // OrthographicCamera with mathematically consistent isometric projection
   const camera = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 80);
@@ -453,22 +475,25 @@ export function createArchitectureScene(
   camera.lookAt(...SCENE_3D_CONFIG.camera.lookAt);
 
   // Coherent Studio Lighting Rig (Key + Soft Shadows + Fill + Rim)
-  const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x05281b, 0.92);
+  const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x05281b, liteQuality ? 1.1 : 0.92);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.55);
+  const keyLight = new THREE.DirectionalLight(0xfff5e4, liteQuality ? 1.65 : 1.55);
   keyLight.position.set(8.5, 16, 10.5);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
-  keyLight.shadow.camera.near = 2;
-  keyLight.shadow.camera.far = 36;
-  const sBound = 6.2;
-  keyLight.shadow.camera.left = -sBound;
-  keyLight.shadow.camera.right = sBound;
-  keyLight.shadow.camera.top = sBound;
-  keyLight.shadow.camera.bottom = -sBound;
-  keyLight.shadow.bias = -0.0008;
-  keyLight.shadow.radius = 3.5;
+  keyLight.castShadow = !liteQuality;
+  if (!liteQuality) {
+    const shadowSize = 768;
+    keyLight.shadow.mapSize.set(shadowSize, shadowSize);
+    keyLight.shadow.camera.near = 2;
+    keyLight.shadow.camera.far = 36;
+    const sBound = 6.2;
+    keyLight.shadow.camera.left = -sBound;
+    keyLight.shadow.camera.right = sBound;
+    keyLight.shadow.camera.top = sBound;
+    keyLight.shadow.camera.bottom = -sBound;
+    keyLight.shadow.bias = -0.0008;
+    keyLight.shadow.radius = 3.0;
+  }
   scene.add(keyLight);
 
   const fillLight = new THREE.DirectionalLight(0x52c48c, 0.58);
@@ -533,18 +558,19 @@ export function createArchitectureScene(
   chartPedestal.receiveShadow = true;
   chartStandGroup.add(chartPedestal);
 
-  // Frosted acrylic upright backplate behind 3D bars
-  const screenGlassGeo = createBeveledBlockGeometry(1.62, 0.08, 0.98, 0.14, 0.018, 3);
+  // Frosted acrylic upright backplate behind 3D bars (single-pass translucent PBR avoids expensive second-pass transmission FBO)
+  const screenGlassGeo = createBeveledBlockGeometry(1.62, 0.08, 0.98, 0.14, 0.018, 2);
   screenGlassGeo.rotateX(Math.PI / 2); // stand upright along Z
   const screenGlassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xf7f3e8,
-    roughness: 0.22,
-    metalness: 0.05,
-    transmission: 0.42,
+    color: 0xf4efe3,
+    roughness: 0.18,
+    metalness: 0.06,
+    clearcoat: 0.65,
+    clearcoatRoughness: 0.16,
+    envMapIntensity: 1.25,
     transparent: true,
-    opacity: 0.84,
-    ior: 1.45,
-    thickness: 0.2,
+    opacity: 0.68,
+    depthWrite: false,
   });
   const screenGlass = new THREE.Mesh(screenGlassGeo, screenGlassMat);
   screenGlass.position.set(0, 0.6, -0.34);
@@ -1643,12 +1669,16 @@ export function createArchitectureScene(
   let inView = true;
   let disposed = false;
   let lastTs = 0;
+  let lastRenderTs = 0;
+  let frameCounter = 0;
   // Start into Cycle 0 (~3.8s) so active orange API chip is immediately visible on load
   let elapsedMs = 3800;
+  const minFrameMs = softwareGl ? 90 : isMobile ? 33 : 0;
 
   const renderOnce = () => {
     if (disposed) return;
     applyTimelineState(elapsedMs);
+    if (!liteQuality) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
   };
 
@@ -1659,12 +1689,20 @@ export function createArchitectureScene(
       lastTs = ts;
       return;
     }
-    const dt = lastTs ? Math.min(48, ts - lastTs) : 16.67;
+    if (minFrameMs > 0 && lastRenderTs && ts - lastRenderTs < minFrameMs) {
+      return;
+    }
+    const dt = lastTs ? Math.min(liteQuality ? 100 : 48, ts - lastTs) : 16.67;
     lastTs = ts;
+    lastRenderTs = ts;
     if (!reducedMotion) {
       elapsedMs += dt;
     }
     applyTimelineState(elapsedMs);
+    // Refresh shadow map at 1/4 rate (~15Hz) on desktop GPUs: static lights + subtle float look identical at 25% shadow cost
+    if (!liteQuality && (frameCounter++ & 3) === 0) {
+      renderer.shadowMap.needsUpdate = true;
+    }
     renderer.render(scene, camera);
   };
 
@@ -1728,7 +1766,7 @@ export function createArchitectureScene(
       microGrainTex.dispose();
       brushedMetalTex.dispose();
       contactAoTex.dispose();
-      envRT.dispose();
+      envRT?.dispose();
       renderer.dispose();
     },
   };

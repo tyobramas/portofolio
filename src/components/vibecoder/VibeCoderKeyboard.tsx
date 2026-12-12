@@ -43,16 +43,13 @@ function canUse3D() {
   }
 }
 
-// Mulai preload chunk 3D (Three.js) sedini mungkin saat modul diimpor agar tidak menunggu useEffect
+// Load chunk 3D secara lazy saat mount (tidak memblokir parse awal)
 let sceneModulePromise: Promise<typeof import('./keyboard/createKeyboardScene')> | null = null;
 function loadKeyboardSceneModule() {
   if (!sceneModulePromise) {
     sceneModulePromise = import('./keyboard/createKeyboardScene');
   }
   return sceneModulePromise;
-}
-if (typeof window !== 'undefined' && canUse3D()) {
-  void loadKeyboardSceneModule();
 }
 
 type KeyboardRenderMode = 'pending' | '3d' | 'css';
@@ -133,8 +130,10 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
     }
     let cancelled = false;
     let handle: KeyboardSceneHandle | null = null;
+    let bootTimer = 0;
 
-    (async () => {
+    bootTimer = window.setTimeout(async () => {
+      if (cancelled) return;
       try {
         const { createKeyboardScene } = await loadKeyboardSceneModule();
         if (cancelled || !canvasRef.current || !stageRef.current) return;
@@ -160,10 +159,11 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
         console.warn('[VibeCoderKeyboard] 3D tidak tersedia, memakai versi CSS.', err);
         if (!cancelled) setRenderMode('css');
       }
-    })();
+    }, 60);
 
     return () => {
       cancelled = true;
+      window.clearTimeout(bootTimer);
       handle?.dispose();
       sceneRef.current = null;
     };
@@ -190,7 +190,7 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
       stepIdx = (stepIdx + 1) % SEQUENCE_IDS.length;
       timer = window.setTimeout(tick, stepIdx === 0 ? 2600 : 230);
     };
-    timer = window.setTimeout(tick, 1200);
+    timer = window.setTimeout(tick, 2800);
     return () => window.clearTimeout(timer);
   }, [motionOn, reducedMotion, flash]);
 

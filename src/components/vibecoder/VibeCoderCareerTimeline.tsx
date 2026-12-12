@@ -248,7 +248,7 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
                           className={`font-mono text-[10.5px] ${
                             isSelected || entry.isCurrent
                               ? 'text-[#065F46] font-semibold'
-                              : 'text-[#78746A]'
+                              : 'text-[#615E56]'
                           }`}
                         >
                           {entry.milestone.period}
@@ -297,7 +297,7 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
                 <span className="rounded-md bg-[#063D2B] px-2 py-0.5 text-[#F7F3E8] font-semibold shrink-0">
                   {active.branchName}
                 </span>
-                <span className="text-[#78746A] truncate">{ms.period}</span>
+                <span className="text-[#615E56] truncate">{ms.period}</span>
               </div>
 
               <div className="flex items-center gap-1.5 shrink-0">
@@ -335,7 +335,7 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
                     </span>
                   )}
                   {ms.location && (
-                    <span className="inline-flex items-center gap-1 text-[#78746A]">
+                    <span className="inline-flex items-center gap-1 text-[#615E56]">
                       <MapPin size={12} />
                       {ms.location}
                     </span>
@@ -358,7 +358,7 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
               {/* Key Deliverables & Impact Panel */}
               {ms.highlights && ms.highlights.length > 0 && (
                 <div className="rounded-2xl border border-[#ECE6DA] bg-[#FAF8F4] p-4 sm:p-5 space-y-2.5">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#78746A]">
+                  <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#615E56]">
                     {active.isEducation ? 'Academic Focus' : 'Key Deliverables & Impact'}
                   </p>
                   <ul className="space-y-2 text-[13px] text-[#2E2D29]">
@@ -389,22 +389,27 @@ export default function VibeCoderCareerTimeline({ milestones }: VibeCoderCareerT
 
             {/* Bottom Step Indicator Strip */}
             <div className="px-5 sm:px-7 py-3.5 border-t border-[#EFEAE0] bg-[#FCFBF8] flex items-center justify-between gap-3">
-              <div className="flex items-center gap-1.5">
+              <div className="flex items-center gap-0.5">
                 {entries.map((entry, idx) => (
                   <button
                     key={entry.milestone.id}
                     type="button"
                     onClick={() => setSelectedIdx(idx)}
                     aria-label={`Select ${entry.milestone.title}`}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      idx === safeIdx
-                        ? 'w-7 bg-[#065F46]'
-                        : 'w-2 bg-[#D6CFC0] hover:bg-[#9E9686]'
-                    }`}
-                  />
+                    aria-pressed={idx === safeIdx}
+                    className="inline-flex min-h-[24px] min-w-[24px] items-center justify-center cursor-pointer group"
+                  >
+                    <span
+                      className={`h-1.5 rounded-full transition-transform ${
+                        idx === safeIdx
+                          ? 'w-6 bg-[#065F46]'
+                          : 'w-2 bg-[#D6CFC0] group-hover:bg-[#9E9686]'
+                      }`}
+                    />
+                  </button>
                 ))}
               </div>
-              <span className="font-mono text-[10px] text-[#8A857A]">
+              <span className="font-mono text-[10px] text-[#615E56]">
                 Click any commit node to inspect
               </span>
             </div>

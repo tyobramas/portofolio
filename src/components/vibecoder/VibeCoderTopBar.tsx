@@ -108,7 +108,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
   return (
     <header
-      className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
+      className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 ${
         overHero
           ? scrolled || mobileMenuOpen
             ? 'bg-[#063D2B]/90 backdrop-blur-md border-b border-[#E8E5D5]/10 shadow-[0_10px_28px_-16px_rgba(0,0,0,0.4)]'
@@ -141,7 +141,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
           <p
             aria-hidden={!overHero}
             style={{ fontFamily: 'var(--hero-font-sans)' }}
-            className={`col-start-1 row-start-1 text-[13px] tracking-[-0.005em] whitespace-nowrap transition-all duration-300 select-none ${
+            className={`col-start-1 row-start-1 text-[13px] tracking-[-0.005em] whitespace-nowrap transition-[opacity,transform] duration-300 select-none ${
               overHero
                 ? 'opacity-100 translate-y-0'
                 : 'opacity-0 -translate-y-1 pointer-events-none'
@@ -154,7 +154,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
           {/* Scrolled Sticky Navigation Links (revealed cleanly once 3D keyboard leaves viewport) */}
           <nav
             aria-label="Primary navigation"
-            className={`col-start-1 row-start-1 flex items-center gap-7 xl:gap-8 transition-all duration-300 ${
+            className={`col-start-1 row-start-1 flex items-center gap-7 xl:gap-8 transition-[opacity,transform] duration-300 ${
               overHero
                 ? 'opacity-0 translate-y-1 pointer-events-none'
                 : 'opacity-100 translate-y-0 pointer-events-auto'

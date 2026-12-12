@@ -256,7 +256,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
             {/* LEFT SIDEBAR (4 cols): Project Explorer Tree */}
             <aside className="lg:col-span-4 border-b lg:border-b-0 lg:border-r border-white/10 bg-[#043524] p-4 sm:p-5 flex flex-col justify-between gap-5">
               <div>
-                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-white/45 mb-3 px-1">
+                <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-white/70 mb-3 px-1">
                   <span>Explorer · src/stack</span>
                   <span className="tabular">{modules.length} layers</span>
                 </div>
@@ -270,7 +270,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                         type="button"
                         onClick={() => setSelectedId(mod.id)}
                         aria-pressed={isActive}
-                        className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition-all cursor-pointer ${
+                        className={`w-full flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-left transition-colors cursor-pointer ${
                           isActive
                             ? 'bg-[#074833] text-[#F7F3E8] ring-1 ring-[#FF812D]/45'
                             : 'text-white/75 hover:bg-white/5 hover:text-white'
@@ -296,7 +296,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                             <p className="text-[12.5px] font-semibold leading-tight truncate">
                               {mod.shortLabel}
                             </p>
-                            <p className="font-mono text-[10px] text-white/45 truncate">
+                            <p className="font-mono text-[10px] text-white/70 truncate">
                               {mod.fileName}
                             </p>
                           </div>
@@ -392,7 +392,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                       >
                         <div className="flex items-center justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="font-mono text-[10px] text-white/30 w-4 shrink-0 tabular select-none">
+                            <span className="font-mono text-[10px] text-white/65 w-4 shrink-0 tabular select-none">
                               {String(idx + 1).padStart(2, '0')}
                             </span>
                             <span className="text-[13px] font-semibold text-[#FAF8F4] truncate">
@@ -401,7 +401,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                           </div>
                           <div className="flex items-center gap-2 shrink-0 font-mono text-[10.5px] tabular">
                             {skill.years ? (
-                              <span className="text-white/50">{skill.years}y</span>
+                              <span className="text-white/75">{skill.years}y</span>
                             ) : null}
                             <span className="text-[#E5C98B] font-semibold">
                               {skill.proficiency}%
@@ -412,11 +412,11 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                         <div className="flex items-center gap-2.5 pl-6">
                           <div className="h-1 flex-1 rounded-full bg-white/10 overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#E5C98B] transition-all duration-300"
+                              className="h-full rounded-full bg-gradient-to-r from-[#34D399] to-[#E5C98B]"
                               style={{ width: `${skill.proficiency}%` }}
                             />
                           </div>
-                          <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/45 w-[56px] text-right">
+                          <span className="font-mono text-[9px] uppercase tracking-[0.08em] text-white/70 w-[56px] text-right">
                             {skill.level}
                           </span>
                         </div>
@@ -427,7 +427,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
 
                 {/* Live Computed TypeScript Module Manifest */}
                 <div className="rounded-xl border border-white/10 bg-[#032A1C] p-4 font-mono text-[11px] leading-[1.65] overflow-x-auto">
-                  <div className="flex items-center gap-2 text-[10px] text-white/45 uppercase tracking-[0.14em] mb-2">
+                  <div className="flex items-center gap-2 text-[10px] text-white/70 uppercase tracking-[0.14em] mb-2">
                     <Terminal size={11} className="text-[#E5C98B]" />
                     <span>Live module export</span>
                   </div>
@@ -435,7 +435,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                     <p>
                       <span className="text-[#6EE7B7]">export const</span>{' '}
                       <span className="text-[#E5C98B]">{activeModule.exportName}</span>{' '}
-                      <span className="text-white/45">=</span>{' '}
+                      <span className="text-white/70">=</span>{' '}
                       <span className="text-white/60">{'{'}</span>
                     </p>
                     <p className="pl-4">
@@ -447,7 +447,7 @@ export default function VibeCoderExpertise({ skills }: VibeCoderExpertiseProps) 
                           : ''}
                         ]
                       </span>
-                      <span className="text-white/45">,</span>
+                      <span className="text-white/70">,</span>
                     </p>
                     <p className="pl-4">
                       <span className="text-white/55">metrics:</span>{' '}
