@@ -135,39 +135,58 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
           </span>
         </button>
 
-        {/* 2. Clean Centered Navigation Links */}
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-7 xl:gap-8">
-          {NAV_LINKS.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={(e) => {
-                  e.preventDefault();
-                  handleNavClick(item.href);
-                }}
-                style={{ fontFamily: 'var(--hero-font-sans)' }}
-                className={`relative py-1 text-[13.5px] font-medium tracking-[-0.005em] transition-colors cursor-pointer ${
-                  overHero
-                    ? isActive
-                      ? 'text-[#F7F3E8]'
-                      : 'text-[#E4E8DD]/80 hover:text-[#F7F3E8]'
-                    : isActive
-                      ? 'text-[#161614]'
-                      : 'text-[#6B6860] hover:text-[#161614]'
-                }`}
-              >
-                {item.label}
-                <span
-                  className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] rounded-full transition-transform duration-200 origin-left ${
-                    overHero ? 'bg-[#F7F3E8]' : 'bg-[#161614]'
-                  } ${isActive ? 'scale-x-100' : 'scale-x-0'}`}
-                />
-              </a>
-            );
-          })}
-        </nav>
+        {/* 2. Adaptive Center Slot: Human keyboard hint over Hero -> Full nav links once scrolled past Hero */}
+        <div className="hidden lg:grid place-items-center">
+          {/* Over-Hero understated human hint */}
+          <p
+            aria-hidden={!overHero}
+            style={{ fontFamily: 'var(--hero-font-sans)' }}
+            className={`col-start-1 row-start-1 text-[13px] tracking-[-0.005em] whitespace-nowrap transition-all duration-300 select-none ${
+              overHero
+                ? 'opacity-100 translate-y-0'
+                : 'opacity-0 -translate-y-1 pointer-events-none'
+            }`}
+          >
+            <span className="text-[#E4E8DD]/75">Yes, the keyboard works.</span>{' '}
+            <span className="font-medium text-[#F7F3E8]">Try a key.</span>
+          </p>
+
+          {/* Scrolled Sticky Navigation Links (revealed cleanly once 3D keyboard leaves viewport) */}
+          <nav
+            aria-label="Primary navigation"
+            className={`col-start-1 row-start-1 flex items-center gap-7 xl:gap-8 transition-all duration-300 ${
+              overHero
+                ? 'opacity-0 translate-y-1 pointer-events-none'
+                : 'opacity-100 translate-y-0 pointer-events-auto'
+            }`}
+          >
+            {NAV_LINKS.map((item) => {
+              const isActive = activeSection === item.id;
+              return (
+                <a
+                  key={item.id}
+                  href={item.href}
+                  tabIndex={overHero ? -1 : 0}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    handleNavClick(item.href);
+                  }}
+                  style={{ fontFamily: 'var(--hero-font-sans)' }}
+                  className={`relative py-1 text-[13.5px] font-medium tracking-[-0.005em] transition-colors cursor-pointer ${
+                    isActive ? 'text-[#161614]' : 'text-[#6B6860] hover:text-[#161614]'
+                  }`}
+                >
+                  {item.label}
+                  <span
+                    className={`absolute left-0 right-0 -bottom-0.5 h-[1.5px] rounded-full bg-[#161614] transition-transform duration-200 origin-left ${
+                      isActive ? 'scale-x-100' : 'scale-x-0'
+                    }`}
+                  />
+                </a>
+              );
+            })}
+          </nav>
+        </div>
 
         {/* 3. Right Actions: Resume + Get in touch + Mobile Toggle */}
         <div className="flex items-center gap-2 min-[380px]:gap-3.5 sm:gap-5 shrink-0">
@@ -242,7 +261,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
         <div
           className={`lg:hidden px-4 py-4 shadow-[0_20px_40px_-18px_rgba(0,0,0,0.28)] animate-fadeIn border-t ${
             overHero
-              ? 'border-[#E8E5D5]/12 bg-[#043524] text-[#F7F3E8]'
+              ? 'border-[#E8E5D5]/15 bg-[#043524] text-[#F7F3E8]'
               : 'border-[#E6DFD2] bg-[#FAF8F4] text-[#161614]'
           }`}
         >
@@ -269,7 +288,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
             <div
               className={`pt-2.5 mt-2 border-t flex items-center justify-end px-3.5 ${
-                overHero ? 'border-[#E8E5D5]/12' : 'border-[#EAE4D8]'
+                overHero ? 'border-[#E8E5D5]/15' : 'border-[#EAE4D8]'
               }`}
             >
               <button

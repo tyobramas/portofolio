@@ -121,10 +121,8 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
                     <span className="text-[#E4E8DD]">→ {hoveredKey.label}</span>
                   </span>
                 ) : (
-                  <span className="text-[#E4E8DD]/55">
-                    {isDesktop
-                      ? 'Click any key or press your keyboard to jump to a section'
-                      : 'Tap any key to jump to a section'}
+                  <span className="lg:hidden text-[#E4E8DD]/60">
+                    Yes, the keyboard works. Tap a key.
                   </span>
                 )}
               </p>
