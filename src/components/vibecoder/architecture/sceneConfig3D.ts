@@ -36,15 +36,15 @@ export const SCENE_3D_CONFIG = {
   },
 
   elevations: {
-    interface: 2.95,
+    interface: 2.48,
     api: 0.0,
-    data: -2.95,
+    data: -2.48,
   },
 
   camera: {
-    /** Shallower ~22.3° isometric elevation so API gateway & Data platters are fully unobstructed */
-    position: [16.5, 9.6, 16.5] as const,
-    lookAt: [0.54, 0.04, 0.0] as const,
+    /** Compact stack preserved with subtly softer ~27.8° isometric pitch */
+    position: [15.8, 11.8, 15.8] as const,
+    lookAt: [0.54, 0.05, 0.0] as const,
     paddingFactor: 1.03,
   },
 
