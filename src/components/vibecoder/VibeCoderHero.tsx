@@ -1,8 +1,8 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import VibeCoderKeyboard from './VibeCoderKeyboard';
 import HangingIdBadge from './HangingIdBadge';
-import ArchitectureScene from './architecture/ArchitectureScene';
+import ArchitectureCanvas3D from './architecture/ArchitectureCanvas3D';
 import type { Project, SystemConfig } from '../../types';
 import type { KeyItem } from './keyboard/keyData';
 
@@ -32,32 +32,17 @@ function useIsDesktopHero() {
 /**
  * VibeCoderHero
  * Deep forest-green technical editorial hero using single-instance intrinsic CSS Grid areas:
- * - Desktop (≥1200px): 31% Architecture | 49% Copy + 3D Keyboard | 20% Hanging ID Card
- * - Tablet & Mobile (<1200px): Copy -> [56% Architecture | 44% Hanging ID Card] -> 3D Keyboard
- * Zero duplicated WebGL contexts, zero duplicated rAF loops, zero display:none hiding of architecture.
+ * - Shared outer shell (.hero-shell) aligned with navbar (~4.5% symmetrical wide margins)
+ * - Desktop (≥1200px): 32% Real-Time Three.js Architecture | 48% Copy + 3D Keyboard | 20% Hanging ID Card
+ * - Tablet & Mobile (<1200px): Copy -> [57% Architecture | 43% Hanging ID Card] -> 3D Keyboard
+ * - Zero cursor-follow or magnetic mouse effects; calm, self-sustaining 14s architectural loop.
  */
 export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
   const [hoveredKey, setHoveredKey] = useState<KeyItem | null>(null);
   const isDesktop = useIsDesktopHero();
-  const pointerTargetRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
 
   const email = config.ownerEmail || 'bramastyodevops@gmail.com';
   const avatarUrl = config.ownerAvatar || '/images/profile-hud.webp';
-
-  const handlePointerMove = useCallback((e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType !== 'mouse') return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const nx = ((e.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 2;
-    const ny = ((e.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * 2;
-    pointerTargetRef.current = {
-      x: Math.max(-1, Math.min(1, nx)),
-      y: Math.max(-1, Math.min(1, ny)),
-    };
-  }, []);
-
-  const handlePointerLeave = useCallback(() => {
-    pointerTargetRef.current = { x: 0, y: 0 };
-  }, []);
 
   const handleSeeWorkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -70,30 +55,27 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
   return (
     <section
       id="home"
-      data-cursor-dark="true"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
       style={{
         background:
           'linear-gradient(180deg, var(--hero-background) 0%, #053A28 65%, var(--hero-background-deep) 100%)',
       }}
       className="relative w-full overflow-x-clip text-[var(--hero-text-primary)]"
     >
-      <div className="mx-auto w-full max-w-[1440px] px-[var(--hero-gutter)] pt-4 pb-10 sm:pt-6 sm:pb-12 min-[1200px]:pt-2 min-[1200px]:pb-14">
+      <div className="hero-shell pt-4 pb-10 sm:pt-6 sm:pb-12 min-[1200px]:pt-2 min-[1200px]:pb-14">
         <div className="hero-composition-grid">
-          {/* 1. LEFT (Desktop 31%) / MIDDLE-LEFT (Mobile 56%): Animated Isometric Architecture */}
+          {/* 1. LEFT (Desktop 32%) / MIDDLE-LEFT (Mobile 57%): Three.js 3D Isometric Architecture */}
           <div className="hero-area-arch">
-            <div className="w-full max-w-[360px] min-[1200px]:max-w-[440px]">
-              <ArchitectureScene pointerTargetRef={pointerTargetRef} />
+            <div className="w-full max-w-[380px] min-[1200px]:max-w-[540px]">
+              <ArchitectureCanvas3D />
             </div>
           </div>
 
-          {/* 2. CENTER TOP (Desktop 49%) / TOP (Mobile): Headline, Description & Primary CTA */}
+          {/* 2. CENTER TOP (Desktop 48%) / TOP (Mobile): Headline, Description & Primary CTA */}
           <div className="hero-area-copy">
-            <div className="w-full max-w-[620px]">
+            <div className="w-full max-w-[700px]">
               <h1
                 style={{ fontFamily: 'var(--hero-font-display)' }}
-                className="text-[clamp(2.15rem,8vw,3.95rem)] min-[1200px]:text-[clamp(2.85rem,4.05vw,3.95rem)] font-bold tracking-[-0.036em] leading-[1.03] text-[var(--hero-text-primary)]"
+                className="text-[clamp(2.15rem,8vw,3.95rem)] min-[1200px]:text-[clamp(3rem,4.3vw,4.35rem)] font-bold tracking-[-0.036em] leading-[1.03] text-[var(--hero-text-primary)]"
               >
                 <span className="block">From interface</span>
                 <span className="block">to infrastructure.</span>
@@ -101,7 +83,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
 
               <p
                 style={{ fontFamily: 'var(--hero-font-sans)' }}
-                className="mt-3.5 min-[1200px]:mt-4 text-[clamp(0.94rem,3.4vw,1.15rem)] min-[1200px]:text-[clamp(0.98rem,1.2vw,1.16rem)] font-normal leading-relaxed text-[var(--hero-text-secondary)]"
+                className="mt-3.5 min-[1200px]:mt-4 text-[clamp(0.94rem,3.4vw,1.15rem)] min-[1200px]:text-[clamp(1.02rem,1.25vw,1.22rem)] font-normal leading-relaxed text-[var(--hero-text-secondary)]"
               >
                 Full-stack web, Flutter and AI development since 2013.
               </p>
@@ -109,10 +91,9 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
               <div className="mt-5 min-[1200px]:mt-6">
                 <a
                   href="#projects"
-                  data-magnet="0.18"
                   onClick={handleSeeWorkClick}
                   style={{ fontFamily: 'var(--hero-font-sans)' }}
-                  className="inline-flex items-center gap-2 rounded-full bg-[#F7F3E8] px-5 sm:px-6 py-2.5 sm:py-3 text-[13.5px] sm:text-[14px] font-semibold tracking-[-0.01em] text-[#171A17] hover:bg-white active:scale-[0.98] transition-colors cursor-pointer group"
+                  className="inline-flex items-center gap-2 rounded-full bg-[#F7F3E8] px-5 sm:px-6 py-2.5 sm:py-3 text-[13.5px] sm:text-[14.5px] font-semibold tracking-[-0.01em] text-[#171A17] hover:bg-white active:scale-[0.98] transition-colors cursor-pointer group"
                 >
                   <span>See my work</span>
                   <ArrowUpRight
@@ -124,9 +105,9 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
             </div>
           </div>
 
-          {/* 3. CENTER BOTTOM (Desktop 49%) / BOTTOM (Mobile): Interactive 3D Keyboard */}
+          {/* 3. CENTER BOTTOM (Desktop 48%) / BOTTOM (Mobile): Interactive 3D Keyboard */}
           <div className="hero-area-kb">
-            <div className="w-full max-w-[630px] mx-auto min-[1200px]:mx-0">
+            <div className="w-full max-w-[740px] mx-auto min-[1200px]:mx-0">
               <VibeCoderKeyboard onHoverKey={setHoveredKey} />
               <p
                 style={{ fontFamily: 'var(--hero-font-mono)' }}
@@ -150,22 +131,22 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
             </div>
           </div>
 
-          {/* 4. RIGHT (Desktop 20%) / MIDDLE-RIGHT (Mobile 44%): Hanging Lanyard ID Card */}
+          {/* 4. RIGHT (Desktop 20%) / MIDDLE-RIGHT (Mobile 43%): Procedural Woven Lanyard & ID Card */}
           <div className="hero-area-badge">
             {isDesktop ? (
-              <div className="-mt-[185px] 2xl:-mt-[175px] flex justify-center w-full">
+              <div className="-mt-[228px] xl:-mt-[220px] 2xl:-mt-[212px] flex justify-end w-full">
                 <HangingIdBadge avatarUrl={avatarUrl} email={email} />
               </div>
             ) : (
               <div
                 className="relative w-full flex justify-center overflow-hidden pb-4 -mb-4"
                 style={{
-                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 14%, black 100%)',
+                  maskImage: 'linear-gradient(to bottom, transparent 0%, black 16%, black 100%)',
                   WebkitMaskImage:
-                    'linear-gradient(to bottom, transparent 0%, black 14%, black 100%)',
+                    'linear-gradient(to bottom, transparent 0%, black 16%, black 100%)',
                 }}
               >
-                <div className="-mt-[138px] sm:-mt-[130px] w-full flex justify-center">
+                <div className="-mt-[146px] sm:-mt-[138px] w-full flex justify-center">
                   <HangingIdBadge avatarUrl={avatarUrl} email={email} compact />
                 </div>
               </div>

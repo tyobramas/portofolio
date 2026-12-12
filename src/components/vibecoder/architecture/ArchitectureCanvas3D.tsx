@@ -1,0 +1,192 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ArchitectureScene3DHandle, ProjectedLabelCoords } from './createArchitectureScene';
+import ArchitectureScene from './ArchitectureScene';
+
+let cachedWebGL2Support: boolean | null = null;
+
+function canUseArchitecture3D(): boolean {
+  if (cachedWebGL2Support !== null) return cachedWebGL2Support;
+  try {
+    if (typeof window === 'undefined') return false;
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (conn?.saveData) {
+      cachedWebGL2Support = false;
+      return false;
+    }
+    cachedWebGL2Support = 'WebGL2RenderingContext' in window;
+    return cachedWebGL2Support;
+  } catch {
+    cachedWebGL2Support = false;
+    return false;
+  }
+}
+
+/**
+ * ArchitectureCanvas3D
+ * Real-time Three.js OrthographicCamera 3D exploded isometric software architecture
+ * with crisp world-projected SVG technical labels (Interface, API, Data)
+ * and automatic animated-SVG fallback when WebGL2 is unavailable.
+ */
+export default function ArchitectureCanvas3D() {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const sceneHandleRef = useRef<ArchitectureScene3DHandle | null>(null);
+  const fallbackPointerRef = useRef({ x: 0, y: 0 });
+
+  // Direct DOM refs for zero-React-rerender projected 3D -> 2D technical labels
+  const labelSvgRef = useRef<SVGSVGElement>(null);
+  const lineIRef = useRef<SVGLineElement>(null);
+  const dotIRef = useRef<SVGCircleElement>(null);
+  const textIRef = useRef<SVGTextElement>(null);
+
+  const lineARef = useRef<SVGLineElement>(null);
+  const dotARef = useRef<SVGCircleElement>(null);
+  const textARef = useRef<SVGTextElement>(null);
+
+  const lineDRef = useRef<SVGLineElement>(null);
+  const dotDRef = useRef<SVGCircleElement>(null);
+  const textDRef = useRef<SVGTextElement>(null);
+
+  const [useSvgFallback, setUseSvgFallback] = useState<boolean>(() => !canUseArchitecture3D());
+  const [ready3D, setReady3D] = useState(false);
+
+  useEffect(() => {
+    if (useSvgFallback) return;
+    const container = containerRef.current;
+    const canvas = canvasRef.current;
+    if (!container || !canvas) return;
+
+    let cancelled = false;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    const updateLabelNode = (
+      pt: { x: number; y: number },
+      w: number,
+      lineEl: SVGLineElement | null,
+      dotEl: SVGCircleElement | null,
+      textEl: SVGTextElement | null
+    ) => {
+      const compact = w < 260;
+      const dx = compact ? 14 : Math.min(28, w * 0.065);
+      const dy = compact ? -10 : -18;
+      const endX = Math.min(w - (compact ? 48 : 74), pt.x + dx);
+      const endY = Math.max(14, pt.y + dy);
+
+      if (lineEl) {
+        lineEl.setAttribute('x1', pt.x.toFixed(1));
+        lineEl.setAttribute('y1', pt.y.toFixed(1));
+        lineEl.setAttribute('x2', endX.toFixed(1));
+        lineEl.setAttribute('y2', endY.toFixed(1));
+      }
+      if (dotEl) {
+        dotEl.setAttribute('cx', pt.x.toFixed(1));
+        dotEl.setAttribute('cy', pt.y.toFixed(1));
+      }
+      if (textEl) {
+        textEl.setAttribute('x', (endX + 6).toFixed(1));
+        textEl.setAttribute('y', (endY + 4).toFixed(1));
+        textEl.style.fontSize = compact ? '11px' : w < 360 ? '13px' : '15px';
+      }
+    };
+
+    const handleLabelsUpdate = (coords: ProjectedLabelCoords, w: number, h: number) => {
+      if (labelSvgRef.current) {
+        labelSvgRef.current.setAttribute('viewBox', `0 0 ${w} ${h}`);
+      }
+      updateLabelNode(coords.interface, w, lineIRef.current, dotIRef.current, textIRef.current);
+      updateLabelNode(coords.api, w, lineARef.current, dotARef.current, textARef.current);
+      updateLabelNode(coords.data, w, lineDRef.current, dotDRef.current, textDRef.current);
+    };
+
+    import('./createArchitectureScene')
+      .then(({ createArchitectureScene }) => {
+        if (cancelled) return;
+        const handle = createArchitectureScene({
+          canvas,
+          container,
+          reducedMotion: mq.matches,
+          onLabelsUpdate: handleLabelsUpdate,
+          onContextLost: () => setUseSvgFallback(true),
+        });
+        sceneHandleRef.current = handle;
+        setReady3D(true);
+      })
+      .catch(() => {
+        if (!cancelled) setUseSvgFallback(true);
+      });
+
+    const onReducedChange = () => {
+      sceneHandleRef.current?.setReducedMotion(mq.matches);
+    };
+    mq.addEventListener('change', onReducedChange);
+
+    return () => {
+      cancelled = true;
+      mq.removeEventListener('change', onReducedChange);
+      sceneHandleRef.current?.dispose();
+      sceneHandleRef.current = null;
+    };
+  }, [useSvgFallback]);
+
+  if (useSvgFallback) {
+    return <ArchitectureScene pointerTargetRef={fallbackPointerRef} />;
+  }
+
+  return (
+    <div
+      ref={containerRef}
+      role="img"
+      aria-label="Real-time 3D isometric software architecture showing Interface, API, and Data layers with synchronized request-response flow"
+      className="relative w-full aspect-[4/4.8] min-h-[220px] sm:min-h-[320px] min-[1200px]:min-h-[470px] xl:min-h-[540px] 2xl:min-h-[600px] select-none"
+    >
+      <canvas
+        ref={canvasRef}
+        className={`block w-full h-full transition-opacity duration-300 ${
+          ready3D ? 'opacity-100' : 'opacity-0'
+        }`}
+      />
+
+      {/* Crisp World-Projected Technical Layer Labels (Zero Blur, Locked to 3D Anchors) */}
+      <svg
+        ref={labelSvgRef}
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-0 w-full h-full overflow-visible transition-opacity duration-300 ${
+          ready3D ? 'opacity-100' : 'opacity-0'
+        }`}
+      >
+        {/* Interface */}
+        <line ref={lineIRef} stroke="#E8E5D5" strokeWidth="1" strokeOpacity="0.68" />
+        <circle ref={dotIRef} r="2.7" fill="#E8E5D5" />
+        <text
+          ref={textIRef}
+          fill="#F7F3E8"
+          style={{ fontFamily: 'var(--hero-font-sans)', fontWeight: 500, letterSpacing: '-0.01em' }}
+        >
+          Interface
+        </text>
+
+        {/* API */}
+        <line ref={lineARef} stroke="#E8E5D5" strokeWidth="1" strokeOpacity="0.68" />
+        <circle ref={dotARef} r="2.7" fill="#E8E5D5" />
+        <text
+          ref={textARef}
+          fill="#F7F3E8"
+          style={{ fontFamily: 'var(--hero-font-sans)', fontWeight: 500, letterSpacing: '-0.01em' }}
+        >
+          API
+        </text>
+
+        {/* Data */}
+        <line ref={lineDRef} stroke="#E8E5D5" strokeWidth="1" strokeOpacity="0.68" />
+        <circle ref={dotDRef} r="2.7" fill="#E8E5D5" />
+        <text
+          ref={textDRef}
+          fill="#F7F3E8"
+          style={{ fontFamily: 'var(--hero-font-sans)', fontWeight: 500, letterSpacing: '-0.01em' }}
+        >
+          Data
+        </text>
+      </svg>
+    </div>
+  );
+}

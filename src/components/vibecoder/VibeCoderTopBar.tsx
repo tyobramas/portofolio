@@ -108,16 +108,15 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
   return (
     <header
-      data-cursor-dark={overHero ? 'true' : undefined}
       className={`sticky top-0 z-50 transition-colors duration-300 ${
         overHero
           ? scrolled
-            ? 'bg-[#063D2B]/94 backdrop-blur-md'
+            ? 'bg-[#063D2B]/95 backdrop-blur-md'
             : 'bg-[#063D2B]'
           : 'bg-[#FAF8F4]/95 backdrop-blur-xl border-b border-[#E4DDD0] shadow-[0_8px_24px_-14px_rgba(20,20,19,0.14)]'
       }`}
     >
-      <div className="mx-auto flex h-16 sm:h-[72px] w-full max-w-[1440px] items-center justify-between gap-2 min-[380px]:gap-4 px-3.5 min-[380px]:px-[var(--hero-gutter)]">
+      <div className="hero-shell flex h-16 sm:h-[72px] items-center justify-between gap-2 min-[380px]:gap-4 max-[379px]:px-3.5">
         {/* 1. Crisp Wordmark (3x click for Admin Console) */}
         <button
           type="button"
@@ -188,7 +187,6 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
 
           <a
             href="#contact"
-            data-magnet="0.18"
             onClick={(e) => {
               e.preventDefault();
               handleNavClick('#contact');

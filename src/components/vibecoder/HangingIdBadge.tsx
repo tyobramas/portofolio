@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Copy, RotateCw } from 'lucide-react';
+import { LanyardFrontHook, LanyardStrapAndClasp } from './LanyardHardware';
 
 interface HangingIdBadgeProps {
   avatarUrl?: string;
@@ -281,13 +282,13 @@ export default function HangingIdBadge({
     }
   };
 
-  // Responsive proportional dimensions so the chrome J-hook always seats inside the punch hole
-  const strapW = compact ? 84 : 132;
-  const strapH = Math.round(strapW * 2.7368);
-  const hookH = Math.round(strapW * 0.2921);
-  const cardOverlap = -(strapW * 0.214);
+  // Responsive proportional dimensions derived from procedural SVG viewBox (140x360 strap, 140x44 hook)
+  const strapW = compact ? 92 : 140;
+  const strapH = Math.round(strapW * (360 / 140));
+  const hookH = Math.round(strapW * (44 / 140));
+  const cardOverlap = -(strapW * (33 / 140)); // aligns card punch hole directly over hook center (y=342)
   const holeSize = Math.round(strapW * 0.148);
-  const cardTopPad = Math.round(strapW * 0.09);
+  const cardTopPad = Math.round(strapW * 0.088);
 
   return (
     <div
@@ -299,18 +300,8 @@ export default function HangingIdBadge({
         ref={strapRef}
         className="relative flex flex-col items-center origin-[50%_0%] will-change-transform"
       >
-        {/* LAYER 1 (z-0, BEHIND CARD): Forest-green grosgrain lanyard strap & swivel clasp */}
-        <img
-          src="/images/lanyard-strap.webp"
-          alt=""
-          width={strapW}
-          height={strapH}
-          loading="eager"
-          decoding="async"
-          draggable={false}
-          style={{ width: `${strapW}px`, height: `${strapH}px` }}
-          className="relative z-0 object-contain pointer-events-none drop-shadow-[0_14px_20px_rgba(0,0,0,0.34)]"
-        />
+        {/* LAYER 1 (z-0, BEHIND CARD): Procedural woven grosgrain strap + brushed-chrome swivel clasp */}
+        <LanyardStrapAndClasp width={strapW} height={strapH} />
 
         {/* LAYER 2 (z-10, MIDDLE): Swinging Card Mount + 3D Y-Axis Flip Container */}
         <div
@@ -567,22 +558,8 @@ export default function HangingIdBadge({
             </div>
           </div>
         </div>
-        {/* LAYER 3 (z-20, IN FRONT OF CARD): Front curved chrome hook arm looping into punch hole */}
-        <img
-          src="/images/lanyard-hook-front.webp"
-          alt=""
-          width={strapW}
-          height={hookH}
-          loading="eager"
-          decoding="async"
-          draggable={false}
-          style={{
-            top: `${strapH - hookH}px`,
-            width: `${strapW}px`,
-            height: `${hookH}px`,
-          }}
-          className="pointer-events-none absolute left-1/2 -translate-x-1/2 z-20 object-contain drop-shadow-[0_2px_3px_rgba(0,0,0,0.35)]"
-        />
+        {/* LAYER 3 (z-20, IN FRONT OF CARD): Procedural curved chrome hook arm entering punch hole */}
+        <LanyardFrontHook width={strapW} height={hookH} topPx={strapH - hookH} />
       </div>
     </div>
   );
