@@ -1,7 +1,7 @@
 /**
- * Centralized Three.js 3D Isometric Architecture Configuration
- * All plate dimensions, layer elevations, node coordinates, lighting,
- * material colors, and 14-second synchronized master timeline timings live here.
+ * Centralized Three.js 3D Isometric Architecture Configuration (Tactile PBR Studio Edition)
+ * All plate dimensions, layer elevations, PBR brand colors, node coordinates,
+ * and 14-second synchronized master timeline timings live here.
  */
 
 export type ArchLayerId = 'interface' | 'api' | 'data';
@@ -12,7 +12,7 @@ export interface ServiceCube3DSpec {
   z: number;
   size: number;
   height: number;
-  /** Orthogonal waypoints [x, z] from central API gateway (0, 0) to cube center */
+  /** Orthogonal waypoints [x, z] from central API gateway (0, 0) to module center */
   route: Array<[number, number]>;
 }
 
@@ -29,35 +29,45 @@ export interface ServerUnit3DSpec {
 
 export const SCENE_3D_CONFIG = {
   plate: {
-    width: 4.5,
-    depth: 4.5,
-    cornerRadius: 0.36,
-    thickness: 0.085,
+    width: 4.55,
+    depth: 4.55,
+    cornerRadius: 0.44,
+    thickness: 0.22,
   },
 
   elevations: {
-    interface: 2.38,
+    interface: 2.48,
     api: 0.0,
-    data: -2.38,
+    data: -2.48,
   },
 
   camera: {
-    /** True isometric azimuth (45°) & slightly refined elevation for tall architectural clarity */
-    position: [15.5, 13.6, 15.5] as const,
-    lookAt: [0.56, 0.02, 0.0] as const,
-    paddingFactor: 1.03,
+    /** Classic isometric azimuth (45°) & refined elevation showing thick beveled plate edges & top relief */
+    position: [15.5, 13.8, 15.5] as const,
+    lookAt: [0.54, 0.06, 0.0] as const,
+    paddingFactor: 1.04,
   },
 
   colors: {
+    // Tactile Ceramic Ivory (Interface Layer — matches keyboard keycaps & ID card)
+    ivoryCeramic: 0xf1ebe0,
+    ivoryTile: 0xfbf8f1,
+    ivoryRecess: 0xe2dacb,
     ivoryLine: 0xebe7d8,
     ivoryBright: 0xf7f3e8,
-    plateSurface: 0x0f6e49,
-    plateRim: 0x094d33,
-    structuralDark: 0x063d2b,
-    structuralMid: 0x0d5c3e,
-    accentGreen: 0x169b61,
+
+    // Deep Anodized Forest Emerald Metal (API & Data Chassis — matches #063D2B hero track)
+    anodizedMid: 0x0c3b2a,
+    anodizedDark: 0x07291d,
+    anodizedChip: 0x104934,
+    brushedMetal: 0x2a5444,
+    titaniumTrim: 0xcbd4ce,
+
+    // Brand Active Accents (Emerald Green + Burnt Orange — zero neon cyberpunk)
+    accentGreen: 0x1ea364,
+    accentGreenSoft: 0x45c989,
     accentOrange: 0xff812d,
-    orangeEmissive: 0xb84205,
+    orangeEmissive: 0xc24906,
     packetIvory: 0xfff8eb,
   },
 
@@ -87,126 +97,126 @@ export const SCENE_3D_CONFIG = {
   /** Continuous subtle sinusoidal floating (relative amplitudes: 1.0 / 0.7 / 0.4) */
   float: {
     speed: 0.00105,
-    interface: { amp: 0.092, phase: 0.0 },
-    api: { amp: 0.064, phase: 1.6 },
-    data: { amp: 0.037, phase: 3.2 },
+    interface: { amp: 0.085, phase: 0.0 },
+    api: { amp: 0.06, phase: 1.6 },
+    data: { amp: 0.034, phase: 3.2 },
   },
 
-  /** 3D anchor coordinates on each layer's upper-right perimeter edge (matches Reference 1) */
+  /** 3D anchor coordinates on each layer's upper-right perimeter edge */
   labelAnchors: {
-    interface: { x: 0.72, z: -2.25 },
-    api: { x: 0.72, z: -2.25 },
-    data: { x: 0.72, z: -2.25 },
+    interface: { x: 0.74, z: -2.28 },
+    api: { x: 0.74, z: -2.28 },
+    data: { x: 0.74, z: -2.28 },
   },
 
   /** 4 perimeter structural vertical alignment columns connecting all 3 plates */
   cornerPillars: [
-    { x: -1.96, z: 1.96 },
-    { x: 1.96, z: 1.96 },
-    { x: -1.96, z: -1.96 },
-    { x: 1.96, z: -1.96 },
+    { x: -1.92, z: 1.92 },
+    { x: 1.92, z: 1.92 },
+    { x: -1.92, z: -1.92 },
+    { x: 1.92, z: -1.92 },
   ] as const,
 } as const;
 
-/** Layer 2 — API Distributed Service Cubes (cycle order rotates across loops) */
+/** Layer 2 — API Distributed Hardware Service Modules (cycle order rotates across loops) */
 export const API_SERVICE_CUBES: ServiceCube3DSpec[] = [
   {
-    // Primary iconic front-right service cube (active first, matching Reference 1)
+    // Primary iconic front-right service chip (active first)
     id: 'core-api',
-    x: 1.12,
-    z: 0.48,
-    size: 0.72,
-    height: 0.72,
+    x: 1.24,
+    z: 0.54,
+    size: 0.78,
+    height: 0.36,
     route: [
       [0, 0],
-      [1.12, 0],
-      [1.12, 0.48],
+      [1.24, 0],
+      [1.24, 0.54],
     ],
   },
   {
     id: 'auth-svc',
-    x: -1.16,
+    x: -1.24,
     z: -0.78,
-    size: 0.62,
-    height: 0.6,
+    size: 0.72,
+    height: 0.32,
     route: [
       [0, 0],
-      [-1.16, 0],
-      [-1.16, -0.78],
+      [-1.24, 0],
+      [-1.24, -0.78],
     ],
   },
   {
     id: 'worker-svc',
-    x: -0.34,
-    z: 1.24,
-    size: 0.58,
-    height: 0.56,
+    x: -0.38,
+    z: 1.32,
+    size: 0.7,
+    height: 0.32,
     route: [
       [0, 0],
-      [-0.34, 0],
-      [-0.34, 1.24],
+      [-0.38, 0],
+      [-0.38, 1.32],
     ],
   },
   {
     id: 'ai-engine',
-    x: 0.88,
-    z: -1.2,
-    size: 0.54,
-    height: 0.52,
+    x: 0.96,
+    z: -1.24,
+    size: 0.68,
+    height: 0.3,
     route: [
       [0, 0],
-      [0, -1.2],
-      [0.88, -1.2],
+      [0, -1.24],
+      [0.96, -1.24],
     ],
   },
   {
     id: 'cache-node',
-    x: -1.32,
-    z: 0.62,
-    size: 0.46,
-    height: 0.44,
+    x: -1.34,
+    z: 0.68,
+    size: 0.64,
+    height: 0.28,
     route: [
       [0, 0],
-      [-0.68, 0],
-      [-0.68, 0.62],
-      [-1.32, 0.62],
+      [-0.72, 0],
+      [-0.72, 0.68],
+      [-1.34, 0.68],
     ],
   },
 ];
 
-/** Layer 3 — Data Central Cylinder & Peripheral Storage Server Units */
+/** Layer 3 — Data Central Metallic Database & Flanking Storage Server Units */
 export const DATA_DB_SPEC = {
-  radius: 0.92,
-  segmentHeight: 0.34,
-  segmentGap: 0.045,
+  radius: 0.94,
+  segmentHeight: 0.3,
+  segmentGap: 0.06,
   segments: 3,
 } as const;
 
 export const DATA_SERVER_UNITS: ServerUnit3DSpec[] = [
   {
     id: 'replica-node',
-    x: -1.44,
+    x: -1.46,
     z: 0.68,
-    w: 0.62,
-    h: 0.66,
-    d: 0.56,
+    w: 0.72,
+    h: 0.62,
+    d: 0.64,
     route: [
-      [-0.82, 0.25],
-      [-1.44, 0.25],
-      [-1.44, 0.68],
+      [-0.86, 0.26],
+      [-1.46, 0.26],
+      [-1.46, 0.68],
     ],
   },
   {
     id: 'archive-node',
-    x: 1.42,
-    z: -0.92,
-    w: 0.58,
-    h: 0.62,
-    d: 0.54,
+    x: 1.44,
+    z: -0.94,
+    w: 0.68,
+    h: 0.58,
+    d: 0.62,
     route: [
-      [0.72, -0.46],
-      [1.42, -0.46],
-      [1.42, -0.92],
+      [0.76, -0.46],
+      [1.44, -0.46],
+      [1.44, -0.94],
     ],
   },
 ];

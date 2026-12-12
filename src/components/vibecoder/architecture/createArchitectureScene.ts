@@ -5,7 +5,13 @@ import {
   DATA_SERVER_UNITS,
   SCENE_3D_CONFIG,
 } from './sceneConfig3D';
-import { bellPulse, clamp01, easeInOutCubic, plateauEnvelope, rangeProgress } from './animationConfig';
+import {
+  bellPulse,
+  clamp01,
+  easeInOutCubic,
+  plateauEnvelope,
+  rangeProgress,
+} from './animationConfig';
 
 export interface ProjectedLabelCoords {
   interface: { x: number; y: number };
@@ -26,7 +32,146 @@ export interface ArchitectureScene3DHandle {
   dispose: () => void;
 }
 
-/* ───────────────────────── Procedural Geometry Helpers ───────────────────────── */
+/* ───────────────────── Procedural Studio IBL & PBR Textures ───────────────────── */
+
+/** Generate a lightweight studio lightbox environment map for realistic bevel catchlights */
+function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.WebGLRenderTarget {
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  pmrem.compileEquirectangularShader();
+
+  const envScene = new THREE.Scene();
+  envScene.background = new THREE.Color(0x06291d);
+
+  // Overhead warm ivory softbox (key reflection on top bevels)
+  const topBox = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 14),
+    new THREE.MeshBasicMaterial({ color: 0xfffaf0, side: THREE.DoubleSide })
+  );
+  topBox.position.set(2, 9, 2);
+  topBox.rotation.x = Math.PI / 2;
+  envScene.add(topBox);
+
+  // Warm left-front studio strip light (sculpts rounded chamfers)
+  const sideWarm = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 6),
+    new THREE.MeshBasicMaterial({ color: 0xf5ecd9, side: THREE.DoubleSide })
+  );
+  sideWarm.position.set(9, 4, 7);
+  sideWarm.lookAt(0, 0, 0);
+  envScene.add(sideWarm);
+
+  // Cool emerald rim reflector on back-left
+  const rimGreen = new THREE.Mesh(
+    new THREE.PlaneGeometry(10, 6),
+    new THREE.MeshBasicMaterial({ color: 0x45c989, side: THREE.DoubleSide })
+  );
+  rimGreen.position.set(-9, 3, -5);
+  rimGreen.lookAt(0, 0, 0);
+  envScene.add(rimGreen);
+
+  // Subtle soft fill underneath
+  const bottomBounce = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 14),
+    new THREE.MeshBasicMaterial({ color: 0x104b36, side: THREE.DoubleSide })
+  );
+  bottomBounce.position.set(0, -8, 0);
+  bottomBounce.rotation.x = -Math.PI / 2;
+  envScene.add(bottomBounce);
+
+  const envRT = pmrem.fromScene(envScene, 0.04);
+
+  // Dispose temporary env scene geometries/materials + PMREM generator
+  envScene.traverse((obj) => {
+    if ((obj as THREE.Mesh).geometry) (obj as THREE.Mesh).geometry.dispose();
+    const m = (obj as THREE.Mesh).material;
+    if (m && !Array.isArray(m)) m.dispose();
+  });
+  pmrem.dispose();
+
+  return envRT;
+}
+
+/** Deterministic PRNG for clean repeatable surface micro-grain textures */
+function createSeededRand(seed: number) {
+  let s = seed >>> 0;
+  return () => {
+    s = (s + 0x6d2b79f5) | 0;
+    let t = Math.imul(s ^ (s >>> 15), 1 | s);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Fine matte ceramic / anodized bead-blasted micro-grain bump + roughness map */
+function createMicroGrainTexture(size = 256): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(size, size);
+  const rand = createSeededRand(13372026);
+  for (let i = 0; i < img.data.length; i += 4) {
+    const v = Math.floor(118 + rand() * 34);
+    img.data[i] = v;
+    img.data[i + 1] = v;
+    img.data[i + 2] = v;
+    img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3, 3);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Directional brushed-metal texture for anodized chassis & metallic database platters */
+function createBrushedMetalTexture(size = 256): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+  const rand = createSeededRand(90012026);
+  ctx.fillStyle = '#808080';
+  ctx.fillRect(0, 0, size, size);
+  for (let y = 0; y < size; y++) {
+    const base = 112 + Math.floor(rand() * 32);
+    ctx.fillStyle = `rgb(${base},${base},${base})`;
+    ctx.fillRect(0, y, size, 1);
+    if (rand() > 0.65) {
+      const streak = 148 + Math.floor(rand() * 24);
+      ctx.fillStyle = `rgba(${streak},${streak},${streak},0.35)`;
+      ctx.fillRect(Math.floor(rand() * size * 0.4), y, Math.floor(size * (0.3 + rand() * 0.5)), 1);
+    }
+  }
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(2, 2);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Soft radial ambient occlusion contact shadow texture placed under every 3D module */
+function createContactShadowTexture(size = 128): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+  const half = size / 2;
+  const grad = ctx.createRadialGradient(half, half, size * 0.08, half, half, half);
+  grad.addColorStop(0, 'rgba(2, 18, 12, 0.52)');
+  grad.addColorStop(0.55, 'rgba(2, 18, 12, 0.22)');
+  grad.addColorStop(1, 'rgba(2, 18, 12, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, size, size);
+  const tex = new THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/* ───────────────────── Sculpted Beveled 3D Geometry Builders ───────────────────── */
 
 function createRoundedRectShape(width: number, depth: number, radius: number): THREE.Shape {
   const r = Math.min(radius, width / 2, depth / 2);
@@ -45,140 +190,174 @@ function createRoundedRectShape(width: number, depth: number, radius: number): T
   return s;
 }
 
-function createAcrylicPlate(renderOrderBase: number): THREE.Group {
+/** Build a tactile beveled rounded-corner 3D hardware tile/slab sitting flush on y = 0 */
+function createBeveledBlockGeometry(
+  width: number,
+  height: number,
+  depth: number,
+  cornerRadius: number,
+  bevelSize = 0.032,
+  bevelSegments = 4
+): THREE.ExtrudeGeometry {
+  const innerW = Math.max(0.05, width - bevelSize * 2);
+  const innerD = Math.max(0.05, depth - bevelSize * 2);
+  const innerH = Math.max(0.02, height - bevelSize * 2);
+  const shape = createRoundedRectShape(innerW, innerD, Math.max(0.02, cornerRadius - bevelSize));
+  const geo = new THREE.ExtrudeGeometry(shape, {
+    depth: innerH,
+    bevelEnabled: true,
+    bevelThickness: bevelSize,
+    bevelSize,
+    bevelSegments,
+    curveSegments: 14,
+  });
+  // Extrude runs along +Z; rotate so block extrudes upward from y = 0 to y = height
+  geo.rotateX(-Math.PI / 2);
+  geo.translate(0, bevelSize, 0);
+  geo.computeVertexNormals();
+  return geo;
+}
+
+/** Build a sculpted solid 3D platform slab with engraved blueprint grid & top chamfer catchlight */
+function createSculptedPlate(opts: {
+  color: number;
+  rimLineColor: number;
+  rimLineOpacity: number;
+  gridColor: number;
+  gridOpacity: number;
+  roughness: number;
+  metalness: number;
+  bumpMap: THREE.Texture;
+  bumpScale: number;
+}): THREE.Group {
   const { width, depth, cornerRadius, thickness } = SCENE_3D_CONFIG.plate;
   const group = new THREE.Group();
 
-  const shape = createRoundedRectShape(width, depth, cornerRadius);
-  const plateGeo = new THREE.ExtrudeGeometry(shape, {
-    depth: thickness,
-    bevelEnabled: true,
-    bevelThickness: 0.012,
-    bevelSize: 0.012,
-    bevelSegments: 2,
-    curveSegments: 14,
-  });
-  // Orient extruded plate horizontally in XZ with top face at y = 0
-  plateGeo.rotateX(Math.PI / 2);
+  const slabGeo = createBeveledBlockGeometry(width, thickness, depth, cornerRadius, 0.045, 5);
+  // Shift slab so its top face lies exactly at y = 0
+  slabGeo.translate(0, -thickness, 0);
 
-  const plateMat = new THREE.MeshStandardMaterial({
-    color: SCENE_3D_CONFIG.colors.plateSurface,
-    emissive: 0x052c1d,
-    emissiveIntensity: 0.35,
-    roughness: 0.34,
-    metalness: 0.08,
+  const slabMat = new THREE.MeshStandardMaterial({
+    color: opts.color,
+    roughness: opts.roughness,
+    metalness: opts.metalness,
+    bumpMap: opts.bumpMap,
+    bumpScale: opts.bumpScale,
+    roughnessMap: opts.bumpMap,
+    envMapIntensity: 1.15,
+  });
+
+  const slabMesh = new THREE.Mesh(slabGeo, slabMat);
+  slabMesh.receiveShadow = true;
+  slabMesh.castShadow = true;
+  group.add(slabMesh);
+
+  // Subtle engraved technical grid on upper surface (like machined ceramic/anodized board)
+  const gridPts: THREE.Vector3[] = [];
+  const half = width * 0.41;
+  const steps = 6;
+  for (let i = 0; i <= steps; i++) {
+    const pos = -half + (i / steps) * (half * 2);
+    gridPts.push(new THREE.Vector3(pos, 0.004, -half), new THREE.Vector3(pos, 0.004, half));
+    gridPts.push(new THREE.Vector3(-half, 0.004, pos), new THREE.Vector3(half, 0.004, pos));
+  }
+  const gridGeo = new THREE.BufferGeometry().setFromPoints(gridPts);
+  const gridMat = new THREE.LineBasicMaterial({
+    color: opts.gridColor,
     transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
-    side: THREE.DoubleSide,
+    opacity: opts.gridOpacity,
   });
+  group.add(new THREE.LineSegments(gridGeo, gridMat));
 
-  const plateMesh = new THREE.Mesh(plateGeo, plateMat);
-  plateMesh.renderOrder = renderOrderBase;
-  group.add(plateMesh);
-
-  // Fine ivory outer perimeter outline on upper face
-  const pts2D = shape.getPoints(48);
-  const topPerimeterPts = pts2D.map((p) => new THREE.Vector3(p.x, 0.014, p.y));
-  topPerimeterPts.push(topPerimeterPts[0].clone());
-  const topOutlineGeo = new THREE.BufferGeometry().setFromPoints(topPerimeterPts);
-  const topOutlineMat = new THREE.LineBasicMaterial({
-    color: SCENE_3D_CONFIG.colors.ivoryLine,
-    transparent: true,
-    opacity: 0.84,
-  });
-  const topOutline = new THREE.Line(topOutlineGeo, topOutlineMat);
-  topOutline.renderOrder = renderOrderBase + 2;
-  group.add(topOutline);
-
-  // Subtle lower rim perimeter line for physical acrylic thickness clarity
-  const botPerimeterPts = pts2D.map((p) => new THREE.Vector3(p.x, -thickness - 0.01, p.y));
-  botPerimeterPts.push(botPerimeterPts[0].clone());
-  const botOutlineGeo = new THREE.BufferGeometry().setFromPoints(botPerimeterPts);
-  const botOutlineMat = new THREE.LineBasicMaterial({
-    color: SCENE_3D_CONFIG.colors.ivoryLine,
-    transparent: true,
-    opacity: 0.3,
-  });
-  const botOutline = new THREE.Line(botOutlineGeo, botOutlineMat);
-  botOutline.renderOrder = renderOrderBase + 1;
-  group.add(botOutline);
-
-  // Inner drafting hairline frame
-  const innerShape = createRoundedRectShape(width - 0.24, depth - 0.24, cornerRadius - 0.08);
-  const innerPts = innerShape.getPoints(36).map((p) => new THREE.Vector3(p.x, 0.016, p.y));
-  innerPts.push(innerPts[0].clone());
-  const innerGeo = new THREE.BufferGeometry().setFromPoints(innerPts);
-  const innerMat = new THREE.LineBasicMaterial({
-    color: SCENE_3D_CONFIG.colors.ivoryLine,
-    transparent: true,
-    opacity: 0.22,
-  });
-  const innerLine = new THREE.Line(innerGeo, innerMat);
-  innerLine.renderOrder = renderOrderBase + 2;
-  group.add(innerLine);
+  // Crisp subtle upper perimeter chamfer accent line
+  const rimShape = createRoundedRectShape(width - 0.14, depth - 0.14, cornerRadius - 0.06);
+  const rimPts = rimShape.getPoints(48).map((p) => new THREE.Vector3(p.x, 0.006, p.y));
+  rimPts.push(rimPts[0].clone());
+  const rimLine = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints(rimPts),
+    new THREE.LineBasicMaterial({
+      color: opts.rimLineColor,
+      transparent: true,
+      opacity: opts.rimLineOpacity,
+    })
+  );
+  group.add(rimLine);
 
   return group;
 }
 
-function createWireBox(
+/** Add a grounded soft contact AO disc underneath a module */
+function addContactShadow(
+  parent: THREE.Object3D,
   w: number,
-  h: number,
   d: number,
-  fillColor: number,
-  fillOpacity: number,
-  edgeColor: number,
-  edgeOpacity: number,
-  renderOrder: number
-): { group: THREE.Group; meshMat: THREE.MeshStandardMaterial; edgeMat: THREE.LineBasicMaterial } {
-  const group = new THREE.Group();
-  const boxGeo = new THREE.BoxGeometry(w, h, d);
-  const meshMat = new THREE.MeshStandardMaterial({
-    color: fillColor,
-    emissive: 0x042317,
-    emissiveIntensity: 0.25,
-    roughness: 0.36,
-    metalness: 0.12,
-    transparent: fillOpacity < 1,
-    opacity: fillOpacity,
-    depthWrite: fillOpacity >= 0.85,
-  });
-  const mesh = new THREE.Mesh(boxGeo, meshMat);
-  mesh.position.y = h / 2;
-  mesh.renderOrder = renderOrder;
-  group.add(mesh);
-
-  const edgeGeo = new THREE.EdgesGeometry(boxGeo);
-  const edgeMat = new THREE.LineBasicMaterial({
-    color: edgeColor,
-    transparent: true,
-    opacity: edgeOpacity,
-  });
-  const edges = new THREE.LineSegments(edgeGeo, edgeMat);
-  edges.position.y = h / 2;
-  edges.renderOrder = renderOrder + 1;
-  group.add(edges);
-
-  return { group, meshMat, edgeMat };
-}
-
-function createOrthogonalRouteLine(
-  waypoints: Array<[number, number]>,
-  y: number,
-  color: number,
-  opacity: number,
-  renderOrder: number
-): { line: THREE.Line; mat: THREE.LineBasicMaterial } {
-  const pts = waypoints.map(([x, z]) => new THREE.Vector3(x, y, z));
-  const geo = new THREE.BufferGeometry().setFromPoints(pts);
-  const mat = new THREE.LineBasicMaterial({
-    color,
+  x: number,
+  z: number,
+  aoTex: THREE.Texture,
+  opacity = 0.65
+) {
+  const geo = new THREE.PlaneGeometry(w * 1.38, d * 1.38);
+  geo.rotateX(-Math.PI / 2);
+  const mat = new THREE.MeshBasicMaterial({
+    map: aoTex,
     transparent: true,
     opacity,
+    depthWrite: false,
   });
-  const line = new THREE.Line(geo, mat);
-  line.renderOrder = renderOrder;
-  return { line, mat };
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.position.set(x, 0.005, z);
+  parent.add(mesh);
+}
+
+/** Build physical 3D cylindrical conduit pipes along orthogonal waypoints (replaces 1px lines!) */
+function createConduitPipeNetwork(
+  waypoints: Array<[number, number]>,
+  y: number,
+  radius: number,
+  baseMat: THREE.MeshStandardMaterial,
+  glowMat: THREE.MeshStandardMaterial
+): { baseGroup: THREE.Group; glowGroup: THREE.Group } {
+  const baseGroup = new THREE.Group();
+  const glowGroup = new THREE.Group();
+
+  const elbowGeo = new THREE.SphereGeometry(radius * 1.08, 10, 10);
+  const glowElbowGeo = new THREE.SphereGeometry(radius * 1.28, 10, 10);
+
+  for (let i = 0; i < waypoints.length - 1; i++) {
+    const [x1, z1] = waypoints[i];
+    const [x2, z2] = waypoints[i + 1];
+    const dx = x2 - x1;
+    const dz = z2 - z1;
+    const len = Math.hypot(dx, dz);
+    if (len < 1e-4) continue;
+
+    const cylGeo = new THREE.CylinderGeometry(radius, radius, len, 10);
+    cylGeo.rotateZ(Math.PI / 2);
+    const seg = new THREE.Mesh(cylGeo, baseMat);
+    seg.position.set((x1 + x2) / 2, y, (z1 + z2) / 2);
+    seg.rotation.y = -Math.atan2(dz, dx);
+    seg.castShadow = true;
+    baseGroup.add(seg);
+
+    const gCylGeo = new THREE.CylinderGeometry(radius * 1.25, radius * 1.25, len, 10);
+    gCylGeo.rotateZ(Math.PI / 2);
+    const gSeg = new THREE.Mesh(gCylGeo, glowMat);
+    gSeg.position.copy(seg.position);
+    gSeg.rotation.copy(seg.rotation);
+    glowGroup.add(gSeg);
+
+    if (i > 0) {
+      const elbow = new THREE.Mesh(elbowGeo, baseMat);
+      elbow.position.set(x1, y, z1);
+      baseGroup.add(elbow);
+
+      const gElbow = new THREE.Mesh(glowElbowGeo, glowMat);
+      gElbow.position.set(x1, y, z1);
+      glowGroup.add(gElbow);
+    }
+  }
+
+  return { baseGroup, glowGroup };
 }
 
 function samplePath3D(points: THREE.Vector3[], u: number, out: THREE.Vector3): THREE.Vector3 {
@@ -210,7 +389,7 @@ function createPacketOrb(scale = 1): {
   haloMat: THREE.MeshBasicMaterial;
 } {
   const group = new THREE.Group();
-  const coreGeo = new THREE.SphereGeometry(0.082 * scale, 16, 16);
+  const coreGeo = new THREE.SphereGeometry(0.088 * scale, 16, 16);
   const coreMat = new THREE.MeshBasicMaterial({
     color: SCENE_3D_CONFIG.colors.packetIvory,
     transparent: true,
@@ -220,7 +399,7 @@ function createPacketOrb(scale = 1): {
   core.renderOrder = 80;
   group.add(core);
 
-  const haloGeo = new THREE.RingGeometry(0.115 * scale, 0.145 * scale, 24);
+  const haloGeo = new THREE.RingGeometry(0.125 * scale, 0.16 * scale, 24);
   const haloMat = new THREE.MeshBasicMaterial({
     color: SCENE_3D_CONFIG.colors.accentOrange,
     transparent: true,
@@ -235,14 +414,13 @@ function createPacketOrb(scale = 1): {
   return { group, coreMat, haloMat };
 }
 
-/* ───────────────────────── Main Scene Builder ───────────────────────── */
+/* ───────────────────────── Main PBR 3D Scene Builder ───────────────────────── */
 
 export function createArchitectureScene(
   options: ArchitectureScene3DOptions
 ): ArchitectureScene3DHandle {
   const { canvas, container, onLabelsUpdate, onContextLost } = options;
   let reducedMotion = options.reducedMotion;
-
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
   const renderer = new THREE.WebGLRenderer({
@@ -254,140 +432,150 @@ export function createArchitectureScene(
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
 
   const scene = new THREE.Scene();
 
-  // Mathematically consistent OrthographicCamera for genuine isometric perspective
+  // Studio IBL Environment Map for photorealistic reflections on beveled edges
+  const envRT = createStudioEnvironment(renderer);
+  scene.environment = envRT.texture;
+
+  // Shared procedural surface textures (disposed cleanly on unmount)
+  const microGrainTex = createMicroGrainTexture(256);
+  const brushedMetalTex = createBrushedMetalTexture(256);
+  const contactAoTex = createContactShadowTexture(128);
+
+  // OrthographicCamera with mathematically consistent isometric projection
   const camera = new THREE.OrthographicCamera(-5, 5, 5, -5, 0.1, 80);
   camera.position.set(...SCENE_3D_CONFIG.camera.position);
   camera.lookAt(...SCENE_3D_CONFIG.camera.lookAt);
 
-  // Coherent, restrained studio lighting (key + subtle emerald fill + gentle ambient)
-  const hemiLight = new THREE.HemisphereLight(0xf7f3e8, 0x04281b, 0.85);
+  // Coherent Studio Lighting Rig (Key + Soft Shadows + Fill + Rim)
+  const hemiLight = new THREE.HemisphereLight(0xfff9ee, 0x05281b, 0.92);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfff6e5, 1.35);
-  keyLight.position.set(10, 18, 12);
+  const keyLight = new THREE.DirectionalLight(0xfff5e4, 1.55);
+  keyLight.position.set(8.5, 16, 10.5);
+  keyLight.castShadow = true;
+  keyLight.shadow.mapSize.set(isMobile ? 512 : 1024, isMobile ? 512 : 1024);
+  keyLight.shadow.camera.near = 2;
+  keyLight.shadow.camera.far = 36;
+  const sBound = 6.2;
+  keyLight.shadow.camera.left = -sBound;
+  keyLight.shadow.camera.right = sBound;
+  keyLight.shadow.camera.top = sBound;
+  keyLight.shadow.camera.bottom = -sBound;
+  keyLight.shadow.bias = -0.0008;
+  keyLight.shadow.radius = 3.5;
   scene.add(keyLight);
 
-  const fillLight = new THREE.DirectionalLight(0x52c48c, 0.55);
-  fillLight.position.set(-12, 6, -8);
+  const fillLight = new THREE.DirectionalLight(0x52c48c, 0.58);
+  fillLight.position.set(-10, 7, -8);
   scene.add(fillLight);
 
-  const rimLight = new THREE.DirectionalLight(0xf7f3e8, 0.42);
-  rimLight.position.set(-6, 12, 14);
+  const rimLight = new THREE.DirectionalLight(0xf7f3e8, 0.48);
+  rimLight.position.set(-5, 11, 13);
   scene.add(rimLight);
 
-  // Root assembly
   const root = new THREE.Group();
   scene.add(root);
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     LAYER 1 — INTERFACE (Active Miniature 3D Web Application)
+     LAYER 1 — INTERFACE (Warm Satin Ivory Ceramic Slab + Tactile 3D UI Modules)
      ═══════════════════════════════════════════════════════════════════════════ */
   const interfaceGroup = new THREE.Group();
   interfaceGroup.position.y = SCENE_3D_CONFIG.elevations.interface;
   root.add(interfaceGroup);
-  interfaceGroup.add(createAcrylicPlate(30));
 
-  // Browser shell outline & top bar
-  const browserFramePts = [
-    new THREE.Vector3(-1.82, 0.024, -1.78),
-    new THREE.Vector3(1.82, 0.024, -1.78),
-    new THREE.Vector3(1.82, 0.024, 1.78),
-    new THREE.Vector3(-1.82, 0.024, 1.78),
-    new THREE.Vector3(-1.82, 0.024, -1.78),
-  ];
-  const browserOutline = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(browserFramePts),
-    new THREE.LineBasicMaterial({ color: SCENE_3D_CONFIG.colors.ivoryLine, transparent: true, opacity: 0.78 })
+  interfaceGroup.add(
+    createSculptedPlate({
+      color: SCENE_3D_CONFIG.colors.ivoryCeramic,
+      rimLineColor: 0xffffff,
+      rimLineOpacity: 0.65,
+      gridColor: 0xc8bfa9,
+      gridOpacity: 0.34,
+      roughness: 0.52,
+      metalness: 0.04,
+      bumpMap: microGrainTex,
+      bumpScale: 0.006,
+    })
   );
-  browserOutline.renderOrder = 34;
-  interfaceGroup.add(browserOutline);
 
-  // Top browser divider bar
-  const topDivider = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-1.82, 0.024, -1.26),
-      new THREE.Vector3(1.82, 0.024, -1.26),
-    ]),
-    new THREE.LineBasicMaterial({ color: SCENE_3D_CONFIG.colors.ivoryLine, transparent: true, opacity: 0.52 })
-  );
-  topDivider.renderOrder = 34;
-  interfaceGroup.add(topDivider);
+  // Shared satin ivory tile material for crisp elevated UI panels
+  const uiTileMat = new THREE.MeshStandardMaterial({
+    color: SCENE_3D_CONFIG.colors.ivoryTile,
+    roughness: 0.42,
+    metalness: 0.04,
+    bumpMap: microGrainTex,
+    bumpScale: 0.004,
+  });
 
-  // Three physical 3D browser control dots
-  const dotGeo = new THREE.CylinderGeometry(0.052, 0.052, 0.032, 14);
-  const dotMat = new THREE.MeshStandardMaterial({
-    color: SCENE_3D_CONFIG.colors.ivoryBright,
+  const uiTrimDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x0b4832,
     roughness: 0.35,
-  });
-  [-1.52, -1.32, -1.12].forEach((dx) => {
-    const dot = new THREE.Mesh(dotGeo, dotMat);
-    dot.position.set(dx, 0.03, -1.52);
-    dot.renderOrder = 36;
-    interfaceGroup.add(dot);
+    metalness: 0.2,
   });
 
-  // Mini address bar pill
-  const addrBar = createWireBox(1.55, 0.03, 0.2, 0x0c593b, 0.45, SCENE_3D_CONFIG.colors.ivoryLine, 0.48, 35);
-  addrBar.group.position.set(0.28, 0.016, -1.52);
-  interfaceGroup.add(addrBar.group);
+  // 1A. Sculpted Upright Frosted-Glass Analytics Screen Stand (back-right, inspired by Image 2!)
+  const chartStandGroup = new THREE.Group();
+  chartStandGroup.position.set(0.68, 0, -1.08);
+  interfaceGroup.add(chartStandGroup);
+  addContactShadow(interfaceGroup, 1.85, 0.95, 0.68, -1.08, contactAoTex, 0.35);
 
-  // Left-side Dashboard Preview Card with iconic diagonal cross lines
-  const heroCard = createWireBox(1.78, 0.04, 1.28, 0x0d5d3f, 0.34, SCENE_3D_CONFIG.colors.ivoryLine, 0.72, 35);
-  heroCard.group.position.set(-0.74, 0.016, -0.36);
-  interfaceGroup.add(heroCard.group);
+  // Base pedestal for the analytics card
+  const chartPedestal = new THREE.Mesh(
+    createBeveledBlockGeometry(1.75, 0.14, 0.92, 0.16, 0.024, 3),
+    uiTileMat
+  );
+  chartPedestal.castShadow = true;
+  chartPedestal.receiveShadow = true;
+  chartStandGroup.add(chartPedestal);
 
-  const diagMat = new THREE.LineBasicMaterial({
-    color: SCENE_3D_CONFIG.colors.ivoryLine,
+  // Frosted acrylic upright backplate behind 3D bars
+  const screenGlassGeo = createBeveledBlockGeometry(1.62, 0.08, 0.98, 0.14, 0.018, 3);
+  screenGlassGeo.rotateX(Math.PI / 2); // stand upright along Z
+  const screenGlassMat = new THREE.MeshPhysicalMaterial({
+    color: 0xf7f3e8,
+    roughness: 0.22,
+    metalness: 0.05,
+    transmission: 0.42,
     transparent: true,
-    opacity: 0.42,
+    opacity: 0.84,
+    ior: 1.45,
+    thickness: 0.2,
   });
-  const diag1 = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-1.62, 0.06, -0.99),
-      new THREE.Vector3(0.14, 0.06, 0.27),
-    ]),
-    diagMat
-  );
-  const diag2 = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(0.14, 0.06, -0.99),
-      new THREE.Vector3(-1.62, 0.06, 0.27),
-    ]),
-    diagMat
-  );
-  diag1.renderOrder = 36;
-  diag2.renderOrder = 36;
-  interfaceGroup.add(diag1, diag2);
+  const screenGlass = new THREE.Mesh(screenGlassGeo, screenGlassMat);
+  screenGlass.position.set(0, 0.6, -0.34);
+  screenGlass.castShadow = true;
+  chartStandGroup.add(screenGlass);
 
-  // 3D Live Bar Chart sitting on top-right dashboard panel (updates when response arrives!)
-  const chartBase = createWireBox(1.24, 0.035, 1.28, 0x0b5036, 0.38, SCENE_3D_CONFIG.colors.ivoryLine, 0.65, 35);
-  chartBase.group.position.set(1.0, 0.016, -0.36);
-  interfaceGroup.add(chartBase.group);
-
-  const chartBarBaseHeights = [0.22, 0.34, 0.26, 0.42];
-  const chartBarTargetHeights = [0.38, 0.56, 0.48, 0.68];
-  const chartBars: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; baseH: number; targetH: number }> = [];
-  const barUnitGeo = new THREE.BoxGeometry(0.16, 1.0, 0.16);
-  barUnitGeo.translate(0, 0.5, 0);
+  // 4 Physical 3D Extruded Bar-Chart Columns sitting on the pedestal
+  const chartBarBaseHeights = [0.24, 0.38, 0.3, 0.48];
+  const chartBarTargetHeights = [0.42, 0.64, 0.54, 0.78];
+  const chartBars: Array<{
+    mesh: THREE.Mesh;
+    mat: THREE.MeshStandardMaterial;
+    baseH: number;
+    targetH: number;
+  }> = [];
+  const barUnitGeo = createBeveledBlockGeometry(0.22, 1.0, 0.22, 0.045, 0.016, 3);
 
   for (let i = 0; i < 4; i++) {
     const mat = new THREE.MeshStandardMaterial({
-      color: SCENE_3D_CONFIG.colors.ivoryLine,
-      emissive: 0x063d2b,
+      color: i === 3 ? SCENE_3D_CONFIG.colors.accentGreen : 0x166d4a,
+      emissive: 0x052c1d,
       emissiveIntensity: 0.2,
-      roughness: 0.32,
-      transparent: true,
-      opacity: 0.85,
+      roughness: 0.28,
+      metalness: 0.12,
     });
     const bar = new THREE.Mesh(barUnitGeo, mat);
-    bar.position.set(0.62 + i * 0.25, 0.055, -0.36);
+    bar.position.set(-0.46 + i * 0.31, 0.14, 0.04);
     bar.scale.y = chartBarBaseHeights[i];
-    bar.renderOrder = 38;
-    interfaceGroup.add(bar);
+    bar.castShadow = true;
+    bar.receiveShadow = true;
+    chartStandGroup.add(bar);
     chartBars.push({
       mesh: bar,
       mat,
@@ -396,368 +584,550 @@ export function createArchitectureScene(
     });
   }
 
-  // Active Input Field Box (Lower-Left) + 3 Progressive Typing Text-Stroke Bars
-  const inputBox = createWireBox(1.78, 0.045, 0.46, 0x0b4f35, 0.42, SCENE_3D_CONFIG.colors.ivoryLine, 0.68, 35);
-  inputBox.group.position.set(-0.74, 0.016, 0.68);
-  interfaceGroup.add(inputBox.group);
+  // 1B. Sculpted Upright Mini Status / Profile Card on Back-Left
+  addContactShadow(interfaceGroup, 1.25, 0.9, -1.12, -1.05, contactAoTex, 0.32);
+  const miniScreenPedestal = new THREE.Mesh(
+    createBeveledBlockGeometry(1.18, 0.14, 0.88, 0.15, 0.022, 3),
+    uiTileMat
+  );
+  miniScreenPedestal.position.set(-1.12, 0, -1.05);
+  miniScreenPedestal.castShadow = true;
+  miniScreenPedestal.receiveShadow = true;
+  interfaceGroup.add(miniScreenPedestal);
+
+  // 3 physical control dots + header strip on left mini-card
+  const dotGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.04, 14);
+  [-1.44, -1.27, -1.1].forEach((dx, idx) => {
+    const dot = new THREE.Mesh(
+      dotGeo,
+      idx === 0
+        ? new THREE.MeshStandardMaterial({ color: SCENE_3D_CONFIG.colors.accentOrange, roughness: 0.35 })
+        : uiTrimDarkMat
+    );
+    dot.position.set(dx, 0.16, -1.28);
+    interfaceGroup.add(dot);
+  });
+
+  // Mini Donut / Metric Ring standing on left pedestal
+  const miniRing = new THREE.Mesh(
+    new THREE.TorusGeometry(0.18, 0.045, 12, 28),
+    new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.accentGreen,
+      roughness: 0.3,
+      metalness: 0.15,
+    })
+  );
+  miniRing.rotation.x = Math.PI / 2;
+  miniRing.position.set(-1.12, 0.18, -0.9);
+  miniRing.castShadow = true;
+  interfaceGroup.add(miniRing);
+
+  // 1C. Tactile Input Field Tile (Front-Left) + 3 Progressive 3D Typing Bars
+  addContactShadow(interfaceGroup, 1.88, 0.72, -0.82, 0.24, contactAoTex, 0.3);
+  const inputTileMat = new THREE.MeshStandardMaterial({
+    color: SCENE_3D_CONFIG.colors.ivoryTile,
+    emissive: 0x000000,
+    emissiveIntensity: 0,
+    roughness: 0.4,
+    metalness: 0.05,
+    bumpMap: microGrainTex,
+    bumpScale: 0.004,
+  });
+  const inputTile = new THREE.Mesh(
+    createBeveledBlockGeometry(1.86, 0.16, 0.68, 0.14, 0.024, 3),
+    inputTileMat
+  );
+  inputTile.position.set(-0.82, 0, 0.24);
+  inputTile.castShadow = true;
+  inputTile.receiveShadow = true;
+  interfaceGroup.add(inputTile);
 
   const typingBars: Array<{ mesh: THREE.Mesh; mat: THREE.MeshStandardMaterial; maxW: number }> = [];
-  const typingLineGeo = new THREE.BoxGeometry(1, 0.024, 0.065);
-  typingLineGeo.translate(0.5, 0, 0); // pivot from left edge so scale.x grows cleanly left-to-right!
+  const typingLineGeo = new THREE.BoxGeometry(1, 0.036, 0.085);
+  typingLineGeo.translate(0.5, 0, 0);
   const typingSpecs = [
-    { x: -1.48, z: 0.6, maxW: 1.12 },
-    { x: -1.48, z: 0.72, maxW: 0.78 },
-    { x: -1.48, z: 0.84, maxW: 0.48 },
+    { x: -1.56, z: 0.08, maxW: 1.24 },
+    { x: -1.56, z: 0.24, maxW: 0.92 },
+    { x: -1.56, z: 0.4, maxW: 0.6 },
   ];
   for (const spec of typingSpecs) {
     const mat = new THREE.MeshStandardMaterial({
-      color: SCENE_3D_CONFIG.colors.ivoryBright,
-      emissive: 0x2a664b,
-      emissiveIntensity: 0.2,
+      color: 0x0b4c35,
+      emissive: 0x083b28,
+      emissiveIntensity: 0.15,
       roughness: 0.35,
       transparent: true,
-      opacity: 0.35,
+      opacity: 0.45,
     });
     const m = new THREE.Mesh(typingLineGeo, mat);
-    m.position.set(spec.x, 0.072, spec.z);
+    m.position.set(spec.x, 0.18, spec.z);
     m.scale.x = 0.08;
-    m.renderOrder = 38;
     interfaceGroup.add(m);
     typingBars.push({ mesh: m, mat, maxW: spec.maxW });
   }
 
-  // Physical 3D Submit Button (changes to orange & depresses slightly in Phase 1!)
-  const submitBtn = createWireBox(0.92, 0.11, 0.38, 0x167d53, 0.9, SCENE_3D_CONFIG.colors.ivoryBright, 0.9, 37);
-  submitBtn.group.position.set(-1.17, 0.016, 1.32);
-  interfaceGroup.add(submitBtn.group);
+  // 1D. Physical Sculpted Submit Keycap Button (turns rich orange & depresses into ceramic base!)
+  addContactShadow(interfaceGroup, 1.08, 0.56, -1.16, 1.22, contactAoTex, 0.36);
+  const submitMat = new THREE.MeshStandardMaterial({
+    color: 0x0f754d,
+    emissive: 0x04291b,
+    emissiveIntensity: 0.2,
+    roughness: 0.3,
+    metalness: 0.12,
+    bumpMap: microGrainTex,
+    bumpScale: 0.003,
+  });
+  const submitMesh = new THREE.Mesh(
+    createBeveledBlockGeometry(1.04, 0.24, 0.52, 0.12, 0.028, 4),
+    submitMat
+  );
+  submitMesh.position.set(-1.16, 0, 1.22);
+  submitMesh.castShadow = true;
+  submitMesh.receiveShadow = true;
+  interfaceGroup.add(submitMesh);
 
-  // Subtle 3D Loading Indicator Ring beside Submit Button
-  const loaderGeo = new THREE.TorusGeometry(0.11, 0.022, 10, 24, Math.PI * 1.45);
+  // Subtle 3D Metallic Loading Torus beside Submit Button
+  const loaderGeo = new THREE.TorusGeometry(0.14, 0.032, 12, 28, Math.PI * 1.45);
   loaderGeo.rotateX(Math.PI / 2);
-  const loaderMat = new THREE.MeshBasicMaterial({
+  const loaderMat = new THREE.MeshStandardMaterial({
     color: SCENE_3D_CONFIG.colors.accentOrange,
+    emissive: SCENE_3D_CONFIG.colors.orangeEmissive,
+    emissiveIntensity: 0.5,
+    roughness: 0.28,
+    metalness: 0.2,
     transparent: true,
     opacity: 0,
   });
   const loaderRing = new THREE.Mesh(loaderGeo, loaderMat);
-  loaderRing.position.set(-0.38, 0.08, 1.32);
-  loaderRing.renderOrder = 39;
+  loaderRing.position.set(-0.34, 0.14, 1.22);
   interfaceGroup.add(loaderRing);
 
-  // Lower-Right Content Result Rows (animate into view on Response Update!)
-  const resultRows: Array<{ group: THREE.Group; mat: THREE.MeshStandardMaterial; baseZ: number }> = [];
+  // 1E. Tactile Result Row Tiles (Front-Right, lift & glow subtly on response!)
+  const resultRows: Array<{
+    group: THREE.Group;
+    badgeMat: THREE.MeshStandardMaterial;
+    tileMat: THREE.MeshStandardMaterial;
+  }> = [];
   for (let i = 0; i < 3; i++) {
-    const rz = 0.62 + i * 0.38;
-    const row = createWireBox(1.24, 0.045, 0.24, 0x0d5e40, 0.45, SCENE_3D_CONFIG.colors.ivoryLine, 0.6, 36);
-    row.group.position.set(1.0, 0.016, rz);
-    interfaceGroup.add(row.group);
-    resultRows.push({ group: row.group, mat: row.meshMat, baseZ: rz });
+    const rz = 0.22 + i * 0.48;
+    addContactShadow(interfaceGroup, 1.42, 0.38, 1.02, rz, contactAoTex, 0.28);
+    const rg = new THREE.Group();
+    rg.position.set(1.02, 0, rz);
+
+    const tMat = new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.ivoryTile,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
+      roughness: 0.42,
+      metalness: 0.05,
+    });
+    const rMesh = new THREE.Mesh(
+      createBeveledBlockGeometry(1.38, 0.14, 0.34, 0.09, 0.02, 3),
+      tMat
+    );
+    rMesh.castShadow = true;
+    rMesh.receiveShadow = true;
+    rg.add(rMesh);
+
+    const bMat = new THREE.MeshStandardMaterial({
+      color: 0x167850,
+      emissive: 0x073b26,
+      emissiveIntensity: 0.2,
+      roughness: 0.3,
+    });
+    const dot = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.04, 12), bMat);
+    dot.position.set(-0.48, 0.16, 0);
+    rg.add(dot);
+
+    const lineBar = new THREE.Mesh(
+      new THREE.BoxGeometry(0.68, 0.032, 0.065),
+      new THREE.MeshStandardMaterial({ color: 0x9aa69e, roughness: 0.45 })
+    );
+    lineBar.position.set(0.08, 0.16, 0);
+    rg.add(lineBar);
+
+    interfaceGroup.add(rg);
+    resultRows.push({ group: rg, badgeMat: bMat, tileMat: tMat });
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     LAYER 2 — API (Gateway + 5 Real 3D Service Cubes + Routing Network)
+     LAYER 2 — API (Anodized Dark-Emerald Slab + Sculpted Hardware Chips + 3D Tubes)
      ═══════════════════════════════════════════════════════════════════════════ */
   const apiGroup = new THREE.Group();
   apiGroup.position.y = SCENE_3D_CONFIG.elevations.api;
   root.add(apiGroup);
-  apiGroup.add(createAcrylicPlate(20));
 
-  // Central Octagonal API Gateway Hub
-  const gatewayGeo = new THREE.CylinderGeometry(0.32, 0.36, 0.16, 8);
-  const gatewayMat = new THREE.MeshStandardMaterial({
-    color: SCENE_3D_CONFIG.colors.structuralMid,
-    emissive: 0x063d2b,
-    emissiveIntensity: 0.35,
-    roughness: 0.3,
-    metalness: 0.25,
-  });
-  const gatewayMesh = new THREE.Mesh(gatewayGeo, gatewayMat);
-  gatewayMesh.position.set(0, 0.09, 0);
-  gatewayMesh.renderOrder = 25;
-  apiGroup.add(gatewayMesh);
-
-  const gatewayEdge = new THREE.LineSegments(
-    new THREE.EdgesGeometry(gatewayGeo),
-    new THREE.LineBasicMaterial({ color: SCENE_3D_CONFIG.colors.ivoryBright, transparent: true, opacity: 0.9 })
+  apiGroup.add(
+    createSculptedPlate({
+      color: SCENE_3D_CONFIG.colors.anodizedMid,
+      rimLineColor: SCENE_3D_CONFIG.colors.ivoryLine,
+      rimLineOpacity: 0.36,
+      gridColor: 0x2a7a5a,
+      gridOpacity: 0.22,
+      roughness: 0.34,
+      metalness: 0.36,
+      bumpMap: brushedMetalTex,
+      bumpScale: 0.008,
+    })
   );
-  gatewayEdge.position.copy(gatewayMesh.position);
-  gatewayEdge.renderOrder = 26;
-  apiGroup.add(gatewayEdge);
 
-  const gatewayPulseGeo = new THREE.RingGeometry(0.4, 0.48, 32);
-  gatewayPulseGeo.rotateX(-Math.PI / 2);
-  const gatewayPulseMat = new THREE.MeshBasicMaterial({
+  // Central Sculpted API Gateway Core Chip with Brushed Metallic Rim + Glowing Core Gem
+  addContactShadow(apiGroup, 1.05, 1.05, 0, 0, contactAoTex, 0.65);
+  const gatewayGroup = new THREE.Group();
+  apiGroup.add(gatewayGroup);
+
+  const gwBodyMat = new THREE.MeshStandardMaterial({
+    color: 0x082a1e,
+    roughness: 0.28,
+    metalness: 0.45,
+    bumpMap: brushedMetalTex,
+    bumpScale: 0.006,
+  });
+  const gwBody = new THREE.Mesh(
+    createBeveledBlockGeometry(0.98, 0.32, 0.98, 0.2, 0.035, 4),
+    gwBodyMat
+  );
+  gwBody.castShadow = true;
+  gwBody.receiveShadow = true;
+  gatewayGroup.add(gwBody);
+
+  // Metallic bezel ring on top of Gateway
+  const gwRim = new THREE.Mesh(
+    new THREE.TorusGeometry(0.28, 0.03, 12, 32),
+    new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.titaniumTrim,
+      roughness: 0.22,
+      metalness: 0.78,
+    })
+  );
+  gwRim.rotation.x = Math.PI / 2;
+  gwRim.position.y = 0.33;
+  gatewayGroup.add(gwRim);
+
+  // Glowing emerald/ivory central routing core
+  const gwCoreMat = new THREE.MeshStandardMaterial({
+    color: SCENE_3D_CONFIG.colors.accentGreenSoft,
+    emissive: SCENE_3D_CONFIG.colors.accentGreen,
+    emissiveIntensity: 0.75,
+    roughness: 0.2,
+    metalness: 0.1,
+  });
+  const gwCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), gwCoreMat);
+  gwCore.position.y = 0.38;
+  gatewayGroup.add(gwCore);
+
+  // Expanding pulse ring on Gateway base
+  const gwPulseGeo = new THREE.RingGeometry(0.52, 0.6, 32);
+  gwPulseGeo.rotateX(-Math.PI / 2);
+  const gwPulseMat = new THREE.MeshBasicMaterial({
     color: SCENE_3D_CONFIG.colors.accentOrange,
     transparent: true,
     opacity: 0,
     side: THREE.DoubleSide,
   });
-  const gatewayPulse = new THREE.Mesh(gatewayPulseGeo, gatewayPulseMat);
-  gatewayPulse.position.set(0, 0.03, 0);
-  gatewayPulse.renderOrder = 26;
-  apiGroup.add(gatewayPulse);
+  const gwPulse = new THREE.Mesh(gwPulseGeo, gwPulseMat);
+  gwPulse.position.y = 0.025;
+  apiGroup.add(gwPulse);
 
-  // Build all 5 Service Cubes + Mathematically Derived 3D Routing Tracks + Internal Processing Cores
-  interface ServiceCubeRuntime {
-    spec: (typeof API_SERVICE_CUBES)[number];
-    group: THREE.Group;
-    meshMat: THREE.MeshStandardMaterial;
-    edgeMat: THREE.LineBasicMaterial;
-    innerCore: THREE.Mesh;
-    innerCoreMat: THREE.MeshBasicMaterial;
-    routeMat: THREE.LineBasicMaterial;
-    routeGlowMat: THREE.LineBasicMaterial;
-    routePointsLocal: THREE.Vector3[];
-  }
-
-  const serviceCubes: ServiceCubeRuntime[] = [];
-  const nodeDotGeo = new THREE.CylinderGeometry(0.055, 0.055, 0.03, 12);
-  const nodeDotMat = new THREE.MeshStandardMaterial({
-    color: SCENE_3D_CONFIG.colors.ivoryLine,
-    roughness: 0.35,
+  // Shared 3D conduit tube base material (satin titanium-emerald pipe)
+  const conduitBaseMat = new THREE.MeshStandardMaterial({
+    color: 0x3f755f,
+    roughness: 0.3,
+    metalness: 0.55,
   });
 
+  // Build 5 Sculpted Beveled Service Chips + Physical 3D Conduit Pipes
+  interface ServiceChipRuntime {
+    spec: (typeof API_SERVICE_CUBES)[number];
+    group: THREE.Group;
+    bodyMat: THREE.MeshStandardMaterial;
+    ledMat: THREE.MeshStandardMaterial;
+    capRing: THREE.Mesh;
+    capRingMat: THREE.MeshStandardMaterial;
+    routeGlowMat: THREE.MeshStandardMaterial;
+    routePointsLocal: THREE.Vector3[];
+  }
+  const serviceChips: ServiceChipRuntime[] = [];
+
   for (const spec of API_SERVICE_CUBES) {
-    // Base routing track + orange active overlay track
-    const baseRoute = createOrthogonalRouteLine(
-      spec.route,
-      0.025,
-      SCENE_3D_CONFIG.colors.ivoryLine,
-      0.56,
-      23
-    );
-    apiGroup.add(baseRoute.line);
-
-    const glowRoute = createOrthogonalRouteLine(
-      spec.route,
-      0.034,
-      SCENE_3D_CONFIG.colors.accentOrange,
-      0,
-      24
-    );
-    apiGroup.add(glowRoute.line);
-
-    // Small junction dot at each route bend
-    if (spec.route.length > 2) {
-      const [bx, bz] = spec.route[1];
-      const junction = new THREE.Mesh(nodeDotGeo, nodeDotMat);
-      junction.position.set(bx, 0.025, bz);
-      junction.renderOrder = 24;
-      apiGroup.add(junction);
-    }
-
-    // 3D Service Cube with restrained translucent walls & crisp ivory wireframe edges
-    const cube = createWireBox(
-      spec.size,
-      spec.height,
-      spec.size,
-      SCENE_3D_CONFIG.colors.structuralMid,
-      0.76,
-      SCENE_3D_CONFIG.colors.ivoryBright,
-      0.88,
-      26
-    );
-    cube.group.position.set(spec.x, 0.018, spec.z);
-
-    // Internal processing wireframe core (rotates cleanly inside cube while active!)
-    const coreGeo = new THREE.OctahedronGeometry(spec.size * 0.24, 0);
-    const coreMat = new THREE.MeshBasicMaterial({
-      color: SCENE_3D_CONFIG.colors.ivoryBright,
-      wireframe: true,
+    // Physical 3D cylindrical conduit pipe connecting Gateway -> Service Chip
+    const routeGlowMat = new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.accentOrange,
+      emissive: SCENE_3D_CONFIG.colors.accentOrange,
+      emissiveIntensity: 0.9,
+      roughness: 0.2,
       transparent: true,
-      opacity: 0.0,
+      opacity: 0,
     });
-    const innerCore = new THREE.Mesh(coreGeo, coreMat);
-    innerCore.position.y = spec.height * 0.5;
-    innerCore.renderOrder = 28;
-    cube.group.add(innerCore);
+    const pipes = createConduitPipeNetwork(spec.route, 0.036, 0.028, conduitBaseMat, routeGlowMat);
+    apiGroup.add(pipes.baseGroup, pipes.glowGroup);
 
-    apiGroup.add(cube.group);
+    // Grounded contact shadow on the anodized plate
+    addContactShadow(apiGroup, spec.size, spec.size, spec.x, spec.z, contactAoTex, 0.65);
 
-    serviceCubes.push({
+    const chipGroup = new THREE.Group();
+    chipGroup.position.set(spec.x, 0, spec.z);
+
+    const bodyMat = new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.anodizedChip,
+      emissive: 0x031a11,
+      emissiveIntensity: 0.2,
+      roughness: 0.3,
+      metalness: 0.36,
+      bumpMap: microGrainTex,
+      bumpScale: 0.005,
+    });
+    const body = new THREE.Mesh(
+      createBeveledBlockGeometry(spec.size, spec.height, spec.size, 0.14, 0.03, 4),
+      bodyMat
+    );
+    body.castShadow = true;
+    body.receiveShadow = true;
+    chipGroup.add(body);
+
+    // Subtle metallic top socket ring / heatspreader emblem
+    const capRingMat = new THREE.MeshStandardMaterial({
+      color: 0xd8dfd9,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
+      roughness: 0.25,
+      metalness: 0.72,
+    });
+    const capRing = new THREE.Mesh(
+      new THREE.TorusGeometry(spec.size * 0.21, 0.022, 10, 24),
+      capRingMat
+    );
+    capRing.rotation.x = Math.PI / 2;
+    capRing.position.y = spec.height + 0.015;
+    chipGroup.add(capRing);
+
+    // Corner micro-LED dot on top of chip
+    const ledMat = new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.accentGreenSoft,
+      emissive: SCENE_3D_CONFIG.colors.accentGreen,
+      emissiveIntensity: 0.6,
+      roughness: 0.25,
+    });
+    const led = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 10), ledMat);
+    led.position.set(spec.size * 0.28, spec.height + 0.015, spec.size * 0.28);
+    chipGroup.add(led);
+
+    apiGroup.add(chipGroup);
+
+    serviceChips.push({
       spec,
-      group: cube.group,
-      meshMat: cube.meshMat,
-      edgeMat: cube.edgeMat,
-      innerCore,
-      innerCoreMat: coreMat,
-      routeMat: baseRoute.mat,
-      routeGlowMat: glowRoute.mat,
-      routePointsLocal: spec.route.map(([x, z]) => new THREE.Vector3(x, 0.07, z)),
+      group: chipGroup,
+      bodyMat,
+      ledMat,
+      capRing,
+      capRingMat,
+      routeGlowMat,
+      routePointsLocal: spec.route.map(([x, z]) => new THREE.Vector3(x, 0.08, z)),
     });
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     LAYER 3 — DATA (3-Segment Cylindrical Database + 2 Peripheral Server Units)
+     LAYER 3 — DATA (Dark Anodized Chassis + Brushed Metallic DB Platters + Servers)
      ═══════════════════════════════════════════════════════════════════════════ */
   const dataGroup = new THREE.Group();
   dataGroup.position.y = SCENE_3D_CONFIG.elevations.data;
   root.add(dataGroup);
-  dataGroup.add(createAcrylicPlate(10));
 
-  // Central 3-Segment Cylindrical Database
+  dataGroup.add(
+    createSculptedPlate({
+      color: SCENE_3D_CONFIG.colors.anodizedDark,
+      rimLineColor: SCENE_3D_CONFIG.colors.ivoryLine,
+      rimLineOpacity: 0.28,
+      gridColor: 0x22664b,
+      gridOpacity: 0.18,
+      roughness: 0.38,
+      metalness: 0.4,
+      bumpMap: brushedMetalTex,
+      bumpScale: 0.009,
+    })
+  );
+
+  // Central 3-Platter Brushed Metallic Database Cylinder with Recessed Dark Collars
+  const { radius: dbR, segmentHeight: segH, segmentGap: segGap, segments: segCount } = DATA_DB_SPEC;
+  const dbTotalH = segCount * segH + (segCount - 1) * segGap;
+  addContactShadow(dataGroup, dbR * 2.15, dbR * 2.15, 0, 0, contactAoTex, 0.72);
+
+  // Inner dark metallic core shaft connecting the 3 platters
+  const dbCoreShaft = new THREE.Mesh(
+    new THREE.CylinderGeometry(dbR * 0.84, dbR * 0.84, dbTotalH - 0.04, 36),
+    new THREE.MeshStandardMaterial({
+      color: 0x041a12,
+      roughness: 0.4,
+      metalness: 0.6,
+    })
+  );
+  dbCoreShaft.position.y = dbTotalH / 2;
+  dataGroup.add(dbCoreShaft);
+
   const dbSegments: Array<{
-    mesh: THREE.Mesh;
     mat: THREE.MeshStandardMaterial;
-    edgeMat: THREE.LineBasicMaterial;
+    collarMat: THREE.MeshStandardMaterial;
     centerY: number;
   }> = [];
 
-  const { radius: dbR, segmentHeight: segH, segmentGap: segGap, segments: segCount } = DATA_DB_SPEC;
-  const dbTotalH = segCount * segH + (segCount - 1) * segGap;
-
   for (let i = 0; i < segCount; i++) {
-    const segCenterY = 0.02 + segH / 2 + i * (segH + segGap);
-    const cylGeo = new THREE.CylinderGeometry(dbR, dbR, segH, 40, 1);
-    const cylMat = new THREE.MeshStandardMaterial({
-      color: 0x0a4f36,
-      emissive: 0x042317,
-      emissiveIntensity: 0.3,
-      roughness: 0.35,
-      metalness: 0.18,
-      transparent: true,
-      opacity: 0.9,
-    });
-    const cylMesh = new THREE.Mesh(cylGeo, cylMat);
-    cylMesh.position.set(0, segCenterY, 0);
-    cylMesh.renderOrder = 15;
-    dataGroup.add(cylMesh);
+    const segCenterY = segH / 2 + i * (segH + segGap);
 
-    // Crisp circular top & bottom elliptical outline rings on each platter segment
-    const ringPts: THREE.Vector3[] = [];
-    for (let k = 0; k <= 48; k++) {
-      const a = (k / 48) * Math.PI * 2;
-      ringPts.push(new THREE.Vector3(Math.cos(a) * dbR, 0, Math.sin(a) * dbR));
-    }
-    const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
-    const ringMat = new THREE.LineBasicMaterial({
+    // Beveled metallic storage platter (LatheGeometry for smooth rounded top/bottom chamfers!)
+    const bevel = 0.032;
+    const lathePts = [
+      new THREE.Vector2(0, -segH / 2),
+      new THREE.Vector2(dbR - bevel, -segH / 2),
+      new THREE.Vector2(dbR, -segH / 2 + bevel),
+      new THREE.Vector2(dbR, segH / 2 - bevel),
+      new THREE.Vector2(dbR - bevel, segH / 2),
+      new THREE.Vector2(0, segH / 2),
+    ];
+    const platterGeo = new THREE.LatheGeometry(lathePts, 48);
+    const platterMat = new THREE.MeshStandardMaterial({
+      color: 0x144e39,
+      emissive: 0x031a11,
+      emissiveIntensity: 0.2,
+      roughness: 0.28,
+      metalness: 0.56,
+      bumpMap: brushedMetalTex,
+      bumpScale: 0.007,
+    });
+    const platterMesh = new THREE.Mesh(platterGeo, platterMat);
+    platterMesh.position.y = segCenterY;
+    platterMesh.castShadow = true;
+    platterMesh.receiveShadow = true;
+    dataGroup.add(platterMesh);
+
+    // Brushed titanium trim ring seated on the upper chamfer of each platter
+    const collarMat = new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.titaniumTrim,
+      emissive: 0x000000,
+      emissiveIntensity: 0,
+      roughness: 0.22,
+      metalness: 0.78,
+    });
+    const collarRing = new THREE.Mesh(
+      new THREE.TorusGeometry(dbR - 0.012, 0.015, 10, 48),
+      collarMat
+    );
+    collarRing.rotation.x = Math.PI / 2;
+    collarRing.position.y = segCenterY + segH / 2 - 0.01;
+    dataGroup.add(collarRing);
+
+    dbSegments.push({ mat: platterMat, collarMat, centerY: segCenterY });
+  }
+
+  // Brushed metallic concentric cap hub on top of DB
+  const topCapRing = new THREE.Mesh(
+    new THREE.TorusGeometry(dbR * 0.52, 0.018, 10, 36),
+    new THREE.MeshStandardMaterial({
       color: SCENE_3D_CONFIG.colors.ivoryLine,
-      transparent: true,
-      opacity: 0.86,
-    });
-    const topRing = new THREE.Line(ringGeo, ringMat);
-    topRing.position.y = segCenterY + segH / 2;
-    topRing.renderOrder = 16;
-    dataGroup.add(topRing);
-
-    const botRing = new THREE.Line(ringGeo, ringMat);
-    botRing.position.y = segCenterY - segH / 2;
-    botRing.renderOrder = 16;
-    dataGroup.add(botRing);
-
-    dbSegments.push({ mesh: cylMesh, mat: cylMat, edgeMat: ringMat, centerY: segCenterY });
-  }
-
-  // Concentric inner detail ring on top of the Database cylinder
-  const innerCapPts: THREE.Vector3[] = [];
-  for (let k = 0; k <= 36; k++) {
-    const a = (k / 36) * Math.PI * 2;
-    innerCapPts.push(new THREE.Vector3(Math.cos(a) * dbR * 0.62, dbTotalH + 0.025, Math.sin(a) * dbR * 0.62));
-  }
-  const innerCapRing = new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(innerCapPts),
-    new THREE.LineBasicMaterial({ color: SCENE_3D_CONFIG.colors.ivoryLine, transparent: true, opacity: 0.42 })
+      roughness: 0.25,
+      metalness: 0.72,
+    })
   );
-  innerCapRing.renderOrder = 16;
-  dataGroup.add(innerCapRing);
+  topCapRing.rotation.x = Math.PI / 2;
+  topCapRing.position.y = dbTotalH + 0.008;
+  dataGroup.add(topCapRing);
 
-  // 3D Cylindrical Scan Ring sweeping around active database segment (6.0–9.0s)
-  const scanRingGeo = new THREE.TorusGeometry(dbR + 0.04, 0.024, 10, 48, Math.PI * 1.15);
+  // Active 3D Cylindrical Scan Ring sweeping around active storage platter
+  const scanRingGeo = new THREE.TorusGeometry(dbR + 0.05, 0.026, 12, 48, Math.PI * 1.15);
   scanRingGeo.rotateX(Math.PI / 2);
-  const scanRingMat = new THREE.MeshBasicMaterial({
+  const scanRingMat = new THREE.MeshStandardMaterial({
     color: SCENE_3D_CONFIG.colors.accentOrange,
+    emissive: SCENE_3D_CONFIG.colors.accentOrange,
+    emissiveIntensity: 0.9,
+    roughness: 0.2,
     transparent: true,
     opacity: 0,
   });
   const scanRing = new THREE.Mesh(scanRingGeo, scanRingMat);
   scanRing.position.y = dbSegments[1].centerY;
-  scanRing.renderOrder = 18;
   dataGroup.add(scanRing);
 
-  // Two Flanking 3D Server Units with Ventilation Slits, Sequential LEDs & Read/Write Bus Tracks
+  // Two Sculpted Beveled Server Rack Towers + Physical 3D Storage Conduits + Sequential LEDs
   interface ServerRuntime {
     routePointsLocal: THREE.Vector3[];
-    routeGlowMat: THREE.LineBasicMaterial;
-    ledMats: THREE.MeshBasicMaterial[];
+    routeGlowMat: THREE.MeshStandardMaterial;
+    ledMats: THREE.MeshStandardMaterial[];
   }
   const serverRuntimes: ServerRuntime[] = [];
-  const ledGeo = new THREE.SphereGeometry(0.032, 10, 10);
+  const ledGeo = new THREE.SphereGeometry(0.034, 10, 10);
 
   for (const srv of DATA_SERVER_UNITS) {
-    const baseRoute = createOrthogonalRouteLine(
-      srv.route,
-      0.025,
-      SCENE_3D_CONFIG.colors.ivoryLine,
-      0.56,
-      13
-    );
-    dataGroup.add(baseRoute.line);
-
-    const glowRoute = createOrthogonalRouteLine(
-      srv.route,
-      0.034,
-      SCENE_3D_CONFIG.colors.accentOrange,
-      0,
-      14
-    );
-    dataGroup.add(glowRoute.line);
-
-    const unit = createWireBox(
-      srv.w,
-      srv.h,
-      srv.d,
-      0x0b4c34,
-      0.86,
-      SCENE_3D_CONFIG.colors.ivoryLine,
-      0.86,
-      15
-    );
-    unit.group.position.set(srv.x, 0.018, srv.z);
-
-    // Subtle server ventilation slit lines on front face
-    const ventMat = new THREE.LineBasicMaterial({
-      color: SCENE_3D_CONFIG.colors.ivoryLine,
+    const routeGlowMat = new THREE.MeshStandardMaterial({
+      color: SCENE_3D_CONFIG.colors.accentOrange,
+      emissive: SCENE_3D_CONFIG.colors.accentOrange,
+      emissiveIntensity: 0.85,
+      roughness: 0.2,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0,
     });
-    for (let v = 0; v < 3; v++) {
-      const vy = 0.14 + v * 0.16;
-      const vent = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(-srv.w * 0.34, vy, srv.d / 2 + 0.008),
-          new THREE.Vector3(srv.w * 0.14, vy, srv.d / 2 + 0.008),
-        ]),
-        ventMat
+    const pipes = createConduitPipeNetwork(srv.route, 0.036, 0.026, conduitBaseMat, routeGlowMat);
+    dataGroup.add(pipes.baseGroup, pipes.glowGroup);
+
+    addContactShadow(dataGroup, srv.w, srv.d, srv.x, srv.z, contactAoTex, 0.65);
+
+    const srvGroup = new THREE.Group();
+    srvGroup.position.set(srv.x, 0, srv.z);
+
+    // 2-tier stacked brushed server blade enclosures for authentic hardware realism
+    const tierH = (srv.h - 0.04) / 2;
+    for (let t = 0; t < 2; t++) {
+      const blade = new THREE.Mesh(
+        createBeveledBlockGeometry(srv.w, tierH, srv.d, 0.1, 0.024, 3),
+        new THREE.MeshStandardMaterial({
+          color: 0x0f3f2d,
+          roughness: 0.32,
+          metalness: 0.48,
+          bumpMap: brushedMetalTex,
+          bumpScale: 0.006,
+        })
       );
-      vent.renderOrder = 16;
-      unit.group.add(vent);
+      blade.position.y = t * (tierH + 0.04);
+      blade.castShadow = true;
+      blade.receiveShadow = true;
+      srvGroup.add(blade);
     }
 
-    // 3 tiny status LEDs on each server front face
-    const ledMats: THREE.MeshBasicMaterial[] = [];
+    // Recessed ventilation bay strips on front face
+    const ventMat = new THREE.MeshStandardMaterial({
+      color: 0x041911,
+      roughness: 0.55,
+      metalness: 0.3,
+    });
+    for (let v = 0; v < 3; v++) {
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(srv.w * 0.46, 0.035, 0.02), ventMat);
+      vent.position.set(-srv.w * 0.12, 0.14 + v * 0.16, srv.d / 2 + 0.004);
+      srvGroup.add(vent);
+    }
+
+    // 3 status LEDs per server unit
+    const ledMats: THREE.MeshStandardMaterial[] = [];
     for (let l = 0; l < 3; l++) {
-      const lm = new THREE.MeshBasicMaterial({
-        color: SCENE_3D_CONFIG.colors.ivoryLine,
-        transparent: true,
-        opacity: 0.35,
+      const lm = new THREE.MeshStandardMaterial({
+        color: SCENE_3D_CONFIG.colors.accentGreenSoft,
+        emissive: SCENE_3D_CONFIG.colors.accentGreen,
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
       });
       const led = new THREE.Mesh(ledGeo, lm);
-      led.position.set(srv.w * 0.3, 0.14 + l * 0.16, srv.d / 2 + 0.016);
-      led.renderOrder = 17;
-      unit.group.add(led);
+      led.position.set(srv.w * 0.28, 0.14 + l * 0.16, srv.d / 2 + 0.012);
+      srvGroup.add(led);
       ledMats.push(lm);
     }
 
-    dataGroup.add(unit.group);
+    dataGroup.add(srvGroup);
     serverRuntimes.push({
-      routePointsLocal: srv.route.map(([x, z]) => new THREE.Vector3(x, 0.06, z)),
-      routeGlowMat: glowRoute.mat,
+      routePointsLocal: srv.route.map(([x, z]) => new THREE.Vector3(x, 0.075, z)),
+      routeGlowMat,
       ledMats,
     });
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     DYNAMIC VERTICAL CONNECTORS (Updated in-place from animated layer Y!)
+     DYNAMIC VERTICAL LIGHT-CONDUIT PILLARS & ALIGNMENT LINES
      ═══════════════════════════════════════════════════════════════════════════ */
   const cornerDashedLines: Array<{
     line: THREE.Line;
@@ -770,9 +1140,9 @@ export function createArchitectureScene(
   const cornerLineMat = new THREE.LineDashedMaterial({
     color: SCENE_3D_CONFIG.colors.ivoryLine,
     dashSize: 0.12,
-    gapSize: 0.12,
+    gapSize: 0.13,
     transparent: true,
-    opacity: 0.36,
+    opacity: 0.26,
   });
 
   for (const pillar of SCENE_3D_CONFIG.cornerPillars) {
@@ -781,47 +1151,44 @@ export function createArchitectureScene(
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
       const line = new THREE.Line(geo, cornerLineMat);
-      line.renderOrder = 5;
       root.add(line);
       cornerDashedLines.push({ line, positions, x: pillar.x, z: pillar.z, segment: seg });
     }
   }
 
-  // Central Vertical Request/Response Conduits (Interface ↔ API & API ↔ Data)
-  const makeCentralPipe = () => {
-    const positions = new Float32Array(6);
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const baseMat = new THREE.LineDashedMaterial({
-      color: SCENE_3D_CONFIG.colors.ivoryLine,
-      dashSize: 0.11,
-      gapSize: 0.1,
-      transparent: true,
-      opacity: 0.55,
-    });
-    const baseLine = new THREE.Line(geo, baseMat);
-    baseLine.renderOrder = 6;
-    root.add(baseLine);
+  // Translucent physical 3D vertical light-conduit columns linking Interface ↔ API ↔ Data
+  const makeVerticalConduit = () => {
+    const baseMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.022, 0.022, 1, 12),
+      new THREE.MeshStandardMaterial({
+        color: SCENE_3D_CONFIG.colors.accentGreenSoft,
+        emissive: SCENE_3D_CONFIG.colors.accentGreen,
+        emissiveIntensity: 0.45,
+        transparent: true,
+        opacity: 0.36,
+        depthWrite: false,
+      })
+    );
+    root.add(baseMesh);
 
-    const glowMat = new THREE.LineBasicMaterial({
+    const glowMat = new THREE.MeshBasicMaterial({
       color: SCENE_3D_CONFIG.colors.ivoryBright,
       transparent: true,
       opacity: 0,
+      depthWrite: false,
     });
-    const glowLine = new THREE.Line(geo, glowMat);
-    glowLine.renderOrder = 7;
-    root.add(glowLine);
+    const glowMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 1, 12), glowMat);
+    root.add(glowMesh);
 
-    return { positions, geo, baseLine, glowMat };
+    return { baseMesh, glowMesh, glowMat };
   };
 
-  const pipeTop = makeCentralPipe();
-  const pipeBot = makeCentralPipe();
+  const conduitTop = makeVerticalConduit();
+  const conduitBot = makeVerticalConduit();
 
-  // Pooled 3D Data Packets (Main Request/Response + 2 DB↔Server Read/Write micro-packets)
+  // Pooled 3D Data Packets
   const mainPacket = createPacketOrb(1.0);
   root.add(mainPacket.group);
-
   const dbPacketA = createPacketOrb(0.68);
   const dbPacketB = createPacketOrb(0.68);
   root.add(dbPacketA.group, dbPacketB.group);
@@ -830,28 +1197,30 @@ export function createArchitectureScene(
   let viewportW = 1;
   let viewportH = 1;
 
-  // Reusable scratch vectors (zero per-frame allocation)
+  // Scratch vectors & colors (zero per-frame allocation)
   const scratchV1 = new THREE.Vector3();
   const scratchV2 = new THREE.Vector3();
   const scratchPkt = new THREE.Vector3();
   const labelWorldI = new THREE.Vector3();
   const labelWorldA = new THREE.Vector3();
   const labelWorldD = new THREE.Vector3();
-  const neutralCubeColor = new THREE.Color(SCENE_3D_CONFIG.colors.structuralMid);
-  const activeOrangeColor = new THREE.Color(SCENE_3D_CONFIG.colors.accentOrange);
-  const neutralEmissive = new THREE.Color(0x042317);
+
+  const neutralChipCol = new THREE.Color(SCENE_3D_CONFIG.colors.anodizedChip);
+  const activeOrangeCol = new THREE.Color(SCENE_3D_CONFIG.colors.accentOrange);
+  const neutralEmissive = new THREE.Color(0x031a11);
   const activeEmissive = new THREE.Color(SCENE_3D_CONFIG.colors.orangeEmissive);
-  const neutralDbColor = new THREE.Color(0x0a4f36);
-  const activeDbColor = new THREE.Color(0x18895b);
-  const ivoryColor = new THREE.Color(SCENE_3D_CONFIG.colors.ivoryLine);
-  const accentGreenColor = new THREE.Color(SCENE_3D_CONFIG.colors.accentGreen);
-  const submitIdleColor = new THREE.Color(0x167d53);
+  const neutralDbCol = new THREE.Color(0x144e39);
+  const activeDbCol = new THREE.Color(0x1d7c58);
+  const submitIdleCol = new THREE.Color(0x0f754d);
+  const accentGreenCol = new THREE.Color(SCENE_3D_CONFIG.colors.accentGreen);
+  const accentGreenSoftCol = new THREE.Color(SCENE_3D_CONFIG.colors.accentGreenSoft);
+  const barBaseCol = new THREE.Color(0x166d4a);
+  const titaniumCol = new THREE.Color(SCENE_3D_CONFIG.colors.titaniumTrim);
 
   const computeSceneCameraBounds = () => {
-    // Compute exact projected view-space bounds of the 3-layer stack + floating headroom
     const box = new THREE.Box3(
-      new THREE.Vector3(-2.45, SCENE_3D_CONFIG.elevations.data - 0.35, -2.45),
-      new THREE.Vector3(2.95, SCENE_3D_CONFIG.elevations.interface + 0.95, 2.45)
+      new THREE.Vector3(-2.5, SCENE_3D_CONFIG.elevations.data - 0.42, -2.5),
+      new THREE.Vector3(2.95, SCENE_3D_CONFIG.elevations.interface + 1.15, 2.5)
     );
     const corners = [
       new THREE.Vector3(box.min.x, box.min.y, box.min.z),
@@ -894,7 +1263,6 @@ export function createArchitectureScene(
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isNarrow ? 1.5 : 2));
     renderer.setSize(viewportW, viewportH, false);
 
-    // Fit orthographic frustum tightly to actual 3D scene bounds with zero clipping
     const fitHalfH = Math.max(bounds.halfH, bounds.halfW / aspect);
     const fitHalfW = fitHalfH * aspect;
     camera.left = -fitHalfW;
@@ -907,9 +1275,10 @@ export function createArchitectureScene(
   updateSize();
 
   const updateConnectors = (yI: number, yA: number, yD: number) => {
+    const plateT = SCENE_3D_CONFIG.plate.thickness;
     for (const c of cornerDashedLines) {
-      const yTop = c.segment === 'top' ? yI - 0.08 : yA - 0.08;
-      const yBot = c.segment === 'top' ? yA + 0.015 : yD + 0.015;
+      const yTop = c.segment === 'top' ? yI - plateT : yA - plateT;
+      const yBot = c.segment === 'top' ? yA : yD;
       c.positions[0] = c.x;
       c.positions[1] = yTop;
       c.positions[2] = c.z;
@@ -920,25 +1289,22 @@ export function createArchitectureScene(
       c.line.computeLineDistances();
     }
 
-    // Central conduit Interface -> API Gateway
-    pipeTop.positions[0] = 0;
-    pipeTop.positions[1] = yI - 0.06;
-    pipeTop.positions[2] = 0;
-    pipeTop.positions[3] = 0;
-    pipeTop.positions[4] = yA + 0.18;
-    pipeTop.positions[5] = 0;
-    (pipeTop.geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-    pipeTop.baseLine.computeLineDistances();
+    // Lock vertical 3D light conduits precisely between moving layers
+    const topStart = yI - plateT;
+    const topEnd = yA + 0.34;
+    const topLen = Math.max(0.1, topStart - topEnd);
+    conduitTop.baseMesh.scale.set(1, topLen, 1);
+    conduitTop.baseMesh.position.set(0, (topStart + topEnd) / 2, 0);
+    conduitTop.glowMesh.scale.set(1, topLen, 1);
+    conduitTop.glowMesh.position.set(0, (topStart + topEnd) / 2, 0);
 
-    // Central conduit API Gateway -> Data Cylinder top
-    pipeBot.positions[0] = 0;
-    pipeBot.positions[1] = yA - 0.08;
-    pipeBot.positions[2] = 0;
-    pipeBot.positions[3] = 0;
-    pipeBot.positions[4] = yD + dbTotalH + 0.03;
-    pipeBot.positions[5] = 0;
-    (pipeBot.geo.attributes.position as THREE.BufferAttribute).needsUpdate = true;
-    pipeBot.baseLine.computeLineDistances();
+    const botStart = yA - plateT;
+    const botEnd = yD + dbTotalH;
+    const botLen = Math.max(0.1, botStart - botEnd);
+    conduitBot.baseMesh.scale.set(1, botLen, 1);
+    conduitBot.baseMesh.position.set(0, (botStart + botEnd) / 2, 0);
+    conduitBot.glowMesh.scale.set(1, botLen, 1);
+    conduitBot.glowMesh.position.set(0, (botStart + botEnd) / 2, 0);
   };
 
   const projectLabels = (yI: number, yA: number, yD: number) => {
@@ -953,9 +1319,9 @@ export function createArchitectureScene(
     const aI = SCENE_3D_CONFIG.labelAnchors.interface;
     const aA = SCENE_3D_CONFIG.labelAnchors.api;
     const aD = SCENE_3D_CONFIG.labelAnchors.data;
-    labelWorldI.set(aI.x, yI, aI.z);
-    labelWorldA.set(aA.x, yA, aA.z);
-    labelWorldD.set(aD.x, yD, aD.z);
+    labelWorldI.set(aI.x, yI - 0.04, aI.z);
+    labelWorldA.set(aA.x, yA - 0.04, aA.z);
+    labelWorldD.set(aD.x, yD - 0.04, aD.z);
 
     onLabelsUpdate(
       {
@@ -968,16 +1334,16 @@ export function createArchitectureScene(
     );
   };
 
-  /* ───────────────────────── Master 14-Second Animation Controller ───────────────────────── */
+  /* ───────────────────────── Master 14-Second Synchronized Timeline ───────────────────────── */
 
   const applyTimelineState = (elapsedMs: number) => {
     const T = SCENE_3D_CONFIG.timeline;
     const cycleIndex = Math.floor(elapsedMs / T.durationMs);
-    const activeCubeIdx = cycleIndex % serviceCubes.length;
+    const activeChipIdx = cycleIndex % serviceChips.length;
     const activeSegIdx = cycleIndex % dbSegments.length;
     const t = (elapsedMs % T.durationMs) / T.durationMs;
 
-    // 1. Secondary Ambient Sinusoidal Float (subtle depth: 1.0 / 0.7 / 0.4)
+    // 1. Subtle Phase-Shifted Ambient Float (1.0 / 0.7 / 0.4)
     const fSpeed = SCENE_3D_CONFIG.float.speed;
     const yI =
       SCENE_3D_CONFIG.elevations.interface +
@@ -1008,8 +1374,8 @@ export function createArchitectureScene(
     const inP1 = t >= T.interfaceStart && t < T.interfaceEnd;
     const inputEnergy = inP1 ? plateauEnvelope(p1, 0.14, 0.78, 1.0) : 0;
 
-    inputBox.edgeMat.opacity = 0.68 + inputEnergy * 0.32;
-    inputBox.meshMat.emissiveIntensity = 0.25 + inputEnergy * 0.55;
+    inputTileMat.emissive.copy(accentGreenCol);
+    inputTileMat.emissiveIntensity = inputEnergy * 0.16;
 
     for (let i = 0; i < typingBars.length; i++) {
       const bar = typingBars[i];
@@ -1019,13 +1385,13 @@ export function createArchitectureScene(
       const holdFade = inP1 ? (p1 > 0.85 ? 1 - rangeProgress(p1, 0.85, 1.0) : 1) : 0;
       const val = grow * holdFade;
       bar.mesh.scale.x = Math.max(0.08, bar.maxW * (0.14 + val * 0.86));
-      bar.mat.opacity = 0.28 + val * 0.72;
+      bar.mat.opacity = 0.32 + val * 0.68;
     }
 
     const submitEnergy = inP1 ? bellPulse(rangeProgress(p1, 0.5, 0.98)) : 0;
-    submitBtn.meshMat.color.copy(submitIdleColor).lerp(activeOrangeColor, submitEnergy);
-    submitBtn.meshMat.emissive.copy(neutralEmissive).lerp(activeEmissive, submitEnergy * 0.8);
-    submitBtn.group.position.y = 0.016 - submitEnergy * 0.052;
+    submitMat.color.copy(submitIdleCol).lerp(activeOrangeCol, submitEnergy);
+    submitMat.emissive.copy(neutralEmissive).lerp(activeEmissive, submitEnergy * 0.85);
+    submitMesh.position.y = -submitEnergy * 0.075;
 
     const loadingActive = t >= 1.35 / 14.0 && t < 12.6 / 14.0;
     const loaderFade = loadingActive
@@ -1034,110 +1400,115 @@ export function createArchitectureScene(
           1 - rangeProgress(t, 12.1 / 14.0, 12.6 / 14.0)
         )
       : 0;
-    loaderMat.opacity = loaderFade * 0.88;
+    loaderMat.opacity = loaderFade * 0.92;
     loaderRing.rotation.y = elapsedMs * 0.0055;
 
-    // ── PHASE 2 (2.0–3.0s) & PHASE 8 (11.5–12.5s): Vertical Interface ↔ API Conduit ──
+    // ── PHASE 2 & 8: Vertical Interface ↔ API Conduit ──
     const pReqApi = rangeProgress(t, T.reqToApiStart, T.reqToApiEnd);
     const inReqApi = t >= T.reqToApiStart && t < T.reqToApiEnd;
     const pResUi = rangeProgress(t, T.resToUiStart, T.resToUiEnd);
     const inResUi = t >= T.resToUiStart && t < T.resToUiEnd;
-
-    pipeTop.glowMat.opacity = Math.max(
-      inReqApi ? bellPulse(pReqApi) * 0.8 : 0,
-      inResUi ? bellPulse(pResUi) * 0.85 : 0
+    conduitTop.glowMat.opacity = Math.max(
+      inReqApi ? bellPulse(pReqApi) * 0.68 : 0,
+      inResUi ? bellPulse(pResUi) * 0.72 : 0
     );
 
-    // ── PHASE 3 (3.0–5.0s) + PHASE 7 (10.0–11.5s): API Gateway & Active Service Cube ──
+    // ── PHASE 3 & 7: API Gateway & Selected Hardware Service Chip ──
     const pApiProc = rangeProgress(t, T.apiProcStart, T.apiProcEnd);
     const inApiProc = t >= T.apiProcStart && t < T.apiProcEnd;
     const pApiDone = rangeProgress(t, T.apiCompleteStart, T.apiCompleteEnd);
     const inApiDone = t >= T.apiCompleteStart && t < T.apiCompleteEnd;
 
-    const gatewayEnergy = Math.max(
+    const gwEnergy = Math.max(
       inReqApi ? rangeProgress(pReqApi, 0.7, 1.0) : 0,
       inApiProc ? bellPulse(rangeProgress(pApiProc, 0.0, 0.45)) : 0,
       inApiDone ? bellPulse(rangeProgress(pApiDone, 0.4, 1.0)) * 0.85 : 0
     );
-    gatewayPulseMat.opacity = gatewayEnergy * 0.88;
-    const gwScale = 1 + gatewayEnergy * 0.32;
-    gatewayPulse.scale.set(gwScale, gwScale, 1);
+    gwPulseMat.opacity = gwEnergy * 0.85;
+    const gwScale = 1 + gwEnergy * 0.28;
+    gwPulse.scale.set(gwScale, gwScale, 1);
+    gwCore.rotation.y = elapsedMs * 0.0018;
+    gwCoreMat.emissiveIntensity = 0.65 + gwEnergy * 1.1;
 
-    // Selected service cube stays elevated & illuminated in orange from Phase 3 through Phase 7
-    const cubeSpan = rangeProgress(t, T.apiProcStart + 0.03, T.apiCompleteEnd - 0.01);
-    const cubeActiveWindow = t >= T.apiProcStart + 0.03 && t <= T.apiCompleteEnd - 0.01;
-    const selectedCubeMix = reducedMotion
+    const chipSpan = rangeProgress(t, T.apiProcStart + 0.03, T.apiCompleteEnd - 0.01);
+    const chipActiveWindow = t >= T.apiProcStart + 0.03 && t <= T.apiCompleteEnd - 0.01;
+    const selectedChipMix = reducedMotion
       ? 1
-      : cubeActiveWindow
-        ? plateauEnvelope(cubeSpan, 0.14, 0.78, 1.0)
+      : chipActiveWindow
+        ? plateauEnvelope(chipSpan, 0.14, 0.78, 1.0)
         : 0;
 
-    for (let i = 0; i < serviceCubes.length; i++) {
-      const c = serviceCubes[i];
-      const mix = i === activeCubeIdx ? selectedCubeMix : 0;
-      c.meshMat.color.copy(neutralCubeColor).lerp(activeOrangeColor, mix);
-      c.meshMat.emissive.copy(neutralEmissive).lerp(activeEmissive, mix * 0.92);
-      c.meshMat.opacity = 0.76 + mix * 0.22;
-      c.group.position.y = 0.018 + mix * 0.3;
+    for (let i = 0; i < serviceChips.length; i++) {
+      const c = serviceChips[i];
+      const mix = i === activeChipIdx ? selectedChipMix : 0;
+      c.bodyMat.color.copy(neutralChipCol).lerp(activeOrangeCol, mix);
+      c.bodyMat.emissive.copy(neutralEmissive).lerp(activeEmissive, mix * 0.88);
+      c.group.position.y = mix * 0.26;
       c.routeGlowMat.opacity = mix * 0.92;
-      c.innerCoreMat.opacity = mix * 0.72;
+      c.capRingMat.emissive.copy(activeOrangeCol);
+      c.capRingMat.emissiveIntensity = mix * 0.55;
+      c.ledMat.color.copy(accentGreenSoftCol).lerp(activeOrangeCol, mix);
+      c.ledMat.emissive.copy(accentGreenCol).lerp(activeOrangeCol, mix);
+      c.ledMat.emissiveIntensity = 0.5 + mix * 1.2;
       if (mix > 0.02) {
-        c.innerCore.rotation.y = elapsedMs * 0.0028;
-        c.innerCore.rotation.x = elapsedMs * 0.0017;
+        c.capRing.rotation.z = elapsedMs * 0.003;
       }
     }
 
-    // ── PHASE 4 (5.0–6.0s) & PHASE 6 (9.0–10.0s): Vertical API ↔ Data Conduit ──
+    // ── PHASE 4 & 6: Vertical API ↔ Data Conduit ──
     const pReqData = rangeProgress(t, T.reqToDataStart, T.reqToDataEnd);
     const inReqData = t >= T.reqToDataStart && t < T.reqToDataEnd;
     const pResApi = rangeProgress(t, T.resToApiStart, T.resToApiEnd);
     const inResApi = t >= T.resToApiStart && t < T.resToApiEnd;
-
-    pipeBot.glowMat.opacity = Math.max(
-      inReqData ? bellPulse(pReqData) * 0.82 : 0,
-      inResApi ? bellPulse(pResApi) * 0.85 : 0
+    conduitBot.glowMat.opacity = Math.max(
+      inReqData ? bellPulse(pReqData) * 0.68 : 0,
+      inResApi ? bellPulse(pResApi) * 0.72 : 0
     );
 
-    // ── PHASE 5 (6.0–9.0s): Database Segment Highlight, Scan Ring & Flanking Server Read/Write ──
+    // ── PHASE 5 (6.0–9.0s): Database Platter Highlight, Scan Ring & Server Read/Write ──
     const pDb = rangeProgress(t, T.dbProcStart, T.dbProcEnd);
     const inDb = t >= T.dbProcStart && t < T.dbProcEnd;
     const dbEnergy = inDb ? plateauEnvelope(pDb, 0.12, 0.82, 1.0) : 0;
 
     for (let i = 0; i < dbSegments.length; i++) {
       const seg = dbSegments[i];
-      const segMix = i === activeSegIdx ? dbEnergy : dbEnergy * 0.18;
-      seg.mat.color.copy(neutralDbColor).lerp(activeDbColor, segMix);
-      seg.mat.emissive.copy(neutralEmissive).lerp(activeEmissive, i === activeSegIdx ? dbEnergy * 0.42 : 0);
-      seg.edgeMat.opacity = 0.84 + segMix * 0.16;
+      const isTarget = i === activeSegIdx;
+      const segMix = isTarget ? dbEnergy : dbEnergy * 0.18;
+      seg.mat.color.copy(neutralDbCol).lerp(activeDbCol, segMix);
+      seg.mat.emissive.copy(neutralEmissive).lerp(activeEmissive, isTarget ? dbEnergy * 0.45 : 0);
+      seg.collarMat.color.copy(titaniumCol).lerp(activeOrangeCol, isTarget ? dbEnergy * 0.75 : 0);
+      seg.collarMat.emissive.copy(activeOrangeCol);
+      seg.collarMat.emissiveIntensity = isTarget ? dbEnergy * 0.55 : 0;
     }
 
     if (inDb) {
       const activeSeg = dbSegments[activeSegIdx];
       scanRingMat.opacity = bellPulse(pDb) * 0.92;
-      scanRing.position.y = activeSeg.centerY + Math.sin(pDb * Math.PI * 2) * (segH * 0.36);
+      scanRing.position.y = activeSeg.centerY + Math.sin(pDb * Math.PI * 2) * (segH * 0.34);
       scanRing.rotation.y = pDb * Math.PI * 4.5;
     } else {
       scanRingMat.opacity = 0;
     }
 
-    // Sequential server LED activation + read/write micro-packets shuttling DB ↔ Servers
     for (let sIdx = 0; sIdx < serverRuntimes.length; sIdx++) {
       const srv = serverRuntimes[sIdx];
       const srvPulse = inDb
         ? bellPulse(rangeProgress(pDb, sIdx * 0.14, Math.min(1, 0.78 + sIdx * 0.16)))
         : 0;
-      srv.routeGlowMat.opacity = srvPulse * 0.85;
+      srv.routeGlowMat.opacity = srvPulse * 0.88;
 
       for (let l = 0; l < srv.ledMats.length; l++) {
         const lm = srv.ledMats[l];
         if (inDb) {
           const ledU = rangeProgress(pDb, 0.08 + l * 0.18 + sIdx * 0.06, 0.65 + l * 0.12);
           const lit = bellPulse(clamp01(ledU));
-          lm.color.copy(ivoryColor).lerp(activeOrangeColor, lit);
-          lm.opacity = 0.35 + lit * 0.65;
+          lm.color.copy(accentGreenSoftCol).lerp(activeOrangeCol, lit);
+          lm.emissive.copy(accentGreenCol).lerp(activeOrangeCol, lit);
+          lm.emissiveIntensity = 0.35 + lit * 1.4;
         } else {
-          lm.color.copy(ivoryColor);
-          lm.opacity = 0.35;
+          lm.color.copy(accentGreenSoftCol);
+          lm.emissive.copy(accentGreenCol);
+          lm.emissiveIntensity = 0.35;
         }
       }
     }
@@ -1154,8 +1525,8 @@ export function createArchitectureScene(
         return;
       }
       const localU = rangeProgress(pDb, startU, endU);
-      // Shuttle out to server (0..0.5) and back to database (0.5..1.0)
-      const pingPong = localU < 0.5 ? easeInOutCubic(localU * 2) : 1 - easeInOutCubic((localU - 0.5) * 2);
+      const pingPong =
+        localU < 0.5 ? easeInOutCubic(localU * 2) : 1 - easeInOutCubic((localU - 0.5) * 2);
       samplePath3D(srv.routePointsLocal, pingPong, scratchPkt);
       pkt.group.position.set(scratchPkt.x, yD + scratchPkt.y, scratchPkt.z);
       pkt.group.lookAt(camera.position);
@@ -1170,10 +1541,9 @@ export function createArchitectureScene(
     updateDbMicroPacket(dbPacketA, serverRuntimes[0], 0.12, 0.82);
     updateDbMicroPacket(dbPacketB, serverRuntimes[1], 0.24, 0.92);
 
-    // ── PHASE 9 (12.5–14.0s): Interface Chart & Content Row Result Update (Seamless Loop) ──
+    // ── PHASE 9 (12.5–14.0s): Interface Live 3D Chart & Result Rows Update ──
     const pUiUp = rangeProgress(t, T.uiUpdateStart, T.uiUpdateEnd);
     const inUiUp = t >= T.uiUpdateStart && t <= T.uiUpdateEnd;
-    const uiUpEnv = inUiUp ? plateauEnvelope(pUiUp, 0.22, 0.62, 1.0) : 0;
 
     for (let i = 0; i < chartBars.length; i++) {
       const b = chartBars[i];
@@ -1186,7 +1556,10 @@ export function createArchitectureScene(
           )
         : 0;
       b.mesh.scale.y = b.baseH + (b.targetH - b.baseH) * staggered;
-      b.mat.color.copy(ivoryColor).lerp(i === 3 ? activeOrangeColor : accentGreenColor, staggered * 0.85);
+      b.mat.color
+        .copy(i === 3 ? accentGreenCol : barBaseCol)
+        .lerp(i === 3 ? activeOrangeCol : accentGreenSoftCol, staggered * 0.9);
+      b.mat.emissiveIntensity = 0.2 + staggered * 0.65;
     }
 
     for (let i = 0; i < resultRows.length; i++) {
@@ -1194,41 +1567,42 @@ export function createArchitectureScene(
       const rowPulse = inUiUp
         ? bellPulse(clamp01(rangeProgress(pUiUp, i * 0.12, Math.min(1, 0.68 + i * 0.12))))
         : 0;
-      r.mat.emissive.copy(neutralEmissive).lerp(accentGreenColor, rowPulse * 0.65);
-      r.group.position.y = 0.016 + rowPulse * 0.032;
+      r.group.position.y = rowPulse * 0.055;
+      r.badgeMat.color.copy(accentGreenCol).lerp(activeOrangeCol, rowPulse * 0.85);
+      r.badgeMat.emissiveIntensity = 0.2 + rowPulse * 1.1;
+      r.tileMat.emissive.copy(accentGreenCol);
+      r.tileMat.emissiveIntensity = rowPulse * 0.12;
     }
 
-    // Hero card subtle completion highlight
-    heroCard.edgeMat.opacity = 0.72 + uiUpEnv * 0.28;
-
-    // ── MAIN REQUEST / RESPONSE PACKET 3D TRAJECTORY ──
-    const activeCube = serviceCubes[activeCubeIdx];
+    // ── MAIN REQUEST / RESPONSE 3D PACKET ──
+    const activeChip = serviceChips[activeChipIdx];
     let pktOpacity = 0;
     let pktOrange = false;
 
     if (!reducedMotion) {
+      const plateT = SCENE_3D_CONFIG.plate.thickness;
       if (inReqApi) {
         const u = easeInOutCubic(pReqApi);
-        scratchV1.set(0, yI - 0.04, 0);
-        scratchV2.set(0, yA + 0.18, 0);
+        scratchV1.set(0, yI - plateT, 0);
+        scratchV2.set(0, yA + 0.36, 0);
         scratchPkt.lerpVectors(scratchV1, scratchV2, u);
         pktOpacity = Math.min(1, bellPulse(pReqApi) * 2.4);
         pktOrange = u > 0.5;
       } else if (inApiProc && pApiProc < 0.72) {
         const u = easeInOutCubic(rangeProgress(pApiProc, 0.0, 0.72));
-        samplePath3D(activeCube.routePointsLocal, u, scratchPkt);
+        samplePath3D(activeChip.routePointsLocal, u, scratchPkt);
         scratchPkt.y += yA;
         pktOpacity = pApiProc > 0.58 ? 1 - rangeProgress(pApiProc, 0.58, 0.72) : 1;
         pktOrange = true;
       } else if (inReqData) {
         if (pReqData < 0.34) {
           const u = 1 - easeInOutCubic(rangeProgress(pReqData, 0.0, 0.34));
-          samplePath3D(activeCube.routePointsLocal, u, scratchPkt);
+          samplePath3D(activeChip.routePointsLocal, u, scratchPkt);
           scratchPkt.y += yA;
           pktOpacity = rangeProgress(pReqData, 0.0, 0.12);
         } else {
           const u = easeInOutCubic(rangeProgress(pReqData, 0.34, 1.0));
-          scratchV1.set(0, yA - 0.04, 0);
+          scratchV1.set(0, yA - plateT, 0);
           scratchV2.set(0, yD + dbTotalH + 0.04, 0);
           scratchPkt.lerpVectors(scratchV1, scratchV2, u);
           pktOpacity = pReqData > 0.88 ? 1 - rangeProgress(pReqData, 0.88, 1.0) : 1;
@@ -1237,14 +1611,14 @@ export function createArchitectureScene(
       } else if (inResApi) {
         const u = easeInOutCubic(pResApi);
         scratchV1.set(0, yD + dbTotalH + 0.04, 0);
-        scratchV2.set(0, yA + 0.18, 0);
+        scratchV2.set(0, yA + 0.36, 0);
         scratchPkt.lerpVectors(scratchV1, scratchV2, u);
         pktOpacity = Math.min(1, bellPulse(pResApi) * 2.5);
         pktOrange = false;
       } else if (inResUi) {
         const u = easeInOutCubic(pResUi);
-        scratchV1.set(0, yA + 0.18, 0);
-        scratchV2.set(0, yI - 0.04, 0);
+        scratchV1.set(0, yA + 0.36, 0);
+        scratchV2.set(0, yI - plateT, 0);
         scratchPkt.lerpVectors(scratchV1, scratchV2, u);
         pktOpacity = Math.min(1, bellPulse(pResUi) * 2.5);
         pktOrange = false;
@@ -1252,7 +1626,7 @@ export function createArchitectureScene(
     }
 
     mainPacket.coreMat.opacity = pktOpacity;
-    mainPacket.haloMat.opacity = pktOpacity * 0.72;
+    mainPacket.haloMat.opacity = pktOpacity * 0.75;
     if (pktOpacity > 0.01) {
       mainPacket.group.position.copy(scratchPkt);
       mainPacket.group.lookAt(camera.position);
@@ -1261,7 +1635,6 @@ export function createArchitectureScene(
       mainPacket.haloMat.color.setHex(col);
     }
 
-    // Update projected 2D coordinates for crisp vector layer labels
     projectLabels(yI, yA, yD);
   };
 
@@ -1270,8 +1643,8 @@ export function createArchitectureScene(
   let inView = true;
   let disposed = false;
   let lastTs = 0;
-  // Start slightly into Cycle 0 (~3.6s) so on initial first paint the iconic active orange API cube is immediately recognizable, then smoothly flows through the full 14s continuous cycle!
-  let elapsedMs = 3600;
+  // Start into Cycle 0 (~3.8s) so active orange API chip is immediately visible on load
+  let elapsedMs = 3800;
 
   const renderOnce = () => {
     if (disposed) return;
@@ -1305,9 +1678,7 @@ export function createArchitectureScene(
   const io = new IntersectionObserver(
     ([entry]) => {
       inView = !!entry?.isIntersecting;
-      if (inView) {
-        lastTs = 0;
-      }
+      if (inView) lastTs = 0;
     },
     { rootMargin: '140px 0px' }
   );
@@ -1320,7 +1691,6 @@ export function createArchitectureScene(
   };
   canvas.addEventListener('webglcontextlost', handleContextLost);
 
-  // Initial synchronous frame + start continuous render loop
   renderOnce();
   if (!reducedMotion) {
     rafId = requestAnimationFrame(loop);
@@ -1355,6 +1725,10 @@ export function createArchitectureScene(
           mat.dispose();
         }
       });
+      microGrainTex.dispose();
+      brushedMetalTex.dispose();
+      contactAoTex.dispose();
+      envRT.dispose();
       renderer.dispose();
     },
   };
