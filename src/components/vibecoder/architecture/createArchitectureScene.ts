@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {
   API_SERVICE_CUBES,
+  type ArchLayerId,
   DATA_DB_SPEC,
   DATA_SERVER_UNITS,
   SCENE_3D_CONFIG,
@@ -24,6 +25,7 @@ export interface ArchitectureScene3DOptions {
   container: HTMLElement;
   reducedMotion: boolean;
   onLabelsUpdate?: (coords: ProjectedLabelCoords, width: number, height: number) => void;
+  onHoverLayerChange?: (layer: ArchLayerId | null) => void;
   onContextLost?: () => void;
 }
 
@@ -115,7 +117,7 @@ function createSeededRand(seed: number) {
   };
 }
 
-/** Fine matte ceramic / anodized bead-blasted micro-grain bump + roughness map */
+/** Dual-frequency tactile stoneware / matte PBT ceramic micro-grain bump + roughness map */
 function createMicroGrainTexture(size = 128): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = size;
@@ -123,23 +125,75 @@ function createMicroGrainTexture(size = 128): THREE.CanvasTexture {
   const ctx = c.getContext('2d')!;
   const img = ctx.createImageData(size, size);
   const rand = createSeededRand(13372026);
+  for (let y = 0; y < size; y++) {
+    for (let x = 0; x < size; x++) {
+      const i = (y * size + x) * 4;
+      // Combine fine tactile grit + subtle organic ceramic micro-undulation
+      const coarse = Math.sin(x * 0.18) * Math.cos(y * 0.18) * 10;
+      const fine = (rand() - 0.5) * 48;
+      const pore = rand() > 0.965 ? -26 : 0;
+      const v = Math.max(72, Math.min(188, Math.floor(132 + coarse + fine + pore)));
+      img.data[i] = v;
+      img.data[i + 1] = v;
+      img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  const tex = new THREE.CanvasTexture(c);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(3.5, 3.5);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+/** Satin anodized PCB texture with fine bead-blast + subtle etched diagonal micro-traces */
+function createPcbAnodizedTexture(size = 128): THREE.CanvasTexture {
+  const c = document.createElement('canvas');
+  c.width = size;
+  c.height = size;
+  const ctx = c.getContext('2d')!;
+  const img = ctx.createImageData(size, size);
+  const rand = createSeededRand(42422026);
   for (let i = 0; i < img.data.length; i += 4) {
-    const v = Math.floor(118 + rand() * 34);
+    const v = Math.floor(114 + rand() * 34);
     img.data[i] = v;
     img.data[i + 1] = v;
     img.data[i + 2] = v;
     img.data[i + 3] = 255;
   }
   ctx.putImageData(img, 0, 0);
+  // Subtle etched PCB circuit trace channels catching oblique specular light
+  ctx.strokeStyle = 'rgba(176, 176, 176, 0.36)';
+  ctx.lineWidth = 1;
+  const step = Math.max(12, Math.floor(size / 8));
+  for (let k = -size; k < size * 2; k += step) {
+    ctx.beginPath();
+    ctx.moveTo(k, 0);
+    ctx.lineTo(k + size * 0.5, size * 0.5);
+    ctx.lineTo(k + size * 0.5, size);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(195, 195, 195, 0.42)';
+  for (let y = step / 2; y < size; y += step) {
+    for (let x = step / 2; x < size; x += step) {
+      if ((x + y) % (step * 2) < step) {
+        ctx.beginPath();
+        ctx.arc(x, y, 1.3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3, 3);
+  tex.repeat.set(2.5, 2.5);
   tex.needsUpdate = true;
   return tex;
 }
 
-/** Directional brushed-metal texture for anodized chassis & metallic database platters */
+/** Directional CNC lathe brushed-metal texture for gunmetal database platters & server blades */
 function createBrushedMetalTexture(size = 128): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = size;
@@ -149,19 +203,19 @@ function createBrushedMetalTexture(size = 128): THREE.CanvasTexture {
   ctx.fillStyle = '#808080';
   ctx.fillRect(0, 0, size, size);
   for (let y = 0; y < size; y++) {
-    const base = 112 + Math.floor(rand() * 32);
+    const base = 104 + Math.floor(rand() * 44);
     ctx.fillStyle = `rgb(${base},${base},${base})`;
     ctx.fillRect(0, y, size, 1);
-    if (rand() > 0.65) {
-      const streak = 148 + Math.floor(rand() * 24);
-      ctx.fillStyle = `rgba(${streak},${streak},${streak},0.35)`;
-      ctx.fillRect(Math.floor(rand() * size * 0.4), y, Math.floor(size * (0.3 + rand() * 0.5)), 1);
+    if (rand() > 0.55) {
+      const streak = 152 + Math.floor(rand() * 34);
+      ctx.fillStyle = `rgba(${streak},${streak},${streak},0.42)`;
+      ctx.fillRect(Math.floor(rand() * size * 0.35), y, Math.floor(size * (0.35 + rand() * 0.5)), 1);
     }
   }
   const tex = new THREE.CanvasTexture(c);
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 2);
+  tex.repeat.set(2.5, 2);
   tex.needsUpdate = true;
   return tex;
 }
@@ -232,7 +286,7 @@ function createBeveledBlockGeometry(
   return geo;
 }
 
-/** Build a sculpted solid 3D platform slab with engraved blueprint grid & top chamfer catchlight */
+/** Build a sculpted solid 3D platform slab with engraved blueprint grid, machined corner fasteners & top chamfer catchlight */
 function createSculptedPlate(opts: {
   color: number;
   rimLineColor: number;
@@ -243,6 +297,9 @@ function createSculptedPlate(opts: {
   metalness: number;
   bumpMap: THREE.Texture;
   bumpScale: number;
+  fastenerColor?: number;
+  fastenerRecessColor?: number;
+  layerId?: ArchLayerId;
 }): THREE.Group {
   const { width, depth, cornerRadius, thickness } = SCENE_3D_CONFIG.plate;
   const group = new THREE.Group();
@@ -258,12 +315,15 @@ function createSculptedPlate(opts: {
     bumpMap: opts.bumpMap,
     bumpScale: opts.bumpScale,
     roughnessMap: opts.bumpMap,
-    envMapIntensity: 1.15,
+    envMapIntensity: 1.18,
   });
 
   const slabMesh = new THREE.Mesh(slabGeo, slabMat);
   slabMesh.receiveShadow = true;
   slabMesh.castShadow = true;
+  if (opts.layerId) {
+    slabMesh.userData = { layer: opts.layerId };
+  }
   group.add(slabMesh);
 
   // Subtle engraved technical grid on upper surface (like machined ceramic/anodized board)
@@ -296,6 +356,28 @@ function createSculptedPlate(opts: {
     })
   );
   group.add(rimLine);
+
+  // 4 precision machined corner standoff fasteners (gives tactile industrial macro-realism)
+  const collarGeo = new THREE.CylinderGeometry(0.088, 0.095, 0.014, 14);
+  const collarMat = new THREE.MeshStandardMaterial({
+    color: opts.fastenerRecessColor ?? 0x161c1a,
+    roughness: 0.48,
+    metalness: 0.55,
+  });
+  const screwGeo = new THREE.CylinderGeometry(0.056, 0.056, 0.022, 6);
+  const screwMat = new THREE.MeshStandardMaterial({
+    color: opts.fastenerColor ?? SCENE_3D_CONFIG.colors.titaniumTrim,
+    roughness: 0.24,
+    metalness: 0.84,
+  });
+  for (const pillar of SCENE_3D_CONFIG.cornerPillars) {
+    const collar = new THREE.Mesh(collarGeo, collarMat);
+    collar.position.set(pillar.x, 0.007, pillar.z);
+    group.add(collar);
+    const screw = new THREE.Mesh(screwGeo, screwMat);
+    screw.position.set(pillar.x, 0.013, pillar.z);
+    group.add(screw);
+  }
 
   return group;
 }
@@ -433,7 +515,7 @@ function createPacketOrb(scale = 1): {
 export function createArchitectureScene(
   options: ArchitectureScene3DOptions
 ): ArchitectureScene3DHandle {
-  const { canvas, container, onLabelsUpdate, onContextLost } = options;
+  const { canvas, container, onLabelsUpdate, onHoverLayerChange, onContextLost } = options;
   let reducedMotion = options.reducedMotion;
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
 
@@ -464,9 +546,11 @@ export function createArchitectureScene(
     scene.environment = envRT.texture;
   }
 
-  // Shared procedural surface textures (tileable 64px maps are 4x faster to synthesize & identical on screen)
-  const microGrainTex = createMicroGrainTexture(64);
-  const brushedMetalTex = createBrushedMetalTexture(64);
+  // Shared procedural surface textures (128px on desktop for crisp tactile realism, 64px on mobile)
+  const texRes = liteQuality ? 64 : 128;
+  const microGrainTex = createMicroGrainTexture(texRes);
+  const pcbAnodizedTex = createPcbAnodizedTexture(texRes);
+  const brushedMetalTex = createBrushedMetalTexture(texRes);
   const contactAoTex = createContactShadowTexture(64);
 
   // OrthographicCamera with mathematically consistent isometric projection
@@ -518,13 +602,16 @@ export function createArchitectureScene(
     createSculptedPlate({
       color: SCENE_3D_CONFIG.colors.ivoryCeramic,
       rimLineColor: 0xffffff,
-      rimLineOpacity: 0.65,
-      gridColor: 0xc8bfa9,
-      gridOpacity: 0.34,
-      roughness: 0.52,
+      rimLineOpacity: 0.72,
+      gridColor: 0xc5bba4,
+      gridOpacity: 0.36,
+      roughness: 0.56,
       metalness: 0.04,
       bumpMap: microGrainTex,
-      bumpScale: 0.006,
+      bumpScale: 0.012,
+      fastenerColor: 0xc4bca8,
+      fastenerRecessColor: 0xd9d0be,
+      layerId: 'interface',
     })
   );
 
@@ -787,13 +874,16 @@ export function createArchitectureScene(
     createSculptedPlate({
       color: SCENE_3D_CONFIG.colors.anodizedMid,
       rimLineColor: SCENE_3D_CONFIG.colors.ivoryLine,
-      rimLineOpacity: 0.36,
-      gridColor: 0x2a7a5a,
-      gridOpacity: 0.22,
+      rimLineOpacity: 0.4,
+      gridColor: 0x30916b,
+      gridOpacity: 0.25,
       roughness: 0.34,
-      metalness: 0.36,
-      bumpMap: brushedMetalTex,
-      bumpScale: 0.008,
+      metalness: 0.34,
+      bumpMap: pcbAnodizedTex,
+      bumpScale: 0.013,
+      fastenerColor: SCENE_3D_CONFIG.colors.titaniumTrim,
+      fastenerRecessColor: 0x052016,
+      layerId: 'api',
     })
   );
 
@@ -940,6 +1030,12 @@ export function createArchitectureScene(
 
     apiGroup.add(chipGroup);
 
+    // Tag all meshes inside this API chip for direct click/hover raycast inspection
+    const chipIndex = serviceChips.length;
+    chipGroup.traverse((obj) => {
+      obj.userData = { layer: 'api' as ArchLayerId, chipIdx: chipIndex };
+    });
+
     serviceChips.push({
       spec,
       group: chipGroup,
@@ -953,7 +1049,8 @@ export function createArchitectureScene(
   }
 
   /* ═══════════════════════════════════════════════════════════════════════════
-     LAYER 3 — DATA (Dark Anodized Chassis + Brushed Metallic DB Platters + Servers)
+     LAYER 3 — DATA (Matte Terracotta-Orange Plate matching Keyboard Enter Key
+     + Dark CNC-Brushed Gunmetal Database Platters & Industrial Server Racks)
      ═══════════════════════════════════════════════════════════════════════════ */
   const dataGroup = new THREE.Group();
   dataGroup.position.y = SCENE_3D_CONFIG.elevations.data;
@@ -961,30 +1058,40 @@ export function createArchitectureScene(
 
   dataGroup.add(
     createSculptedPlate({
-      color: SCENE_3D_CONFIG.colors.anodizedDark,
-      rimLineColor: SCENE_3D_CONFIG.colors.ivoryLine,
-      rimLineOpacity: 0.28,
-      gridColor: 0x22664b,
-      gridOpacity: 0.18,
-      roughness: 0.38,
-      metalness: 0.4,
-      bumpMap: brushedMetalTex,
-      bumpScale: 0.009,
+      color: SCENE_3D_CONFIG.colors.terracottaPlate,
+      rimLineColor: SCENE_3D_CONFIG.colors.terracottaRim,
+      rimLineOpacity: 0.48,
+      gridColor: SCENE_3D_CONFIG.colors.terracottaGrid,
+      gridOpacity: 0.32,
+      roughness: 0.48,
+      metalness: 0.14,
+      bumpMap: microGrainTex,
+      bumpScale: 0.015,
+      fastenerColor: SCENE_3D_CONFIG.colors.copperTrim,
+      fastenerRecessColor: 0x5c240e,
+      layerId: 'data',
     })
   );
 
-  // Central 3-Platter Brushed Metallic Database Cylinder with Recessed Dark Collars
+  // Dark bronze-gunmetal conduit pipe material tailored for terracotta chassis contrast
+  const dataConduitBaseMat = new THREE.MeshStandardMaterial({
+    color: SCENE_3D_CONFIG.colors.conduitBronze,
+    roughness: 0.32,
+    metalness: 0.62,
+  });
+
+  // Central 3-Platter CNC-Brushed Gunmetal Database Cylinder with Copper-Gold Trim Collars
   const { radius: dbR, segmentHeight: segH, segmentGap: segGap, segments: segCount } = DATA_DB_SPEC;
   const dbTotalH = segCount * segH + (segCount - 1) * segGap;
-  addContactShadow(dataGroup, dbR * 2.15, dbR * 2.15, 0, 0, contactAoTex, 0.72);
+  addContactShadow(dataGroup, dbR * 2.2, dbR * 2.2, 0, 0, contactAoTex, 0.76);
 
-  // Inner dark metallic core shaft connecting the 3 platters
+  // Inner recessed dark metallic core shaft connecting the 3 platters
   const dbCoreShaft = new THREE.Mesh(
     new THREE.CylinderGeometry(dbR * 0.84, dbR * 0.84, dbTotalH - 0.04, 36),
     new THREE.MeshStandardMaterial({
-      color: 0x041a12,
-      roughness: 0.4,
-      metalness: 0.6,
+      color: 0x0c100f,
+      roughness: 0.38,
+      metalness: 0.68,
     })
   );
   dbCoreShaft.position.y = dbTotalH / 2;
@@ -999,7 +1106,7 @@ export function createArchitectureScene(
   for (let i = 0; i < segCount; i++) {
     const segCenterY = segH / 2 + i * (segH + segGap);
 
-    // Beveled metallic storage platter (LatheGeometry for smooth rounded top/bottom chamfers!)
+    // Beveled CNC-brushed gunmetal storage platter
     const bevel = 0.032;
     const lathePts = [
       new THREE.Vector2(0, -segH / 2),
@@ -1009,32 +1116,34 @@ export function createArchitectureScene(
       new THREE.Vector2(dbR - bevel, segH / 2),
       new THREE.Vector2(0, segH / 2),
     ];
-    const platterGeo = new THREE.LatheGeometry(lathePts, 48);
+    const platterGeo = new THREE.LatheGeometry(lathePts, 44);
     const platterMat = new THREE.MeshStandardMaterial({
-      color: 0x144e39,
-      emissive: 0x031a11,
-      emissiveIntensity: 0.2,
+      color: SCENE_3D_CONFIG.colors.gunmetalPlatter,
+      emissive: 0x160a04,
+      emissiveIntensity: 0.16,
       roughness: 0.28,
-      metalness: 0.56,
+      metalness: 0.64,
       bumpMap: brushedMetalTex,
-      bumpScale: 0.007,
+      bumpScale: 0.014,
+      roughnessMap: brushedMetalTex,
     });
     const platterMesh = new THREE.Mesh(platterGeo, platterMat);
     platterMesh.position.y = segCenterY;
     platterMesh.castShadow = true;
     platterMesh.receiveShadow = true;
+    platterMesh.userData = { layer: 'data' as ArchLayerId };
     dataGroup.add(platterMesh);
 
-    // Brushed titanium trim ring seated on the upper chamfer of each platter
+    // Warm brushed copper-gold trim ring seated on the upper chamfer of each platter
     const collarMat = new THREE.MeshStandardMaterial({
-      color: SCENE_3D_CONFIG.colors.titaniumTrim,
+      color: SCENE_3D_CONFIG.colors.copperTrim,
       emissive: 0x000000,
       emissiveIntensity: 0,
       roughness: 0.22,
-      metalness: 0.78,
+      metalness: 0.82,
     });
     const collarRing = new THREE.Mesh(
-      new THREE.TorusGeometry(dbR - 0.012, 0.015, 10, 48),
+      new THREE.TorusGeometry(dbR - 0.012, 0.016, 10, 44),
       collarMat
     );
     collarRing.rotation.x = Math.PI / 2;
@@ -1044,27 +1153,27 @@ export function createArchitectureScene(
     dbSegments.push({ mat: platterMat, collarMat, centerY: segCenterY });
   }
 
-  // Brushed metallic concentric cap hub on top of DB
+  // Brushed copper-ivory concentric cap hub on top of DB
   const topCapRing = new THREE.Mesh(
     new THREE.TorusGeometry(dbR * 0.52, 0.018, 10, 36),
     new THREE.MeshStandardMaterial({
-      color: SCENE_3D_CONFIG.colors.ivoryLine,
-      roughness: 0.25,
-      metalness: 0.72,
+      color: SCENE_3D_CONFIG.colors.terracottaRim,
+      roughness: 0.24,
+      metalness: 0.78,
     })
   );
   topCapRing.rotation.x = Math.PI / 2;
   topCapRing.position.y = dbTotalH + 0.008;
   dataGroup.add(topCapRing);
 
-  // Active 3D Cylindrical Scan Ring sweeping around active storage platter
-  const scanRingGeo = new THREE.TorusGeometry(dbR + 0.05, 0.026, 12, 48, Math.PI * 1.15);
+  // Active 3D Cylindrical Scan Ring sweeping around active storage platter (crisp warm ivory-gold against dark gunmetal)
+  const scanRingGeo = new THREE.TorusGeometry(dbR + 0.055, 0.026, 12, 44, Math.PI * 1.18);
   scanRingGeo.rotateX(Math.PI / 2);
   const scanRingMat = new THREE.MeshStandardMaterial({
-    color: SCENE_3D_CONFIG.colors.accentOrange,
+    color: SCENE_3D_CONFIG.colors.packetIvory,
     emissive: SCENE_3D_CONFIG.colors.accentOrange,
-    emissiveIntensity: 0.9,
-    roughness: 0.2,
+    emissiveIntensity: 0.95,
+    roughness: 0.18,
     transparent: true,
     opacity: 0,
   });
@@ -1072,7 +1181,7 @@ export function createArchitectureScene(
   scanRing.position.y = dbSegments[1].centerY;
   dataGroup.add(scanRing);
 
-  // Two Sculpted Beveled Server Rack Towers + Physical 3D Storage Conduits + Sequential LEDs
+  // Two Sculpted Gunmetal Server Rack Towers + Rack Handles + Physical Storage Conduits + Sequential LEDs
   interface ServerRuntime {
     routePointsLocal: THREE.Vector3[];
     routeGlowMat: THREE.MeshStandardMaterial;
@@ -1080,53 +1189,76 @@ export function createArchitectureScene(
   }
   const serverRuntimes: ServerRuntime[] = [];
   const ledGeo = new THREE.SphereGeometry(0.034, 10, 10);
+  const handleMat = new THREE.MeshStandardMaterial({
+    color: SCENE_3D_CONFIG.colors.copperTrim,
+    roughness: 0.24,
+    metalness: 0.82,
+  });
 
   for (const srv of DATA_SERVER_UNITS) {
     const routeGlowMat = new THREE.MeshStandardMaterial({
-      color: SCENE_3D_CONFIG.colors.accentOrange,
-      emissive: SCENE_3D_CONFIG.colors.accentOrange,
-      emissiveIntensity: 0.85,
+      color: SCENE_3D_CONFIG.colors.packetIvory,
+      emissive: SCENE_3D_CONFIG.colors.packetIvory,
+      emissiveIntensity: 0.9,
       roughness: 0.2,
       transparent: true,
       opacity: 0,
     });
-    const pipes = createConduitPipeNetwork(srv.route, 0.036, 0.026, conduitBaseMat, routeGlowMat);
+    const pipes = createConduitPipeNetwork(srv.route, 0.036, 0.026, dataConduitBaseMat, routeGlowMat);
     dataGroup.add(pipes.baseGroup, pipes.glowGroup);
 
-    addContactShadow(dataGroup, srv.w, srv.d, srv.x, srv.z, contactAoTex, 0.65);
+    addContactShadow(dataGroup, srv.w, srv.d, srv.x, srv.z, contactAoTex, 0.72);
 
     const srvGroup = new THREE.Group();
     srvGroup.position.set(srv.x, 0, srv.z);
 
-    // 2-tier stacked brushed server blade enclosures for authentic hardware realism
+    // 2-tier stacked CNC-brushed gunmetal server blade enclosures
     const tierH = (srv.h - 0.04) / 2;
     for (let t = 0; t < 2; t++) {
       const blade = new THREE.Mesh(
-        createBeveledBlockGeometry(srv.w, tierH, srv.d, 0.1, 0.024, 3),
+        createBeveledBlockGeometry(srv.w, tierH, srv.d, 0.1, 0.024, 2),
         new THREE.MeshStandardMaterial({
-          color: 0x0f3f2d,
-          roughness: 0.32,
-          metalness: 0.48,
+          color: SCENE_3D_CONFIG.colors.gunmetalServer,
+          roughness: 0.3,
+          metalness: 0.58,
           bumpMap: brushedMetalTex,
-          bumpScale: 0.006,
+          bumpScale: 0.012,
+          roughnessMap: brushedMetalTex,
         })
       );
       blade.position.y = t * (tierH + 0.04);
       blade.castShadow = true;
       blade.receiveShadow = true;
+      blade.userData = { layer: 'data' as ArchLayerId };
       srvGroup.add(blade);
     }
 
+    // Subtle machined copper trim strip on top blade face
+    const topTrim = new THREE.Mesh(
+      new THREE.BoxGeometry(srv.w * 0.62, 0.016, 0.045),
+      handleMat
+    );
+    topTrim.position.set(0, srv.h + 0.008, -srv.d * 0.22);
+    srvGroup.add(topTrim);
+
     // Recessed ventilation bay strips on front face
     const ventMat = new THREE.MeshStandardMaterial({
-      color: 0x041911,
-      roughness: 0.55,
-      metalness: 0.3,
+      color: 0x090d0c,
+      roughness: 0.58,
+      metalness: 0.35,
     });
     for (let v = 0; v < 3; v++) {
-      const vent = new THREE.Mesh(new THREE.BoxGeometry(srv.w * 0.46, 0.035, 0.02), ventMat);
-      vent.position.set(-srv.w * 0.12, 0.14 + v * 0.16, srv.d / 2 + 0.004);
+      const vent = new THREE.Mesh(new THREE.BoxGeometry(srv.w * 0.44, 0.034, 0.022), ventMat);
+      vent.position.set(-srv.w * 0.1, 0.14 + v * 0.16, srv.d / 2 + 0.005);
       srvGroup.add(vent);
+    }
+
+    // Precision miniature metallic rack-pull handles on left/right front edges
+    const handleGeo = new THREE.BoxGeometry(0.028, srv.h * 0.68, 0.036);
+    for (const side of [-1, 1]) {
+      const handle = new THREE.Mesh(handleGeo, handleMat);
+      handle.position.set(side * (srv.w * 0.45), srv.h * 0.5, srv.d / 2 + 0.016);
+      srvGroup.add(handle);
     }
 
     // 3 status LEDs per server unit
@@ -1135,11 +1267,11 @@ export function createArchitectureScene(
       const lm = new THREE.MeshStandardMaterial({
         color: SCENE_3D_CONFIG.colors.accentGreenSoft,
         emissive: SCENE_3D_CONFIG.colors.accentGreen,
-        emissiveIntensity: 0.35,
-        roughness: 0.25,
+        emissiveIntensity: 0.42,
+        roughness: 0.22,
       });
       const led = new THREE.Mesh(ledGeo, lm);
-      led.position.set(srv.w * 0.28, 0.14 + l * 0.16, srv.d / 2 + 0.012);
+      led.position.set(srv.w * 0.25, 0.14 + l * 0.16, srv.d / 2 + 0.014);
       srvGroup.add(led);
       ledMats.push(lm);
     }
@@ -1235,13 +1367,14 @@ export function createArchitectureScene(
   const activeOrangeCol = new THREE.Color(SCENE_3D_CONFIG.colors.accentOrange);
   const neutralEmissive = new THREE.Color(0x031a11);
   const activeEmissive = new THREE.Color(SCENE_3D_CONFIG.colors.orangeEmissive);
-  const neutralDbCol = new THREE.Color(0x144e39);
-  const activeDbCol = new THREE.Color(0x1d7c58);
+  const neutralDbCol = new THREE.Color(SCENE_3D_CONFIG.colors.gunmetalPlatter);
+  const activeDbCol = new THREE.Color(SCENE_3D_CONFIG.colors.gunmetalPlatterActive);
   const submitIdleCol = new THREE.Color(0x0f754d);
   const accentGreenCol = new THREE.Color(SCENE_3D_CONFIG.colors.accentGreen);
   const accentGreenSoftCol = new THREE.Color(SCENE_3D_CONFIG.colors.accentGreenSoft);
   const barBaseCol = new THREE.Color(0x166d4a);
-  const titaniumCol = new THREE.Color(SCENE_3D_CONFIG.colors.titaniumTrim);
+  const copperCol = new THREE.Color(SCENE_3D_CONFIG.colors.copperTrim);
+  const warmIvoryCol = new THREE.Color(SCENE_3D_CONFIG.colors.packetIvory);
 
   const computeSceneCameraBounds = () => {
     const box = new THREE.Box3(
@@ -1335,7 +1468,9 @@ export function createArchitectureScene(
 
   const projectLabels = (yI: number, yA: number, yD: number) => {
     if (!onLabelsUpdate) return;
+    root.updateMatrixWorld(false);
     const toScreen = (v: THREE.Vector3) => {
+      v.applyMatrix4(root.matrixWorld);
       v.project(camera);
       return {
         x: (v.x * 0.5 + 0.5) * viewportW,
@@ -1360,31 +1495,233 @@ export function createArchitectureScene(
     );
   };
 
+  /* ───────────────────────── Interactive Hover Explode, Click Trigger & Drag-Tilt ───────────────────────── */
+  const raycaster = new THREE.Raycaster();
+  const pointerNdc = new THREE.Vector2();
+  const interactTargets: THREE.Object3D[] = [];
+  const registerLayerTargets = (grp: THREE.Object3D, layer: ArchLayerId) => {
+    grp.traverse((obj) => {
+      if ((obj as THREE.Mesh).isMesh) {
+        if (!obj.userData?.layer) {
+          obj.userData = { ...obj.userData, layer };
+        }
+        interactTargets.push(obj);
+      }
+    });
+  };
+  registerLayerTargets(interfaceGroup, 'interface');
+  registerLayerTargets(apiGroup, 'api');
+  registerLayerTargets(dataGroup, 'data');
+
+  let hoveredLayer: ArchLayerId | null = null;
+  let hoveredChipIdx: number | null = null;
+  let manualChipOverride: { cycle: number; idx: number } | null = null;
+
+  // Smooth damped exploded-inspect offsets per layer
+  let explodeI = 0;
+  let explodeA = 0;
+  let explodeD = 0;
+  const chipHoverLift = serviceChips.map(() => 0);
+
+  // Subtle spring drag-tilt (±11° yaw, ±6° pitch) with damped return to neutral isometric angle
+  let isPointerDown = false;
+  let isDragging = false;
+  let downClientX = 0;
+  let downClientY = 0;
+  let tiltYaw = 0;
+  let tiltPitch = 0;
+  let tiltYawVel = 0;
+  let tiltPitchVel = 0;
+  let targetYaw = 0;
+  let targetPitch = 0;
+
+  const setHoveredLayer = (next: ArchLayerId | null) => {
+    if (hoveredLayer !== next) {
+      hoveredLayer = next;
+      onHoverLayerChange?.(next);
+    }
+    if (!isDragging) {
+      canvas.style.cursor = next ? 'pointer' : 'grab';
+    }
+  };
+
+  const pickAtEvent = (e: PointerEvent): { layer: ArchLayerId | null; chipIdx: number | null } => {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return { layer: null, chipIdx: null };
+    pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointerNdc, camera);
+    const hits = raycaster.intersectObjects(interactTargets, false);
+    if (hits.length === 0) return { layer: null, chipIdx: null };
+    const ud = hits[0].object.userData as { layer?: ArchLayerId; chipIdx?: number };
+    return {
+      layer: ud.layer ?? null,
+      chipIdx: typeof ud.chipIdx === 'number' ? ud.chipIdx : null,
+    };
+  };
+
+  const triggerLayerPulse = (layer: ArchLayerId, chipIdx: number | null) => {
+    const dur = SCENE_3D_CONFIG.timeline.durationMs;
+    const cycleBase = Math.floor(elapsedMs / dur) * dur;
+    if (layer === 'interface') {
+      // Jump cleanly to Phase 1: fresh UI input + submit button press + request dispatch
+      elapsedMs = cycleBase + 80;
+    } else if (layer === 'api') {
+      // Activate clicked service chip (or next chip) & fire packet toward Database
+      const cycle = Math.floor(elapsedMs / dur);
+      const chosen = chipIdx !== null ? chipIdx : (cycle + 1) % serviceChips.length;
+      manualChipOverride = { cycle, idx: chosen };
+      elapsedMs = cycleBase + 3150;
+    } else if (layer === 'data') {
+      // Jump cleanly to Phase 5: trigger CNC database scan ring + flanking server sync
+      elapsedMs = cycleBase + 6050;
+    }
+    if (reducedMotion) {
+      renderOnce();
+    }
+  };
+
+  const onPointerMove = (e: PointerEvent) => {
+    if (isPointerDown) {
+      const dx = e.clientX - downClientX;
+      const dy = e.clientY - downClientY;
+      if (!isDragging && Math.hypot(dx, dy) > 6) {
+        isDragging = true;
+        canvas.style.cursor = 'grabbing';
+      }
+      if (isDragging) {
+        targetYaw = Math.max(-0.2, Math.min(0.2, dx * 0.0022));
+        targetPitch = Math.max(-0.1, Math.min(0.1, dy * 0.0013));
+        return;
+      }
+    }
+    if (e.pointerType === 'mouse' || e.pointerType === 'pen') {
+      const hit = pickAtEvent(e);
+      hoveredChipIdx = hit.chipIdx;
+      setHoveredLayer(hit.layer);
+    }
+  };
+
+  const onPointerDown = (e: PointerEvent) => {
+    if (e.button !== 0 && e.pointerType === 'mouse') return;
+    isPointerDown = true;
+    isDragging = false;
+    downClientX = e.clientX;
+    downClientY = e.clientY;
+    if (e.pointerType === 'mouse') {
+      try {
+        canvas.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
+  };
+
+  const onPointerUp = (e: PointerEvent) => {
+    if (!isPointerDown) return;
+    const wasDragging = isDragging;
+    isPointerDown = false;
+    isDragging = false;
+    targetYaw = 0;
+    targetPitch = 0;
+    if (e.pointerType === 'mouse') {
+      try {
+        if (canvas.hasPointerCapture(e.pointerId)) {
+          canvas.releasePointerCapture(e.pointerId);
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    if (!wasDragging) {
+      const hit = pickAtEvent(e);
+      if (hit.layer) {
+        triggerLayerPulse(hit.layer, hit.chipIdx);
+      }
+    }
+    canvas.style.cursor = hoveredLayer ? 'pointer' : 'grab';
+  };
+
+  const onPointerLeave = () => {
+    if (!isDragging) {
+      hoveredChipIdx = null;
+      setHoveredLayer(null);
+    }
+  };
+
+  const onPointerCancel = () => {
+    isPointerDown = false;
+    isDragging = false;
+    targetYaw = 0;
+    targetPitch = 0;
+    hoveredChipIdx = null;
+    setHoveredLayer(null);
+  };
+
   /* ───────────────────────── Master 14-Second Synchronized Timeline ───────────────────────── */
 
-  const applyTimelineState = (elapsedMs: number) => {
+  const applyTimelineState = (elapsedMs: number, dtMs = 16.67) => {
     const T = SCENE_3D_CONFIG.timeline;
     const cycleIndex = Math.floor(elapsedMs / T.durationMs);
-    const activeChipIdx = cycleIndex % serviceChips.length;
+    const activeChipIdx =
+      manualChipOverride && manualChipOverride.cycle === cycleIndex
+        ? manualChipOverride.idx
+        : cycleIndex % serviceChips.length;
     const activeSegIdx = cycleIndex % dbSegments.length;
     const t = (elapsedMs % T.durationMs) / T.durationMs;
+    const dtSec = Math.min(0.05, Math.max(0.001, dtMs / 1000));
 
-    // 1. Subtle Phase-Shifted Ambient Float (1.0 / 0.7 / 0.4)
+    // Smooth damped spring for subtle drag-tilt (±11° yaw, ±6° pitch)
+    if (!reducedMotion) {
+      const stiff = isDragging ? 140 : 72;
+      const damp = isDragging ? 18 : 12.5;
+      tiltYawVel += ((targetYaw - tiltYaw) * stiff - tiltYawVel * damp) * dtSec;
+      tiltYaw += tiltYawVel * dtSec;
+      tiltPitchVel += ((targetPitch - tiltPitch) * stiff - tiltPitchVel * damp) * dtSec;
+      tiltPitch += tiltPitchVel * dtSec;
+      if (!isDragging && Math.abs(tiltYaw) < 0.0004 && Math.abs(tiltYawVel) < 0.0008) {
+        tiltYaw = 0;
+        tiltYawVel = 0;
+      }
+      if (!isDragging && Math.abs(tiltPitch) < 0.0004 && Math.abs(tiltPitchVel) < 0.0008) {
+        tiltPitch = 0;
+        tiltPitchVel = 0;
+      }
+      root.rotation.y = tiltYaw;
+      root.rotation.x = tiltPitch;
+    }
+
+    // Smooth damped exploded-view hover lift (opens clean inspection aperture per layer)
+    const expLerp = 1 - Math.exp(-dtSec * 9.5);
+    const targetExpI =
+      hoveredLayer === 'interface' ? 0.22 : hoveredLayer === 'api' ? 0.22 : hoveredLayer === 'data' ? 0.16 : 0;
+    const targetExpA =
+      hoveredLayer === 'interface' ? -0.07 : hoveredLayer === 'api' ? 0.04 : hoveredLayer === 'data' ? 0.18 : 0;
+    const targetExpD =
+      hoveredLayer === 'interface' ? -0.12 : hoveredLayer === 'api' ? -0.16 : hoveredLayer === 'data' ? 0.04 : 0;
+    explodeI += (targetExpI - explodeI) * expLerp;
+    explodeA += (targetExpA - explodeA) * expLerp;
+    explodeD += (targetExpD - explodeD) * expLerp;
+
+    // 1. Subtle Phase-Shifted Ambient Float (1.0 / 0.7 / 0.4) + Interactive Explode Offset
     const fSpeed = SCENE_3D_CONFIG.float.speed;
     const yI =
       SCENE_3D_CONFIG.elevations.interface +
+      explodeI +
       (reducedMotion
         ? 0
         : Math.sin(elapsedMs * fSpeed + SCENE_3D_CONFIG.float.interface.phase) *
           SCENE_3D_CONFIG.float.interface.amp);
     const yA =
       SCENE_3D_CONFIG.elevations.api +
+      explodeA +
       (reducedMotion
         ? 0
         : Math.sin(elapsedMs * fSpeed + SCENE_3D_CONFIG.float.api.phase) *
           SCENE_3D_CONFIG.float.api.amp);
     const yD =
       SCENE_3D_CONFIG.elevations.data +
+      explodeD +
       (reducedMotion
         ? 0
         : Math.sin(elapsedMs * fSpeed + SCENE_3D_CONFIG.float.data.phase) *
@@ -1466,11 +1803,13 @@ export function createArchitectureScene(
 
     for (let i = 0; i < serviceChips.length; i++) {
       const c = serviceChips[i];
-      const mix = i === activeChipIdx ? selectedChipMix : 0;
+      const hoverTarget = hoveredChipIdx === i ? 1 : 0;
+      chipHoverLift[i] += (hoverTarget - chipHoverLift[i]) * expLerp;
+      const mix = Math.max(i === activeChipIdx ? selectedChipMix : 0, chipHoverLift[i] * 0.42);
       c.bodyMat.color.copy(neutralChipCol).lerp(activeOrangeCol, mix);
       c.bodyMat.emissive.copy(neutralEmissive).lerp(activeEmissive, mix * 0.88);
-      c.group.position.y = mix * 0.26;
-      c.routeGlowMat.opacity = mix * 0.92;
+      c.group.position.y = (i === activeChipIdx ? selectedChipMix * 0.26 : 0) + chipHoverLift[i] * 0.095;
+      c.routeGlowMat.opacity = Math.max(mix * 0.92, chipHoverLift[i] * 0.45);
       c.capRingMat.emissive.copy(activeOrangeCol);
       c.capRingMat.emissiveIntensity = mix * 0.55;
       c.ledMat.color.copy(accentGreenSoftCol).lerp(activeOrangeCol, mix);
@@ -1501,10 +1840,10 @@ export function createArchitectureScene(
       const isTarget = i === activeSegIdx;
       const segMix = isTarget ? dbEnergy : dbEnergy * 0.18;
       seg.mat.color.copy(neutralDbCol).lerp(activeDbCol, segMix);
-      seg.mat.emissive.copy(neutralEmissive).lerp(activeEmissive, isTarget ? dbEnergy * 0.45 : 0);
-      seg.collarMat.color.copy(titaniumCol).lerp(activeOrangeCol, isTarget ? dbEnergy * 0.75 : 0);
+      seg.mat.emissive.copy(neutralEmissive).lerp(activeEmissive, isTarget ? dbEnergy * 0.52 : 0);
+      seg.collarMat.color.copy(copperCol).lerp(warmIvoryCol, isTarget ? dbEnergy * 0.85 : 0);
       seg.collarMat.emissive.copy(activeOrangeCol);
-      seg.collarMat.emissiveIntensity = isTarget ? dbEnergy * 0.55 : 0;
+      seg.collarMat.emissiveIntensity = isTarget ? dbEnergy * 0.65 : 0;
     }
 
     if (inDb) {
@@ -1677,7 +2016,7 @@ export function createArchitectureScene(
 
   const renderOnce = () => {
     if (disposed) return;
-    applyTimelineState(elapsedMs);
+    applyTimelineState(elapsedMs, 16.67);
     if (!liteQuality) renderer.shadowMap.needsUpdate = true;
     renderer.render(scene, camera);
   };
@@ -1698,13 +2037,20 @@ export function createArchitectureScene(
     if (!reducedMotion) {
       elapsedMs += dt;
     }
-    applyTimelineState(elapsedMs);
+    applyTimelineState(elapsedMs, dt);
     // Refresh shadow map at 1/4 rate (~15Hz) on desktop GPUs: static lights + subtle float look identical at 25% shadow cost
     if (!liteQuality && (frameCounter++ & 3) === 0) {
       renderer.shadowMap.needsUpdate = true;
     }
     renderer.render(scene, camera);
   };
+
+  canvas.style.cursor = 'grab';
+  canvas.addEventListener('pointermove', onPointerMove);
+  canvas.addEventListener('pointerdown', onPointerDown);
+  window.addEventListener('pointerup', onPointerUp);
+  canvas.addEventListener('pointerleave', onPointerLeave);
+  canvas.addEventListener('pointercancel', onPointerCancel);
 
   const ro = new ResizeObserver(() => {
     if (disposed) return;
@@ -1751,6 +2097,11 @@ export function createArchitectureScene(
       cancelAnimationFrame(rafId);
       ro.disconnect();
       io.disconnect();
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointerleave', onPointerLeave);
+      canvas.removeEventListener('pointercancel', onPointerCancel);
       canvas.removeEventListener('webglcontextlost', handleContextLost);
       scene.traverse((obj) => {
         if ((obj as THREE.Mesh).geometry) {
@@ -1764,6 +2115,7 @@ export function createArchitectureScene(
         }
       });
       microGrainTex.dispose();
+      pcbAnodizedTex.dispose();
       brushedMetalTex.dispose();
       contactAoTex.dispose();
       envRT?.dispose();

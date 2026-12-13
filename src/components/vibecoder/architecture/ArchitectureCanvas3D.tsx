@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import type { ArchitectureScene3DHandle, ProjectedLabelCoords } from './createArchitectureScene';
+import type { ArchLayerId } from './sceneConfig3D';
 
 const ArchitectureSceneFallback = lazy(() => import('./ArchitectureScene'));
 
@@ -50,6 +51,7 @@ export default function ArchitectureCanvas3D() {
 
   const [useSvgFallback, setUseSvgFallback] = useState<boolean>(() => !canUseArchitecture3D());
   const [ready3D, setReady3D] = useState(false);
+  const [hoveredLayer, setHoveredLayer] = useState<ArchLayerId | null>(null);
 
   useEffect(() => {
     if (useSvgFallback) return;
@@ -133,6 +135,7 @@ export default function ArchitectureCanvas3D() {
             container,
             reducedMotion: mq.matches,
             onLabelsUpdate: handleLabelsUpdate,
+            onHoverLayerChange: setHoveredLayer,
             onContextLost: () => setUseSvgFallback(true),
           });
           sceneHandleRef.current = handle;
@@ -174,12 +177,13 @@ export default function ArchitectureCanvas3D() {
     >
       <canvas
         ref={canvasRef}
+        style={{ touchAction: 'pan-y' }}
         className={`block w-full h-full transition-opacity duration-300 ${
           ready3D ? 'opacity-100' : 'opacity-0'
         }`}
       />
 
-      {/* Crisp World-Projected Technical Layer Labels (Zero Blur, Locked to 3D Anchors) */}
+      {/* Crisp World-Projected Technical Layer Labels (Zero Blur, Locked to 3D Anchors, Highlights on Hover) */}
       <svg
         ref={labelSvgRef}
         aria-hidden="true"
@@ -188,34 +192,73 @@ export default function ArchitectureCanvas3D() {
         }`}
       >
         {/* Interface */}
-        <line ref={lineIRef} stroke="#E8E5D5" strokeWidth="1" strokeOpacity="0.68" />
-        <circle ref={dotIRef} r="2.7" fill="#E8E5D5" />
+        <line
+          ref={lineIRef}
+          stroke={hoveredLayer === 'interface' ? '#FF812D' : '#E8E5D5'}
+          strokeWidth={hoveredLayer === 'interface' ? '1.35' : '1'}
+          strokeOpacity={hoveredLayer === 'interface' ? '0.95' : '0.68'}
+        />
+        <circle
+          ref={dotIRef}
+          r={hoveredLayer === 'interface' ? '3.4' : '2.7'}
+          fill={hoveredLayer === 'interface' ? '#FF812D' : '#E8E5D5'}
+        />
         <text
           ref={textIRef}
-          fill="#F7F3E8"
-          style={{ fontFamily: 'var(--hero-font-sans)', fontWeight: 500, letterSpacing: '-0.01em' }}
+          fill={hoveredLayer === 'interface' ? '#FFFFFF' : '#F7F3E8'}
+          style={{
+            fontFamily: 'var(--hero-font-sans)',
+            fontWeight: hoveredLayer === 'interface' ? 600 : 500,
+            letterSpacing: '-0.01em',
+          }}
         >
           Interface
         </text>
 
         {/* API */}
-        <line ref={lineARef} stroke="#E8E5D5" strokeWidth="1" strokeOpacity="0.68" />
-        <circle ref={dotARef} r="2.7" fill="#E8E5D5" />
+        <line
+          ref={lineARef}
+          stroke={hoveredLayer === 'api' ? '#FF812D' : '#E8E5D5'}
+          strokeWidth={hoveredLayer === 'api' ? '1.35' : '1'}
+          strokeOpacity={hoveredLayer === 'api' ? '0.95' : '0.68'}
+        />
+        <circle
+          ref={dotARef}
+          r={hoveredLayer === 'api' ? '3.4' : '2.7'}
+          fill={hoveredLayer === 'api' ? '#FF812D' : '#E8E5D5'}
+        />
         <text
           ref={textARef}
-          fill="#F7F3E8"
-          style={{ fontFamily: 'var(--hero-font-sans)', fontWeight: 500, letterSpacing: '-0.01em' }}
+          fill={hoveredLayer === 'api' ? '#FFFFFF' : '#F7F3E8'}
+          style={{
+            fontFamily: 'var(--hero-font-sans)',
+            fontWeight: hoveredLayer === 'api' ? 600 : 500,
+            letterSpacing: '-0.01em',
+          }}
         >
           API
         </text>
 
         {/* Data */}
-        <line ref={lineDRef} stroke="#E8E5D5" strokeWidth="1" strokeOpacity="0.68" />
-        <circle ref={dotDRef} r="2.7" fill="#E8E5D5" />
+        <line
+          ref={lineDRef}
+          stroke={hoveredLayer === 'data' ? '#FF812D' : '#E8E5D5'}
+          strokeWidth={hoveredLayer === 'data' ? '1.35' : '1'}
+          strokeOpacity={hoveredLayer === 'data' ? '0.95' : '0.68'}
+        />
+        <circle
+          ref={dotDRef}
+          r={hoveredLayer === 'data' ? '3.4' : '2.7'}
+          fill={hoveredLayer === 'data' ? '#FF812D' : '#E8E5D5'}
+        />
         <text
           ref={textDRef}
-          fill="#F7F3E8"
-          style={{ fontFamily: 'var(--hero-font-sans)', fontWeight: 500, letterSpacing: '-0.01em' }}
+          fill={hoveredLayer === 'data' ? '#FFFFFF' : '#F7F3E8'}
+          style={{
+            fontFamily: 'var(--hero-font-sans)',
+            fontWeight: hoveredLayer === 'data' ? 600 : 500,
+            letterSpacing: '-0.01em',
+          }}
         >
           Data
         </text>

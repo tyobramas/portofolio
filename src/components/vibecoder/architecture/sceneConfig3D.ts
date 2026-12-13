@@ -49,19 +49,29 @@ export const SCENE_3D_CONFIG = {
   },
 
   colors: {
-    // Tactile Ceramic Ivory (Interface Layer — matches keyboard keycaps & ID card)
-    ivoryCeramic: 0xf1ebe0,
+    // Layer 1 — Warm Cream Ceramic (matches keyboard PBT_CREAM #F4EFE3 & ID badge)
+    ivoryCeramic: 0xf2ece1,
     ivoryTile: 0xfbf8f1,
-    ivoryRecess: 0xe2dacb,
+    ivoryRecess: 0xe1d8c8,
     ivoryLine: 0xebe7d8,
     ivoryBright: 0xf7f3e8,
 
-    // Deep Anodized Forest Emerald Metal (API & Data Chassis — matches #063D2B hero track)
-    anodizedMid: 0x0c3b2a,
-    anodizedDark: 0x07291d,
-    anodizedChip: 0x104934,
+    // Layer 2 — Anodized Forest Emerald PCB (matches keyboard PBT_FOREST #136B4E)
+    anodizedMid: 0x10553c,
+    anodizedDark: 0x0a3b2a,
+    anodizedChip: 0x135940,
     brushedMetal: 0x2a5444,
-    titaniumTrim: 0xcbd4ce,
+    titaniumTrim: 0xd0d8d3,
+
+    // Layer 3 — Matte Terracotta Burnt-Orange Plate (matches keyboard PBT_TERRACOTTA #DE6A38) + Dark Gunmetal Hardware
+    terracottaPlate: 0xd05f2f,
+    terracottaGrid: 0x8e3916,
+    terracottaRim: 0xf8d8be,
+    gunmetalPlatter: 0x1e2522,
+    gunmetalPlatterActive: 0x2d3733,
+    gunmetalServer: 0x222926,
+    copperTrim: 0xe9b686,
+    conduitBronze: 0x562916,
 
     // Brand Active Accents (Emerald Green + Burnt Orange — zero neon cyberpunk)
     accentGreen: 0x1ea364,
