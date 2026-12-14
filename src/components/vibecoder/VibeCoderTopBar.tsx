@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowUpRight, Menu, X } from 'lucide-react';
-import { downloadCvPdf } from '../../utils/downloadCv';
+import { ArrowDown, ArrowUpRight, FileText, Menu, Sparkles, X } from 'lucide-react';
+import { CV_FILES, downloadCvPdf, type CvVariant } from '../../utils/downloadCv';
 
 interface VibeCoderTopBarProps {
   onAdminClick?: () => void;
@@ -18,10 +18,36 @@ const NAV_LINKS = [
 export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderTopBarProps) {
   const clickCountRef = useRef(0);
   const progressRef = useRef<HTMLDivElement>(null);
+  const resumeMenuRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [overHero, setOverHero] = useState(true);
   const [activeSection, setActiveSection] = useState<string>('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [resumeMenuOpen, setResumeMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!resumeMenuOpen) return;
+    const onOutsideClick = (e: MouseEvent) => {
+      if (resumeMenuRef.current && !resumeMenuRef.current.contains(e.target as Node)) {
+        setResumeMenuOpen(false);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setResumeMenuOpen(false);
+    };
+    document.addEventListener('mousedown', onOutsideClick);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onOutsideClick);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [resumeMenuOpen]);
+
+  const handleResumeSelect = (variant: CvVariant) => {
+    setResumeMenuOpen(false);
+    setMobileMenuOpen(false);
+    downloadCvPdf(variant);
+  };
 
   useEffect(() => {
     let ticking = false;
@@ -188,21 +214,94 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
           </nav>
         </div>
 
-        {/* 3. Right Actions: Resume + Get in touch + Mobile Toggle */}
+        {/* 3. Right Actions: Resume Selector + Get in touch + Mobile Toggle */}
         <div className="flex items-center gap-2 min-[380px]:gap-3.5 sm:gap-6 lg:gap-7 shrink-0">
-          <button
-            type="button"
-            onClick={() => downloadCvPdf()}
-            style={{ fontFamily: 'var(--hero-font-sans)' }}
-            className={`hidden md:inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors cursor-pointer ${
-              overHero
-                ? 'text-[#E4E8DD]/90 hover:text-[#F7F3E8]'
-                : 'text-[#57544D] hover:text-[#161614]'
-            }`}
-          >
-            <span>Resume</span>
-            <ArrowDown size={14} className="opacity-85" />
-          </button>
+          <div ref={resumeMenuRef} className="relative hidden md:block">
+            <button
+              type="button"
+              onClick={() => setResumeMenuOpen((v) => !v)}
+              aria-haspopup="menu"
+              aria-expanded={resumeMenuOpen}
+              style={{ fontFamily: 'var(--hero-font-sans)' }}
+              className={`inline-flex items-center gap-1.5 text-[13.5px] font-medium transition-colors cursor-pointer ${
+                overHero
+                  ? 'text-[#E4E8DD]/90 hover:text-[#F7F3E8]'
+                  : 'text-[#57544D] hover:text-[#161614]'
+              }`}
+            >
+              <span>Resume</span>
+              <ArrowDown
+                size={14}
+                className={`opacity-85 transition-transform duration-200 ${
+                  resumeMenuOpen ? 'rotate-180' : ''
+                }`}
+              />
+            </button>
+
+            {resumeMenuOpen && (
+              <div
+                role="menu"
+                aria-label="Choose CV format"
+                className={`absolute right-0 mt-3 w-[276px] rounded-xl border p-1.5 shadow-[0_20px_48px_-14px_rgba(0,0,0,0.42)] animate-fadeIn z-50 ${
+                  overHero
+                    ? 'border-[#E8E5D5]/15 bg-[#043122]/95 backdrop-blur-xl text-[#F7F3E8]'
+                    : 'border-[#DFD8CA] bg-[#FAF8F4]/95 backdrop-blur-xl text-[#161614]'
+                }`}
+              >
+                {(['premium', 'ats'] as CvVariant[]).map((variant) => {
+                  const item = CV_FILES[variant];
+                  return (
+                    <button
+                      key={variant}
+                      type="button"
+                      role="menuitem"
+                      onClick={() => handleResumeSelect(variant)}
+                      className={`w-full flex items-start gap-2.5 rounded-lg px-3 py-2.5 text-left transition-colors cursor-pointer ${
+                        overHero
+                          ? 'hover:bg-[#063D2B] text-[#F7F3E8]'
+                          : 'hover:bg-[#EFEAE0] text-[#161614]'
+                      }`}
+                    >
+                      <span
+                        className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border ${
+                          variant === 'premium'
+                            ? overHero
+                              ? 'border-[#24A86B]/35 bg-[#128653]/25 text-[#6EE7B7]'
+                              : 'border-[#065F46]/25 bg-[#065F46]/10 text-[#065F46]'
+                            : overHero
+                              ? 'border-[#E8E5D5]/20 bg-white/5 text-[#E4E8DD]'
+                              : 'border-[#D8D0C1] bg-white text-[#4A4944]'
+                        }`}
+                      >
+                        {variant === 'premium' ? <Sparkles size={13} /> : <FileText size={13} />}
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="text-[12.5px] font-semibold leading-tight">
+                            {item.label}
+                          </span>
+                          <span
+                            className={`font-mono text-[9.5px] shrink-0 ${
+                              overHero ? 'text-[#E4E8DD]/70' : 'text-[#615E56]'
+                            }`}
+                          >
+                            {item.badge}
+                          </span>
+                        </span>
+                        <span
+                          className={`mt-0.5 block text-[11px] leading-snug ${
+                            overHero ? 'text-[#E4E8DD]/75' : 'text-[#615E56]'
+                          }`}
+                        >
+                          {item.description}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
 
           <a
             href="#contact"
@@ -287,22 +386,33 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
             ))}
 
             <div
-              className={`pt-2.5 mt-2 border-t flex items-center justify-end px-3.5 ${
+              className={`pt-2.5 mt-2 border-t grid grid-cols-2 gap-2 px-1 ${
                 overHero ? 'border-[#E8E5D5]/15' : 'border-[#EAE4D8]'
               }`}
             >
               <button
                 type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  downloadCvPdf();
-                }}
-                className={`inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer ${
-                  overHero ? 'text-[#F7F3E8]' : 'text-[#065F46]'
+                onClick={() => handleResumeSelect('premium')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer transition-colors ${
+                  overHero
+                    ? 'border-[#24A86B]/35 bg-[#063D2B] text-[#F7F3E8]'
+                    : 'border-[#065F46]/25 bg-[#065F46] text-[#FAF8F4]'
                 }`}
               >
-                <span>Download Resume</span>
-                <ArrowDown size={13} />
+                <span>Premium CV</span>
+                <ArrowDown size={12} />
+              </button>
+              <button
+                type="button"
+                onClick={() => handleResumeSelect('ats')}
+                className={`inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold cursor-pointer transition-colors ${
+                  overHero
+                    ? 'border-[#E8E5D5]/20 bg-white/5 text-[#E4E8DD]'
+                    : 'border-[#D8D0C1] bg-white text-[#161614]'
+                }`}
+              >
+                <span>ATS CV</span>
+                <ArrowDown size={12} />
               </button>
             </div>
           </div>

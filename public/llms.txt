@@ -4,7 +4,8 @@
 
 ## Quick Links
 - [Portfolio Website](https://bramkoes.my.id/): Interactive engineering portfolio, shipped case studies, stack explorer, and career timeline.
-- [Download Resume (PDF)](https://bramkoes.my.id/bramastyo-kusumo-cv.pdf): Full curriculum vitae with project history, technical architecture stack, and verified credentials.
+- [Download Resume — Premium Editorial (PDF)](https://bramkoes.my.id/bramastyo-kusumo-cv-premium.pdf): Swiss editorial 2-page dossier with project architecture, technical stack, and verified credentials.
+- [Download Resume — ATS-Friendly (PDF)](https://bramkoes.my.id/bramastyo-kusumo-cv-ats.pdf): Clean single-column 2-page ATS-optimized curriculum vitae for recruiting portals.
 - [LinkedIn Profile](https://linkedin.com/in/bramastyokusumo): Professional background, endorsements, and work history.
 - [Contact via Email](mailto:bramastyodevops@gmail.com): Direct collaboration inquiries (typical response under 24 hours).
 

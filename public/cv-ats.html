@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bramastyo Kusumo — Senior Full-Stack, Flutter &amp; AI Systems Engineer (ATS Resume)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      @page {
+        size: A4 portrait;
+        margin: 12mm 14mm 12mm 14mm;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: #ffffff;
+        color: #111111;
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+        font-size: 8.9pt;
+        line-height: 1.38;
+        -webkit-font-smoothing: antialiased;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      a {
+        color: #111111;
+        text-decoration: none;
+      }
+
+      .page-wrap {
+        width: 100%;
+        max-width: 180mm;
+        margin: 0 auto;
+      }
+
+      /* Screen preview framing (automatically removed in print/PDF) */
+      @media screen {
+        body {
+          background: #f2f3f5;
+          padding: 24px 16px 48px;
+        }
+        .page-wrap {
+          max-width: 210mm;
+          background: #ffffff;
+          padding: 14mm 15mm;
+          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.08);
+        }
+      }
+
+      /* Header */
+      .header {
+        border-bottom: 1.4pt solid #111111;
+        padding-bottom: 6.5pt;
+        margin-bottom: 9pt;
+      }
+
+      .name {
+        font-size: 19pt;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: #0d0d0d;
+        line-height: 1.12;
+      }
+
+      .headline {
+        font-size: 10pt;
+        font-weight: 600;
+        color: #2b2b2b;
+        margin-top: 2pt;
+      }
+
+      .contact-line {
+        margin-top: 4pt;
+        font-size: 7.9pt;
+        color: #333333;
+        line-height: 1.36;
+        white-space: nowrap;
+      }
+
+      .contact-line span.sep {
+        margin: 0 4pt;
+        color: #888888;
+      }
+
+      /* Sections */
+      section {
+        margin-bottom: 9pt;
+      }
+
+      section:last-child {
+        margin-bottom: 0;
+      }
+
+      .section-title {
+        font-size: 8.8pt;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: #0d0d0d;
+        border-bottom: 0.75pt solid #cccccc;
+        padding-bottom: 2pt;
+        margin-bottom: 5.5pt;
+        break-after: avoid;
+      }
+
+      .summary {
+        color: #1f1f1f;
+        text-align: left;
+      }
+
+      /* Technical Skills */
+      .skills-list {
+        list-style: none;
+      }
+
+      .skills-list li {
+        margin-bottom: 2.4pt;
+        color: #1f1f1f;
+      }
+
+      .skills-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      .skill-label {
+        font-weight: 700;
+        color: #0d0d0d;
+      }
+
+      /* Experience & Projects */
+      .entry {
+        margin-bottom: 7.5pt;
+        break-inside: avoid;
+      }
+
+      .entry:last-child {
+        margin-bottom: 0;
+      }
+
+      .entry-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12pt;
+      }
+
+      .entry-role {
+        font-size: 9.8pt;
+        font-weight: 700;
+        color: #0d0d0d;
+      }
+
+      .entry-date {
+        font-size: 8.6pt;
+        font-weight: 600;
+        color: #333333;
+        white-space: nowrap;
+      }
+
+      .entry-sub {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12pt;
+        font-size: 8.8pt;
+        color: #444444;
+        margin-top: 1pt;
+        margin-bottom: 3.5pt;
+      }
+
+      .entry-org {
+        font-weight: 600;
+        color: #2b2b2b;
+      }
+
+      .entry-tech {
+        font-size: 8.4pt;
+        color: #444444;
+        margin-top: 1pt;
+        margin-bottom: 3pt;
+      }
+
+      .bullets {
+        margin-left: 13pt;
+        color: #1f1f1f;
+      }
+
+      .bullets li {
+        margin-bottom: 2.4pt;
+        padding-left: 2pt;
+      }
+
+      .bullets li:last-child {
+        margin-bottom: 0;
+      }
+
+      /* Certifications & Education */
+      .compact-list {
+        list-style: none;
+      }
+
+      .compact-list li {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 10pt;
+        margin-bottom: 3.5pt;
+        break-inside: avoid;
+      }
+
+      .compact-list li:last-child {
+        margin-bottom: 0;
+      }
+
+      .cert-main {
+        color: #1a1a1a;
+      }
+
+      .cert-name {
+        font-weight: 600;
+        color: #0d0d0d;
+      }
+
+      .cert-meta {
+        color: #444444;
+        font-size: 8.6pt;
+      }
+
+      .cert-date {
+        font-size: 8.5pt;
+        color: #333333;
+        white-space: nowrap;
+      }
+
+      .page-break {
+        break-before: page;
+        page-break-before: always;
+      }
+
+      .additional-grid {
+        font-size: 8.9pt;
+        color: #1f1f1f;
+      }
+
+      .additional-grid p {
+        margin-bottom: 2.5pt;
+      }
+
+      .additional-grid p:last-child {
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page-wrap">
+      <!-- HEADER -->
+      <header class="header">
+        <h1 class="name">Bramastyo Kusumo</h1>
+        <p class="headline">Senior Full-Stack, Flutter Mobile &amp; AI Systems Engineer</p>
+        <p class="contact-line">
+          Jakarta, Indonesia (UTC+7 · Remote)
+          <span class="sep">|</span>
+          <a href="mailto:bramastyodevops@gmail.com">bramastyodevops@gmail.com</a>
+          <span class="sep">|</span>
+          <a href="https://bramkoes.my.id">bramkoes.my.id</a>
+          <span class="sep">|</span>
+          <a href="https://linkedin.com/in/bramastyokusumo">linkedin.com/in/bramastyokusumo</a>
+        </p>
+      </header>
+
+      <!-- PROFESSIONAL SUMMARY -->
+      <section>
+        <h2 class="section-title">Professional Summary</h2>
+        <p class="summary">
+          Senior Full-Stack, Cross-Platform Mobile (Flutter), and AI Systems Engineer with 13+ years of hands-on production experience (since 2013) delivering 50+ web platforms, modular ERP suites, mobile applications, and autonomous AI workflows across startups and enterprise organizations. Combines frontend architecture (React, Next.js, TypeScript), resilient backend engineering (Laravel, Node.js, FastAPI, Rust), and practical AI engineering (LLMs, RAG, LangGraph, Model Context Protocol) with direct end-to-end ownership from system architecture through cloud deployment.
+        </p>
+      </section>
+
+      <!-- TECHNICAL SKILLS -->
+      <section>
+        <h2 class="section-title">Technical Skills</h2>
+        <ul class="skills-list">
+          <li>
+            <span class="skill-label">Frontend &amp; Web:</span>
+            TypeScript, JavaScript (ES6+), React, Next.js, Tailwind CSS, Vite, HTML5/CSS3, Three.js / WebGL, Responsive Architecture
+          </li>
+          <li>
+            <span class="skill-label">Mobile Engineering:</span>
+            Flutter (Early Adopter since 1.0), Dart, BLoC, Riverpod, Provider, Offline-First SQLite Sync, CameraX, TensorFlow Lite, GPS Geofencing, React Native, Kotlin
+          </li>
+          <li>
+            <span class="skill-label">Backend &amp; Architecture:</span>
+            Laravel, PHP, Node.js, Python, FastAPI, Rust, RESTful APIs, Microservices, Multi-Tenant SaaS, Modular ERP, RBAC, WebRTC
+          </li>
+          <li>
+            <span class="skill-label">AI, LLMs &amp; Automation:</span>
+            Large Language Models (OpenAI, Claude, Gemini), Autonomous Multi-Agent Systems (LangChain, LangGraph, Hermes Agent), ReAct Loops, Vector RAG, Model Context Protocol (MCP), Prompt Engineering, n8n, Playwright, Puppeteer, Scrapy
+          </li>
+          <li>
+            <span class="skill-label">Databases, Cloud &amp; DevOps:</span>
+            PostgreSQL, MySQL, Redis, ClickHouse, Firebase/Firestore, Docker, Linux Server Administration, AWS, CI/CD (GitHub Actions), Git
+          </li>
+        </ul>
+      </section>
+
+      <!-- PROFESSIONAL EXPERIENCE -->
+      <section>
+        <h2 class="section-title">Professional Experience</h2>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">Senior Full-Stack &amp; AI Systems Engineer</span>
+            <span class="entry-date">2024 — Present</span>
+          </div>
+          <div class="entry-sub">
+            <span class="entry-org">Prakarsa AI</span>
+            <span>Jakarta, Indonesia (Remote)</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Architected CoreERP, a modular enterprise ERP suite unifying Finance, Accounting, Warehouse, HR, and Purchasing with multi-tier RBAC approval matrices and real-time audit trails.
+            </li>
+            <li>
+              Designed and deployed autonomous enterprise LLM agent pipelines using LangGraph, Hermes Agent, and Vector RAG for automated B2B intelligence, outreach orchestration (Lunad AI), and recruitment screening.
+            </li>
+            <li>
+              Engineered a Flutter biometric attendance and HRMS platform integrating on-device TensorFlow Lite face recognition, 3D liveness anti-spoofing, and GPS geofencing serving 1,200+ active employees with sub-300ms verification.
+            </li>
+            <li>
+              Built high-throughput web automation and distributed scraping infrastructure (Python, Playwright, ClickHouse) processing 5M+ monthly marketplace records with automated proxy rotation and schema validation.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">Full-Stack &amp; Mobile Developer</span>
+            <span class="entry-date">2022 — 2024</span>
+          </div>
+          <div class="entry-sub">
+            <span class="entry-org">Kerja Nasional</span>
+            <span>Jakarta, Indonesia</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Delivered the MBtech cross-platform Flutter e-Catalog &amp; Merchant application for iOS and Android with real-time catalog synchronization, dealer locator, and Laravel API backend.
+            </li>
+            <li>
+              Built a multi-tenant Mosque Management System paired with a real-time Flutter Digital Display Board for synchronized prayer schedules, financial transparency reporting, and announcements.
+            </li>
+            <li>
+              Engineered a Field Sales Tracking mobile and web platform featuring live GPS radius geofencing, visit verification, attendance logging, and daily KPI quota monitoring.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">Remote Mobile &amp; Full-Stack Engineer (Flutter Early Adopter)</span>
+            <span class="entry-date">2019 — 2022</span>
+          </div>
+          <div class="entry-sub">
+            <span class="entry-org">Distributed Remote Engineering Teams &amp; Enterprise Clients</span>
+            <span>Remote</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Adopted Flutter immediately following its official 1.0 release, delivering cross-platform iOS and Android production apps with clean BLoC/Provider state management and consistent 60fps UI performance.
+            </li>
+            <li>
+              Integrated secure RESTful microservices (Laravel/PHP &amp; Node.js), push notifications, and offline-first SQLite synchronization for field and enterprise mobile users.
+            </li>
+            <li>
+              Collaborated across distributed remote agile sprints, owning end-to-end mobile delivery from architecture and API integration through App Store and Google Play release pipelines.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">Full-Stack Web Developer &amp; Solutions Engineer</span>
+            <span class="entry-date">2013 — 2019</span>
+          </div>
+          <div class="entry-sub">
+            <span class="entry-org">Independent Consultant &amp; Digital Agencies</span>
+            <span>Jakarta, Indonesia</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Designed, developed, and shipped 30+ custom web platforms, e-commerce systems, point-of-sale (POS) applications, and internal business portals using PHP, Laravel, JavaScript (ES6+), and MySQL.
+            </li>
+            <li>
+              Built automated market intelligence web scrapers and ETL pipelines collecting structured pricing and inventory data across major Indonesian e-commerce marketplaces.
+            </li>
+            <li>
+              Managed full production lifecycle including relational database normalization, Linux server provisioning, security hardening, and direct client technical advisory.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- SELECTED PRODUCTION SYSTEMS, CERTIFICATIONS & EDUCATION -->
+      <section>
+        <h2 class="section-title">Selected Production Systems</h2>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">DBram — AI-Integrated Multi-Engine Database Studio &amp; Secure MCP Hub</span>
+            <span class="entry-date">Rust · React · TypeScript · MCP</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Engineered a native Rust + React/TypeScript database studio functioning as both a standalone multi-engine SQL client and a secure Model Context Protocol (MCP) hub for AI coding agents.
+            </li>
+            <li>
+              Implemented a 5-layer zero-trust SQL safety shield featuring an AST query parser blocking destructive commands, dynamic PII/credential masking, execution row watchdogs, full audit logging, and production database locks.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">CoreERP &amp; ApexWMS — Modular Enterprise ERP &amp; Multi-Warehouse Suite</span>
+            <span class="entry-date">Laravel · React · PostgreSQL · Redis · Docker</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Built end-to-end enterprise operations software covering Finance, Accounting, Purchasing, HR, and Multi-Warehouse Inventory with barcode/bin tracking and role-based approval workflows.
+            </li>
+            <li>
+              Improved stock accuracy and streamlined picking/dispatch operations through real-time Redis-backed inventory ledger synchronization.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">PortalRekrut — Autonomous AI Resume Screening &amp; Interview Platform</span>
+            <span class="entry-date">Next.js · Python · FastAPI · WebRTC · LLM</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Automated the end-to-end hiring funnel with semantic LLM resume scoring, adaptive Big Five/DISC psychometric assessments, and WebRTC voice-to-text autonomous screening interviews with instant candidate evaluation reports.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">Lunad AI — Autonomous B2B LinkedIn Intelligence &amp; Outreach Agent</span>
+            <span class="entry-date">Next.js · LangChain · LLM · Prisma · PostgreSQL</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Built an agentic lead enrichment and personalized outreach pipeline processing 10,000+ B2B prospects with automated profile classification, context-aware drafting, and CRM analytics.
+            </li>
+          </ul>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <span class="entry-role">Noor — Cross-Platform Islamic Lifestyle Mobile Super-App</span>
+            <span class="entry-date">Flutter · Dart · FastAPI · Vector RAG</span>
+          </div>
+          <ul class="bullets">
+            <li>
+              Shipped a 20+ module iOS and Android lifestyle application featuring offline-ready content, geolocation prayer services, and a sub-second Vector RAG conversational assistant.
+            </li>
+          </ul>
+        </div>
+      </section>
+
+      <!-- CERTIFICATIONS -->
+      <section>
+        <h2 class="section-title">Certifications &amp; Executive Credentials</h2>
+        <ul class="compact-list">
+          <li>
+            <span class="cert-main">
+              <span class="cert-name">Prompt Engineering &amp; Programming with OpenAI</span>
+              <span class="cert-meta"> — Columbia+ (Credential ID: 197037429)</span>
+            </span>
+            <span class="cert-date">Oct 2026</span>
+          </li>
+          <li>
+            <span class="cert-main">
+              <span class="cert-name">AI Productivity &amp; AI API Integration for Developers</span>
+              <span class="cert-meta"> — Hacktiv8 Indonesia x Google.org (AI Opportunity Fund APAC)</span>
+            </span>
+            <span class="cert-date">Aug 2026</span>
+          </li>
+          <li>
+            <span class="cert-main">
+              <span class="cert-name">Build an AI Agent (Credly Verified Digital Badge)</span>
+              <span class="cert-meta"> — IBM SkillsBuild (Credly: NytbggUR)</span>
+            </span>
+            <span class="cert-date">Aug 2026</span>
+          </li>
+          <li>
+            <span class="cert-main">
+              <span class="cert-name">Intelligent by Design: Build an AI Agent</span>
+              <span class="cert-meta"> — IBM SkillsBuild (ReAct Loops, Tool Calling &amp; Multi-Agent Systems)</span>
+            </span>
+            <span class="cert-date">Aug 2026</span>
+          </li>
+          <li>
+            <span class="cert-main">
+              <span class="cert-name">Expert to Large Language Models</span>
+              <span class="cert-meta"> — IBM SkillsBuild (Foundation Architectures &amp; Enterprise GenAI)</span>
+            </span>
+            <span class="cert-date">Jul 2026</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- EDUCATION -->
+      <section>
+        <h2 class="section-title">Education</h2>
+        <ul class="compact-list">
+          <li>
+            <span class="cert-main">
+              <span class="cert-name">Informatics Engineering</span>
+              <span class="cert-meta"> — Universitas Bina Sarana Informatika (BSI), Bekasi · Focus: Software Engineering, OOP &amp; Relational Databases</span>
+            </span>
+            <span class="cert-date">2010 — 2013</span>
+          </li>
+        </ul>
+      </section>
+
+      <!-- ADDITIONAL INFORMATION -->
+      <section>
+        <h2 class="section-title">Additional Information</h2>
+        <div class="additional-grid">
+          <p>
+            <span class="skill-label">Languages:</span> Indonesian (Native), English (Professional Working Proficiency — Async &amp; Technical Documentation)
+          </p>
+          <p>
+            <span class="skill-label">Availability &amp; Work Mode:</span> Remote-first across APAC, European, and North American time zones (flexible overlap hours); open to full-time remote roles, fixed-scope MVPs, and monthly engineering retainers.
+          </p>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>

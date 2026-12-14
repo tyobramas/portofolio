@@ -314,7 +314,10 @@ export async function trackVisitor(
 }
 
 // ─── CV Download Event Tracker ───────────────────────────────────────────────
-export async function trackCvDownload(allowLocal = false): Promise<boolean> {
+export async function trackCvDownload(
+  allowLocal = false,
+  downloadedFile = 'bramastyo-kusumo-cv-premium.pdf'
+): Promise<boolean> {
   if (typeof window === 'undefined') return false;
 
   // Skip tracking if running on localhost / dev environment to avoid fake stats
@@ -364,7 +367,7 @@ export async function trackCvDownload(allowLocal = false): Promise<boolean> {
       language: clientEnv.language || 'en',
 
       action: 'cv_download',
-      downloadedFile: 'bramastyo-kusumo-cv.pdf',
+      downloadedFile,
     };
 
     const sanitizedRecord = Object.fromEntries(

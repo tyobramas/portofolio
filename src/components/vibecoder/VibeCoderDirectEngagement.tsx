@@ -250,11 +250,20 @@ export default function VibeCoderDirectEngagement({
 
                 <button
                   type="button"
-                  onClick={() => downloadCvPdf()}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-[#F3EFE6] px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] hover:bg-white transition-colors cursor-pointer"
+                  onClick={() => downloadCvPdf('premium')}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-[#F3EFE6] px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#065F46] hover:bg-white transition-colors cursor-pointer"
                 >
                   <Download size={13} />
-                  <span>CV</span>
+                  <span>CV (Premium)</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => downloadCvPdf('ats')}
+                  className="inline-flex items-center justify-center gap-1.5 rounded-full border border-[#D8D0C1] bg-white px-4 py-3 text-[13px] font-medium text-[#161614] hover:border-[#161614] transition-colors cursor-pointer"
+                >
+                  <Download size={13} />
+                  <span>CV (ATS)</span>
                 </button>
               </div>
             </div>
