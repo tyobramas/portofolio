@@ -34,7 +34,11 @@
       (function () {
         try {
           var path = location.pathname.replace(/\/+$/, '') || '/';
-          var darkRoute = path === '/stats' || path === '/scraper' || path === '/dashboard' || path === '/tools/linkedin' || path === '/articles' || path === '/blogs' || path.indexOf('/articles/') === 0 || path.indexOf('/blogs/') === 0;
+          var studioRoute = path === '/studio' || path.indexOf('/studio/') === 0;
+          if (studioRoute) {
+            document.documentElement.style.backgroundColor = '#040710';
+          }
+          var darkRoute = studioRoute || path === '/stats' || path === '/scraper' || path === '/dashboard' || path === '/tools/linkedin' || path === '/articles' || path === '/blogs' || path.indexOf('/articles/') === 0 || path.indexOf('/blogs/') === 0;
           var urlTheme = new URLSearchParams(location.search).get('theme');
           var stored = localStorage.getItem('portfolio_theme_mode');
           var theme = darkRoute ? 'dark' : (urlTheme === 'dark' || urlTheme === 'vibecoder') ? urlTheme : (stored === 'dark' || stored === 'vibecoder') ? stored : 'vibecoder';

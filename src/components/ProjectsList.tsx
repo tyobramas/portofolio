@@ -144,9 +144,9 @@ export default function ProjectsList({ projects }: { projects: Project[] }) {
                       </div>
 
                       {/* Year badge */}
-                      {p.year && (
+                      {(p.yearLabel ?? p.year) && (
                         <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#0B0C10]/80 backdrop-blur-md border border-[#262A38] text-[0.625rem] font-mono font-semibold text-ink-300">
-                          {p.year}
+                          {p.yearLabel ?? p.year}
                         </div>
                       )}
                     </div>

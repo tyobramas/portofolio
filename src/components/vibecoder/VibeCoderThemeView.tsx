@@ -4,6 +4,7 @@ import VibeCoderTopBar from './VibeCoderTopBar';
 import VibeCoderHero from './VibeCoderHero';
 import VibeCoderProcessRail from './VibeCoderProcessRail';
 import VibeCoderPortfolioSection from './VibeCoderPortfolioSection';
+import StudioShowcaseBanner from './StudioShowcaseBanner';
 import VibeCoderExpertise from './VibeCoderExpertise';
 import VibeCoderCareerTimeline from './VibeCoderCareerTimeline';
 import VibeCoderCertificatesVault from './VibeCoderCertificatesVault';
@@ -77,6 +78,7 @@ export default function VibeCoderThemeView({
           config={config}
           projects={projects}
           onSelectProject={setSelectedProject}
+          onNavigate={onNavigate}
         />
 
         {/* 3. Quiet Open Typographic Metrics Strip */}
@@ -162,6 +164,9 @@ export default function VibeCoderThemeView({
           projects={projects}
           onSelectProject={setSelectedProject}
         />
+
+        {/* 6b. Compact Independent Product Studio Showcase (/studio) */}
+        <StudioShowcaseBanner onNavigate={onNavigate} />
 
         {/* 7. Tools & Stack */}
         <VibeCoderExpertise skills={skills} />

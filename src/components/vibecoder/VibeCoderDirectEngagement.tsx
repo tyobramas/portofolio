@@ -314,13 +314,27 @@ export default function VibeCoderDirectEngagement({
               Remote worldwide
             </span>
             {onNavigate && (
-              <button
-                type="button"
-                onClick={() => onNavigate('/stats')}
-                className="font-mono text-[10.5px] text-white/70 hover:text-white transition-colors cursor-pointer"
-              >
-                stats
-              </button>
+              <>
+                <a
+                  href="/studio"
+                  onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                    e.preventDefault();
+                    onNavigate('/studio');
+                  }}
+                  className="font-mono text-[10.5px] text-[#E4E8DD]/90 hover:text-white transition-colors cursor-pointer"
+                >
+                  Studio
+                </a>
+                <span className="opacity-30" aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('/stats')}
+                  className="font-mono text-[10.5px] text-white/70 hover:text-white transition-colors cursor-pointer"
+                >
+                  stats
+                </button>
+              </>
             )}
           </div>
         </div>

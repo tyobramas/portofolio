@@ -11,6 +11,7 @@ interface VibeCoderHeroProps {
   config: SystemConfig;
   projects: Project[];
   onSelectProject: (project: Project) => void;
+  onNavigate?: (path: string) => void;
 }
 
 function useIsDesktopHero() {
@@ -38,7 +39,7 @@ function useIsDesktopHero() {
  * - Tablet & Mobile (<1200px): Copy -> [57% Architecture | 43% Hanging ID Card] -> 3D Keyboard
  * - Zero cursor-follow or magnetic mouse effects; calm, self-sustaining 14s architectural loop.
  */
-export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
+export default function VibeCoderHero({ config, onNavigate }: VibeCoderHeroProps) {
   const [hoveredKey, setHoveredKey] = useState<KeyItem | null>(null);
   const isDesktop = useIsDesktopHero();
 
@@ -113,7 +114,7 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
           <div className="hero-area-kb">
             <div className="w-full max-w-[590px] 2xl:max-w-[640px] mx-auto">
               <div className="min-[1200px]:-ml-[50px] 2xl:-ml-[58px]">
-                <VibeCoderKeyboard onHoverKey={setHoveredKey} />
+                <VibeCoderKeyboard onHoverKey={setHoveredKey} onNavigate={onNavigate} />
               </div>
               <p
                 style={{ fontFamily: 'var(--hero-font-mono)' }}
@@ -124,7 +125,10 @@ export default function VibeCoderHero({ config }: VibeCoderHeroProps) {
                     <span className="rounded border border-[#E8E5D5]/30 bg-[#128653]/35 px-1.5 py-0.5 text-[10px]">
                       {hoveredKey.isEnter ? '↵ ENTER' : hoveredKey.char}
                     </span>
-                    <span className="text-[#E4E8DD]">→ {hoveredKey.label}</span>
+                    <span className="text-[#E4E8DD]">
+                      → {hoveredKey.label}
+                      {hoveredKey.route ? ' ↗' : ''}
+                    </span>
                   </span>
                 ) : (
                   <span className="lg:hidden text-[#E4E8DD]/60">

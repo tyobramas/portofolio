@@ -56,9 +56,10 @@ type KeyboardRenderMode = 'pending' | '3d' | 'css';
 
 interface VibeCoderKeyboardProps {
   onHoverKey?: (key: KeyItem | null) => void;
+  onNavigate?: (path: string) => void;
 }
 
-export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps) {
+export default function VibeCoderKeyboard({ onHoverKey, onNavigate }: VibeCoderKeyboardProps) {
   const reducedMotion = usePrefersReducedMotion();
   const soundOn = true;
   const motionOn = true;
@@ -67,6 +68,8 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
   const [pressedKeyId, setPressedKeyId] = useState<string | null>(null);
   const onHoverKeyRef = useRef(onHoverKey);
   useEffect(() => { onHoverKeyRef.current = onHoverKey; }, [onHoverKey]);
+  const onNavigateRef = useRef(onNavigate);
+  useEffect(() => { onNavigateRef.current = onNavigate; }, [onNavigate]);
 
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -105,6 +108,10 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
     if (!key) return;
     pausedUntilRef.current = performance.now() + 6000;
     const go = () => {
+      if (key.route && onNavigateRef.current) {
+        onNavigateRef.current(key.route);
+        return;
+      }
       const target = document.querySelector<HTMLElement>(key.targetId);
       if (!target) return;
       target.scrollIntoView({ behavior: reducedRef.current ? 'auto' : 'smooth', block: 'start' });
@@ -230,7 +237,7 @@ export default function VibeCoderKeyboard({ onHoverKey }: VibeCoderKeyboardProps
   };
 
   const linkProps = (key: KeyItem) => ({
-    href: key.targetId,
+    href: key.route ?? key.targetId,
     className: `vibe-btn ${key.isEnter ? 'vibe-btn--enter' : ''} ${pressedKeyId === key.id ? 'is-pressed' : ''}`,
     style: {
       '--key-top': key.topColor,

@@ -7,8 +7,9 @@ interface VibeCoderTopBarProps {
   onNavigate?: (path: string) => void;
 }
 
-const NAV_LINKS = [
+const NAV_LINKS: Array<{ id: string; label: string; href: string; isRoute?: boolean }> = [
   { id: 'projects', label: 'Work', href: '#projects' },
+  { id: 'studio', label: 'Studio', href: '/studio', isRoute: true },
   { id: 'career', label: 'Experience', href: '#career' },
   { id: 'expertise', label: 'Stack', href: '#expertise' },
   { id: 'about', label: 'About', href: '#about' },
@@ -74,6 +75,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
       const offset = 150;
       let current = '';
       for (const link of NAV_LINKS) {
+        if (link.isRoute) continue;
         const section = document.getElementById(link.id);
         if (section && section.getBoundingClientRect().top <= offset) {
           current = link.id;
@@ -194,8 +196,9 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
                   href={item.href}
                   tabIndex={overHero ? -1 : 0}
                   onClick={(e) => {
+                    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
                     e.preventDefault();
-                    handleNavClick(item.href);
+                    handleNavClick(item.href, item.isRoute);
                   }}
                   style={{ fontFamily: 'var(--hero-font-sans)' }}
                   className={`relative py-1 text-[13.5px] font-medium tracking-[-0.005em] transition-colors cursor-pointer ${
@@ -369,7 +372,7 @@ export default function VibeCoderTopBar({ onAdminClick, onNavigate }: VibeCoderT
               <button
                 key={item.id}
                 type="button"
-                onClick={() => handleNavClick(item.href)}
+                onClick={() => handleNavClick(item.href, item.isRoute)}
                 className={`w-full flex items-center justify-between rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors cursor-pointer ${
                   overHero
                     ? activeSection === item.id

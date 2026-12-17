@@ -12,6 +12,7 @@ const AdminDashboard = lazy(() => import('./components/AdminDashboard'));
 const LinkedInScraperDashboard = lazy(() => import('./components/LinkedInScraperDashboard'));
 const StatsDashboard = lazy(() => import('./components/StatsDashboard'));
 const StatsPasscodeGate = lazy(() => import('./components/StatsPasscodeGate'));
+const StudioPage = lazy(() => import('./components/studio/StudioPage'));
 
 // ─── Admin Login Modal ────────────────────────────────────────
 interface AdminLoginProps {
@@ -142,6 +143,7 @@ function PortfolioApp() {
 
   const isAdminRoute = currentPath === '/admin';
   const isStatsRoute = currentPath === '/stats';
+  const isStudioRoute = currentPath === '/studio' || currentPath.startsWith('/studio/');
   const isScraperRoute =
     currentPath === '/tools/linkedin' ||
     currentPath === '/dashboard' ||
@@ -161,7 +163,7 @@ function PortfolioApp() {
 
   const isStatsAllowed = statsUnlocked || session.authenticated;
 
-  // Dynamic route-aware SEO title & robots meta (prevent indexing private tools/admin/stats)
+  // Dynamic route-aware SEO title, OG metadata, theme-color, and robots meta
   useEffect(() => {
     const isPrivate = isAdminRoute || isStatsRoute || isScraperRoute;
     const robotsMeta = document.querySelector<HTMLMetaElement>('meta[name="robots"]');
@@ -170,6 +172,53 @@ function PortfolioApp() {
         ? 'noindex, nofollow'
         : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
     }
+
+    const setMeta = (selector: string, content: string) => {
+      const el = document.querySelector<HTMLMetaElement>(selector);
+      if (el) el.content = content;
+    };
+    const canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+
+    if (isStudioRoute) {
+      const studioTitle = 'BramKoes Digital Studio — Independent Digital Product Studio';
+      const studioDesc =
+        'BramKoes Digital Studio is an independent studio crafting thoughtful, high-precision digital products and interactive experiences — home of Bumantara Sky Map & Noor.';
+      const studioOgImg = 'https://bramkoes.my.id/studio/bramkoes-og.jpg';
+      document.title = studioTitle;
+      document.documentElement.style.backgroundColor = '#040710';
+      setMeta('meta[name="theme-color"]', '#040710');
+      setMeta('meta[name="description"]', studioDesc);
+      setMeta('meta[property="og:title"]', studioTitle);
+      setMeta('meta[property="og:description"]', studioDesc);
+      setMeta('meta[property="og:url"]', 'https://bramkoes.my.id/studio');
+      setMeta('meta[property="og:image"]', studioOgImg);
+      setMeta('meta[property="og:image:secure_url"]', studioOgImg);
+      setMeta('meta[name="twitter:title"]', studioTitle);
+      setMeta('meta[name="twitter:description"]', studioDesc);
+      setMeta('meta[name="twitter:image"]', studioOgImg);
+      if (canonical) canonical.href = 'https://bramkoes.my.id/studio';
+      return;
+    }
+
+    document.documentElement.style.backgroundColor = '';
+    setMeta('meta[name="theme-color"]', '#063D2B');
+    const homeDesc =
+      'Hire Bramastyo Kusumo — Senior Full-Stack (React, Laravel), Flutter Mobile & AI Developer with 13+ years & 50+ shipped projects. Available remote worldwide.';
+    const homeOgTitle = 'Bramastyo Kusumo — Full-Stack, Flutter & AI Developer';
+    const homeOgDesc =
+      '13+ years building reliable web platforms (React, Laravel, Node.js), Flutter mobile apps, and practical AI systems. 50+ shipped projects — available remote worldwide.';
+    const homeOgImg = 'https://bramkoes.my.id/images/og-card.jpg';
+    setMeta('meta[name="description"]', homeDesc);
+    setMeta('meta[property="og:title"]', homeOgTitle);
+    setMeta('meta[property="og:description"]', homeOgDesc);
+    setMeta('meta[property="og:url"]', 'https://bramkoes.my.id/');
+    setMeta('meta[property="og:image"]', homeOgImg);
+    setMeta('meta[property="og:image:secure_url"]', homeOgImg);
+    setMeta('meta[name="twitter:title"]', homeOgTitle);
+    setMeta('meta[name="twitter:description"]', homeOgDesc);
+    setMeta('meta[name="twitter:image"]', homeOgImg);
+    if (canonical) canonical.href = 'https://bramkoes.my.id/';
+
     if (isStatsRoute) {
       document.title = 'Visitor Telemetry — Bramastyo Kusumo';
     } else if (isScraperRoute) {
@@ -177,9 +226,9 @@ function PortfolioApp() {
     } else if (isAdminRoute) {
       document.title = 'Admin Console — Bramastyo Kusumo';
     } else {
-      document.title = 'Bramastyo Kusumo — Full-Stack, Flutter & AI Developer';
+      document.title = homeOgTitle;
     }
-  }, [isAdminRoute, isStatsRoute, isScraperRoute]);
+  }, [isAdminRoute, isStatsRoute, isScraperRoute, isStudioRoute]);
 
   useEffect(() => {
     // Non-blocking, interaction-deferred visitor tracking so Firebase stays completely out of the initial critical load
@@ -258,8 +307,18 @@ function PortfolioApp() {
     if (typeof window !== 'undefined') {
       window.history.pushState({}, '', path);
       setCurrentPath(path);
+      window.scrollTo({ top: 0, behavior: 'auto' });
     }
   };
+
+  // Dedicated independent product studio portal (/studio) — isolated Obsidian + Champagne Gold room
+  if (isStudioRoute) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-[#040710]" />}>
+        <StudioPage onNavigate={navigateTo} />
+      </Suspense>
+    );
+  }
 
   // If Vibe Coder theme is active and not on a special tool route, render Vibe Coder experience
   if (theme === 'vibecoder' && !isScraperRoute && !isStatsRoute && !isArticlesRoute) {

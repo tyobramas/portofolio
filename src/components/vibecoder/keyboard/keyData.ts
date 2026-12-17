@@ -3,7 +3,10 @@ export interface KeyItem {
   char: string;
   /** Teks link yang dibaca screen reader & Google */
   label: string;
+  /** Target CSS selector (#section) or route path (/studio) */
   targetId: string;
+  /** Optional SPA route destination instead of in-page scroll */
+  route?: string;
   /** Matte PBT top face color */
   topColor: string;
   /** Slightly deeper PBT lower skirt color */
@@ -33,8 +36,8 @@ export const ROW_1_KEYS: KeyItem[] = [
   { id: 'R', char: 'R', label: 'About me', targetId: '#about', ...PBT_CREAM, pitch: 0.98 },
   { id: 'A1', char: 'A', label: 'Skills', targetId: '#expertise', ...PBT_CREAM, pitch: 1.02, hasBump: true },
   { id: 'M', char: 'M', label: 'Services', targetId: '#services', ...PBT_CREAM, pitch: 1.06 },
-  { id: 'A2', char: 'A', label: 'Explore', targetId: '#projects', ...PBT_CREAM, pitch: 1.1 },
-  { id: 'S', char: 'S', label: 'Experience', targetId: '#career', ...PBT_CREAM, pitch: 1.14 },
+  { id: 'A2', char: 'A', label: 'Experience', targetId: '#career', ...PBT_CREAM, pitch: 1.1 },
+  { id: 'S', char: 'S', label: 'BramKoes Studio', targetId: '/studio', route: '/studio', ...PBT_CREAM, pitch: 1.14 },
 ];
 
 export const ROW_2_KEYS: KeyItem[] = [

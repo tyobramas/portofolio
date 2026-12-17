@@ -9,6 +9,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Image as ImageIcon,
+  ExternalLink,
 } from 'lucide-react';
 import type { Project } from '../types';
 
@@ -139,13 +140,13 @@ export default function ProjectModal({ project, onClose, variant = 'dark' }: Pro
                 ? 'Completed Project'
                 : 'Case Study'}
             </span>
-            {project.year && (
+            {(project.yearLabel ?? project.year) && (
               <span
                 className={`text-xs font-mono border-l pl-2.5 ${
                   isLight ? 'text-[#7D786E] border-[#DFD7C8]' : 'text-ink-500 border-[#262A38]'
                 }`}
               >
-                {project.year}
+                {project.yearLabel ?? project.year}
               </span>
             )}
           </div>
@@ -387,45 +388,40 @@ export default function ProjectModal({ project, onClose, variant = 'dark' }: Pro
                 isLight ? 'text-[#5B5850]' : 'text-ink-300'
               }`}
             >
-              <li className="flex items-start gap-2.5">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
-                    isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
-                  }`}
-                />
-                <span>
-                  <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
-                    Clean &amp; Modular Architecture:
-                  </strong>{' '}
-                  High separation of concerns with domain layers, dependency injection, and deterministic state management.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
-                    isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
-                  }`}
-                />
-                <span>
-                  <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
-                    Fault-Tolerant Reliability:
-                  </strong>{' '}
-                  Resilient offline caching, token refresh mechanics, and sub-100ms response targets.
-                </span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <span
-                  className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
-                    isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
-                  }`}
-                />
-                <span>
-                  <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
-                    Security &amp; Scalability:
-                  </strong>{' '}
-                  Biometric authentication, encrypted storage, and automated deployment pipelines.
-                </span>
-              </li>
+              {(project.architectureHighlights && project.architectureHighlights.length > 0
+                ? project.architectureHighlights
+                : [
+                    {
+                      title: 'Clean & Modular Architecture:',
+                      detail:
+                        'High separation of concerns with domain layers, dependency injection, and deterministic state management.',
+                    },
+                    {
+                      title: 'Fault-Tolerant Reliability:',
+                      detail:
+                        'Resilient offline caching, token refresh mechanics, and sub-100ms response targets.',
+                    },
+                    {
+                      title: 'Security & Scalability:',
+                      detail:
+                        'Role-based access controls, encrypted data handling, and automated CI/CD deployment pipelines.',
+                    },
+                  ]
+              ).map((item) => (
+                <li key={item.title} className="flex items-start gap-2.5">
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full shrink-0 mt-2 ${
+                      isLight ? 'bg-[#A67C37]' : 'bg-gold-400'
+                    }`}
+                  />
+                  <span>
+                    <strong className={isLight ? 'text-[#141413]' : 'text-ink-100'}>
+                      {item.title.endsWith(':') ? item.title : `${item.title}:`}
+                    </strong>{' '}
+                    {item.detail}
+                  </span>
+                </li>
+              ))}
             </ul>
           </div>
 
@@ -482,16 +478,33 @@ export default function ProjectModal({ project, onClose, variant = 'dark' }: Pro
               </span>
             </div>
 
-            <button
-              onClick={onClose}
-              className={`rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${
-                isLight
-                  ? 'bg-[#141517] text-[#FAF8F4] hover:bg-[#064E3B]'
-                  : 'btn-gold text-canvas shadow-gold-glow'
-              }`}
-            >
-              Close Dossier
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              {project.links?.live && (
+                <a
+                  href={project.links.live}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-1.5 rounded-full border px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-all ${
+                    isLight
+                      ? 'border-[#064E3B]/30 bg-[#064E3B]/10 text-[#064E3B] hover:bg-[#064E3B] hover:text-[#FAF8F4]'
+                      : 'border-gold-400/40 bg-gold-400/10 text-gold-light hover:bg-gold-400 hover:text-canvas'
+                  }`}
+                >
+                  <span>Visit Live Site</span>
+                  <ExternalLink size={13} />
+                </a>
+              )}
+              <button
+                onClick={onClose}
+                className={`rounded-full px-6 py-2.5 text-xs font-semibold uppercase tracking-[0.08em] transition-all cursor-pointer ${
+                  isLight
+                    ? 'bg-[#141517] text-[#FAF8F4] hover:bg-[#064E3B]'
+                    : 'btn-gold text-canvas shadow-gold-glow'
+                }`}
+              >
+                Close Dossier
+              </button>
+            </div>
           </div>
         </div>
       </div>

@@ -18,7 +18,9 @@ export interface Project {
   techStack: string[];
   tech?: string[];
   year: number;
+  yearLabel?: string;
   metrics: ProjectMetric[];
+  architectureHighlights?: Array<{ title: string; detail: string }>;
   links: ProjectLinks;
   link?: string;
   image?: string;
